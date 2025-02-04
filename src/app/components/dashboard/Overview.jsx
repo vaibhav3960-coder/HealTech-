@@ -1,0 +1,73 @@
+import { motion } from 'framer-motion';
+import { FiCalendar } from 'react-icons/fi';
+
+const Overview = ({ dashboardData }) => {
+  return (
+    <>
+      <div className="mb-8">
+        <h2 className="text-3xl font-bold text-gray-800 mb-2">Welcome back, John!</h2>
+        <p className="text-gray-600">Here's your health overview for today</p>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {[
+          { label: 'Upcoming Appointments', value: dashboardData?.upcomingAppointments, color: 'from-blue-600 to-blue-800' },
+          { label: 'Past Appointments', value: dashboardData?.pastAppointments, color: 'from-green-600 to-green-800' },
+          { label: 'Medical Records', value: dashboardData?.medicalRecords, color: 'from-purple-600 to-purple-800' },
+          { label: 'Prescriptions', value: dashboardData?.prescriptions, color: 'from-orange-600 to-orange-800' }
+        ].map((stat, index) => (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+            className="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-shadow border border-gray-100"
+          >
+            <h3 className="text-sm font-medium text-gray-600">{stat.label}</h3>
+            <p className={`text-3xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent mt-2`}>
+              {stat.value}
+            </p>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Recent Activity */}
+      <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <h3 className="text-xl font-bold text-gray-800 mb-6">Recent Activity</h3>
+        <div className="space-y-4">
+          {dashboardData?.recentActivity?.map((activity, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: index * 0.1 }}
+              className="flex items-center justify-between p-4 hover:bg-blue-50/50 rounded-xl transition-colors group"
+            >
+              <div className="flex items-center space-x-4">
+                <div className="h-12 w-12 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
+                  <FiCalendar className="h-6 w-6" />
+                </div>
+                <div>
+                  <h4 className="font-medium text-gray-800">{activity.title}</h4>
+                  <p className="text-sm text-gray-600">
+                    {new Date(activity.datetime).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+              <span className={`px-4 py-2 rounded-xl text-sm font-medium ${
+                activity.status === 'upcoming' 
+                  ? 'bg-blue-100 text-blue-700' 
+                  : 'bg-gray-100 text-gray-700'
+              }`}>
+                {activity.status}
+              </span>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default Overview;

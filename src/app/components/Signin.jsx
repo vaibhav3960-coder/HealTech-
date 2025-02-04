@@ -1,22 +1,53 @@
 'use client';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
+import axios from "axios";
+import { toast } from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 
 const Signin = () => {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
+  console.log("password being set:" ,formData.password);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     setIsLoading(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    setIsLoading(false);
-    console.log('Sign in data:', formData);
+
+    try {
+      const response = await axios.post('/api/signin', formData);
+      toast.success('Signed in successfully!');
+      // Redirect to dashboard or home page
+      router.push('/dashboard');
+    } catch (err) {
+      const errorMessage = err.response?.data?.error || 'Something went wrong';
+      setError(errorMessage);
+      toast.error(errorMessage);
+      
+      // Highlight the relevant field based on error
+      if (err.response?.status === 404) {
+        document.getElementById('email').classList.add('border-red-500');
+      } else if (err.response?.status === 401) {
+        document.getElementById('password').classList.add('border-red-500');
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Remove error highlighting on input change
+  const handleInputChange = (e) => {
+    const { id, value } = e.target;
+    setFormData(prev => ({ ...prev, [id]: value }));
+    document.getElementById(id).classList.remove('border-red-500');
+    setError('');
   };
 
   return (
@@ -25,20 +56,45 @@ const Signin = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="bg-white/80 backdrop-blur-lg p-8 rounded-2xl shadow-xl w-full max-w-md"
+        className="bg-white/80 backdrop-blur-lg p-8 rounded-2xl shadow-xl w-full max-w-md relative overflow-hidden"
       >
-        <h2 className="text-3xl font-bold text-gray-800 mb-6 text-center">
+        {isLoading && (
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: "100%" }}
+            transition={{ duration: 1 }}
+            className="absolute top-0 left-0 h-1 bg-blue-600"
+          />
+        )}
+
+        <h2 className="text-3xl font-bold text-gray-800 mb-2 text-center">
           Welcome Back
         </h2>
+        <p className="text-center text-gray-600 mb-6">Sign in to your account</p>
+
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-4 p-3 rounded-lg bg-red-50 text-red-500 text-sm"
+          >
+            {error}
+          </motion.div>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="relative">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="relative"
+          >
             <input
               type="email"
               id="email"
               className="peer w-full p-4 border-b-2 border-gray-300 text-gray-900 placeholder-transparent focus:outline-none focus:border-blue-600 transition-colors"
               placeholder="Email"
               value={formData.email}
-              onChange={(e) => setFormData({...formData, email: e.target.value})}
+              onChange={handleInputChange}
               required
             />
             <label
@@ -47,16 +103,21 @@ const Signin = () => {
             >
               Email
             </label>
-          </div>
+          </motion.div>
 
-          <div className="relative">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="relative"
+          >
             <input
               type="password"
               id="password"
               className="peer w-full p-4 border-b-2 border-gray-300 text-gray-900 placeholder-transparent focus:outline-none focus:border-blue-600 transition-colors"
               placeholder="Password"
               value={formData.password}
-              onChange={(e) => setFormData({...formData, password: e.target.value})}
+              onChange={handleInputChange}
               required
             />
             <label
@@ -65,19 +126,28 @@ const Signin = () => {
             >
               Password
             </label>
-          </div>
+          </motion.div>
 
           <motion.button
             whileHover={{ scale: 1.01 }}
             whileTap={{ scale: 0.99 }}
             type="submit"
             disabled={isLoading}
-            className="w-full bg-blue-600 text-white py-4 rounded-xl hover:bg-blue-700 transition-colors disabled:bg-blue-400 flex items-center justify-center space-x-2"
+            className="w-full bg-blue-600 text-white py-4 rounded-xl hover:bg-blue-700 transition-all disabled:bg-blue-400 flex items-center justify-center space-x-2 group"
           >
             {isLoading ? (
-              <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"/>
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                className="w-6 h-6 border-2 border-white border-t-transparent rounded-full"
+              />
             ) : (
-              'Sign In'
+              <>
+                <span>Sign In</span>
+                <motion.span
+                  className="group-hover:translate-x-1 transition-transform"
+                >→</motion.span>
+              </>
             )}
           </motion.button>
         </form>
