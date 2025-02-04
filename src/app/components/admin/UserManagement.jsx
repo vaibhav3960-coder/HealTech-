@@ -1,0 +1,270 @@
+'use client';
+import React, { useState, useEffect } from 'react';
+import { FiSearch, FiTrash2, FiEdit2, FiEye, FiX } from 'react-icons/fi';
+import { motion } from 'framer-motion';
+import axios from 'axios';
+import { toast } from 'react-hot-toast';
+
+const UserManagement = () => {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedRole, setSelectedRole] = useState('all');
+  const [userRole, setUserRole] = useState(null);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [showUserModal, setShowUserModal] = useState(false);
+
+  useEffect(() => {
+    const token = document.cookie.split('token=')[1];
+    if (token) {
+      const decoded = JSON.parse(atob(token.split('.')[1]));
+      setUserRole(decoded.role);
+    }
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      console.log('Fetching users...');
+      
+      const response = await axios.get('/api/admin/users');
+      console.log('Response:', response.data);
+      
+      setUsers(response.data);
+    } catch (error) {
+      console.error('Error details:', error.response?.data || error.message);
+      toast.error('Failed to fetch users: ' + (error.response?.data?.error || error.message));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredUsers = users.filter(user => {
+    const matchesSearch = user.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesRole = selectedRole === 'all' || user.role === selectedRole;
+    return matchesSearch && matchesRole;
+  });
+
+  const handleDeleteUser = async (userId) => {
+    if (!window.confirm('Are you sure you want to delete this user?')) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const response = await axios.delete(`/api/admin/users/${userId}`);
+      
+      if (response.data.success) {
+        toast.success('User deleted successfully');
+        // Refresh the users list
+        fetchUsers();
+      }
+    } catch (error) {
+      console.error('Delete error:', error);
+      toast.error(error.response?.data?.error || 'Failed to delete user');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleViewUser = (user) => {
+    setSelectedUser(user);
+    setShowUserModal(true);
+  };
+
+  const canDeleteUser = (userToDelete) => {
+    if (userRole === 'superadmin') return true;
+    if (userRole === 'admin' && userToDelete.role === 'patient') return true;
+    return false;
+  };
+
+  const UserDetailsModal = ({ user, onClose }) => {
+    if (!user) return null;
+
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+        >
+          <div className="p-6 border-b border-gray-200 flex justify-between items-center">
+            <h3 className="text-xl font-bold text-gray-800">User Details</h3>
+            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+              <FiX className="h-6 w-6" />
+            </button>
+          </div>
+          
+          <div className="p-6 space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm text-gray-500">Full Name</label>
+                <p className="font-medium text-gray-900">{user.fullName}</p>
+              </div>
+              <div>
+                <label className="text-sm text-gray-500">Email</label>
+                <p className="font-medium text-gray-900">{user.email}</p>
+              </div>
+              <div>
+                <label className="text-sm text-gray-500">Phone</label>
+                <p className="font-medium text-gray-900">{user.phone}</p>
+              </div>
+              <div>
+                <label className="text-sm text-gray-500">Gender</label>
+                <p className="font-medium text-gray-900">{user.gender}</p>
+              </div>
+              <div>
+                <label className="text-sm text-gray-500">Date of Birth</label>
+                <p className="font-medium text-gray-900">
+                  {new Date(user.dateOfBirth).toLocaleDateString()}
+                </p>
+              </div>
+              <div>
+                <label className="text-sm text-gray-500">Role</label>
+                <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium mt-1
+                  ${user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 
+                    user.role === 'doctor' ? 'bg-blue-100 text-blue-700' : 
+                    'bg-green-100 text-green-700'}`}>
+                  {user.role}
+                </span>
+              </div>
+              <div>
+                <label className="text-sm text-gray-500">Joined On</label>
+                <p className="font-medium text-gray-900">
+                  {new Date(user.createdAt).toLocaleString()}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Add delete button section */}
+          {canDeleteUser(user) && (
+            <div className="p-6 border-t border-gray-200">
+              <button
+                onClick={() => {
+                  if (window.confirm(`Are you sure you want to delete ${user.fullName}?`)) {
+                    handleDeleteUser(user._id);
+                    onClose();
+                  }
+                }}
+                className="w-full bg-red-50 text-red-600 hover:bg-red-100 py-3 rounded-xl transition-colors flex items-center justify-center space-x-2"
+              >
+                <FiTrash2 className="h-5 w-5" />
+                <span>Delete User</span>
+              </button>
+            </div>
+          )}
+        </motion.div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-gray-800">User Management</h2>
+        <div className="flex space-x-4">
+          <select
+            value={selectedRole}
+            onChange={(e) => setSelectedRole(e.target.value)}
+            className="px-4 py-2 border border-gray-200 rounded-xl focus:border-blue-600 focus:ring-blue-600"
+          >
+            <option value="all">All Roles</option>
+            <option value="patient">Patients</option>
+            <option value="doctor">Doctors</option>
+            {userRole === 'superadmin' && <option value="admin">Admins</option>}
+          </select>
+          <div className="relative">
+            <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search users..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:border-blue-600 focus:ring-blue-600"
+            />
+          </div>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        </div>
+      ) : (
+        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {filteredUsers.map((user) => (
+                <motion.tr
+                  key={user._id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="hover:bg-gray-50"
+                >
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-medium text-gray-900">{user.fullName}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-500">{user.email}</div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium 
+                      ${user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 
+                        user.role === 'doctor' ? 'bg-blue-100 text-blue-700' : 
+                        'bg-green-100 text-green-700'}`}>
+                      {user.role}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {new Date(user.createdAt).toLocaleDateString()}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                    <button
+                      onClick={() => handleViewUser(user)}
+                      className="text-blue-600 hover:text-blue-900 inline-flex items-center"
+                    >
+                      <FiEye className="h-5 w-5" />
+                    </button>
+                    {canDeleteUser(user) && (
+                      <button
+                        onClick={() => handleDeleteUser(user._id)}
+                        className="text-red-600 hover:text-red-900 inline-flex items-center ml-3"
+                      >
+                        <FiTrash2 className="h-5 w-5" />
+                      </button>
+                    )}
+                  </td>
+                </motion.tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* User Details Modal */}
+      {showUserModal && (
+        <UserDetailsModal 
+          user={selectedUser} 
+          onClose={() => {
+            setShowUserModal(false);
+            setSelectedUser(null);
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
+export default UserManagement;

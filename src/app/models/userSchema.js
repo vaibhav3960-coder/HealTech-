@@ -33,11 +33,12 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Password is required'],
     minlength: [6, 'Password must be at least 6 characters long'],
+    select: false // This line ensures password isn't returned by default
   },
   role: {
     type: String,
     default: 'patient',
-    enum: ['patient', 'doctor', 'admin'],
+    enum: ['patient', 'doctor', 'admin', 'superadmin'],
   },
   createdAt: {
     type: Date,
@@ -62,11 +63,22 @@ userSchema.pre('save', async function(next) {
 });
 
 userSchema.methods.comparePassword = async function(candidatePassword) {
-    if (!candidatePassword) return false;
     try {
-        // Direct comparison using bcrypt.compare
-        return await bcrypt.compare(String(candidatePassword), String(this.password));
+        // For debugging
+        console.log('Comparing passwords:');
+        console.log('Candidate:', candidatePassword);
+        console.log('Stored:', this.password);
+        
+        if (!candidatePassword || !this.password) {
+            console.log('Missing password data');
+            return false;
+        }
+
+        const isMatch = await bcrypt.compare(candidatePassword, this.password);
+        console.log('Password match:', isMatch);
+        return isMatch;
     } catch (error) {
+        console.error('Password comparison error:', error);
         return false;
     }
 };

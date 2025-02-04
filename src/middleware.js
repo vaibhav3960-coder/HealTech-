@@ -1,30 +1,45 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import jwt from 'jsonwebtoken';
+import * as jose from 'jose';
 
 export async function middleware(request) {
   const path = request.nextUrl.pathname;
 
+  // Skip middleware for signin and api routes
+  if (path === '/admin/signin' || path.startsWith('/api/')) {
+    return NextResponse.next();
+  }
+
+  // Protect admin routes
   if (path.startsWith('/admin')) {
+    const token = request.cookies.get('token')?.value;
+
+    if (!token) {
+      console.log('No token found');
+      return NextResponse.redirect(new URL('/admin/signin', request.url));
+    }
+
     try {
-      // Get token from cookies or authorization header
-      const token = request.cookies.get('token')?.value || 
-                   request.headers.get('authorization')?.split(' ')[1];
+      // Use jose for token verification
+      const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+      const { payload } = await jose.jwtVerify(token, secret);
 
-      if (!token) {
-        return NextResponse.redirect(new URL('/signin', request.url));
+      if (!['admin', 'superadmin'].includes(payload.role)) {
+        console.log('Invalid role:', payload.role);
+        return NextResponse.redirect(new URL('/admin/signin', request.url));
       }
 
-      // Verify token
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      
-      if (!decoded || !['admin', 'superadmin'].includes(decoded.role)) {
-        return NextResponse.redirect(new URL('/signin', request.url));
-      }
+      // Add user info to headers
+      const requestHeaders = new Headers(request.headers);
+      requestHeaders.set('user', JSON.stringify(payload));
 
-      return NextResponse.next();
+      return NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      });
     } catch (error) {
-      return NextResponse.redirect(new URL('/signin', request.url));
+      console.error('Token verification failed:', error);
+      return NextResponse.redirect(new URL('/admin/signin', request.url));
     }
   }
 
@@ -32,5 +47,5 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: '/admin/:path*'
+  matcher: ['/admin', '/admin/(.*)']
 };
