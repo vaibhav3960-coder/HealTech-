@@ -14,11 +14,20 @@ const UserManagement = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [showUserModal, setShowUserModal] = useState(false);
 
+  const getCookie = (name) => {
+    const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
+    return match ? match[2] : null;
+  };
+  
   useEffect(() => {
-    const token = document.cookie.split('token=')[1];
+    const token = getCookie("token");
     if (token) {
-      const decoded = JSON.parse(atob(token.split('.')[1]));
-      setUserRole(decoded.role);
+      try {
+        const decoded = JSON.parse(atob(token.split(".")[1]));
+        setUserRole(decoded.role);
+      } catch (error) {
+        console.error("Invalid token:", error);
+      }
     }
     fetchUsers();
   }, []);
@@ -47,19 +56,25 @@ const UserManagement = () => {
     return matchesSearch && matchesRole;
   });
 
-  const handleDeleteUser = async (userId) => {
-    if (!window.confirm('Are you sure you want to delete this user?')) {
+  const handleDeleteUser = async (userId, userName) => {
+    if (!window.confirm(`Are you sure you want to delete ${userName}?`)) {
       return;
     }
 
     try {
       setLoading(true);
-      const response = await axios.delete(`/api/admin/users/${userId}`);
+      const response = await axios.delete(`/api/admin/users/${userId}`, {
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
       
       if (response.data.success) {
         toast.success('User deleted successfully');
-        // Refresh the users list
-        fetchUsers();
+        await fetchUsers(); // Refresh the list
+        if (showUserModal) {
+          setShowUserModal(false);
+        }
       }
     } catch (error) {
       console.error('Delete error:', error);
@@ -75,14 +90,22 @@ const UserManagement = () => {
   };
 
   const canDeleteUser = (userToDelete) => {
-    if (userRole === 'superadmin') return true;
-    if (userRole === 'admin' && userToDelete.role === 'patient') return true;
-    return false;
+    // If viewer is superadmin, they can delete anyone except superadmins
+    if (userRole === 'superadmin') {
+      return userToDelete.role !== 'superadmin';
+    }
+    
+    // If viewer is admin, they can only delete patients
+    if (userRole === 'admin') {
+      return userToDelete.role === 'patient';
+    }
+
+    return true;
   };
 
   const UserDetailsModal = ({ user, onClose }) => {
     if (!user) return null;
-
+    console.log("Role:",userRole);
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
         <motion.div 
@@ -145,7 +168,7 @@ const UserManagement = () => {
               <button
                 onClick={() => {
                   if (window.confirm(`Are you sure you want to delete ${user.fullName}?`)) {
-                    handleDeleteUser(user._id);
+                    handleDeleteUser(user._id, user.fullName);
                     onClose();
                   }
                 }}
@@ -230,21 +253,25 @@ const UserManagement = () => {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {new Date(user.createdAt).toLocaleDateString()}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                    <button
-                      onClick={() => handleViewUser(user)}
-                      className="text-blue-600 hover:text-blue-900 inline-flex items-center"
-                    >
-                      <FiEye className="h-5 w-5" />
-                    </button>
-                    {canDeleteUser(user) && (
+                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <div className="flex items-center justify-end gap-3">
                       <button
-                        onClick={() => handleDeleteUser(user._id)}
-                        className="text-red-600 hover:text-red-900 inline-flex items-center ml-3"
+                        onClick={() => handleViewUser(user)}
+                        className="p-2 text-blue-600 hover:text-blue-900 transition-colors"
+                        title="View Details"
                       >
-                        <FiTrash2 className="h-5 w-5" />
+                        <FiEye className="h-5 w-5" />
                       </button>
-                    )}
+                      {canDeleteUser(user) && (
+                        <button
+                          onClick={() => handleDeleteUser(user._id, user.fullName)}
+                          className="p-2 text-red-600 hover:text-red-900 transition-colors"
+                          title="Delete User"
+                        >
+                          <FiTrash2 className="h-5 w-5" />
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </motion.tr>
               ))}
