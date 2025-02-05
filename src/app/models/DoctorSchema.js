@@ -1,11 +1,9 @@
 import mongoose from 'mongoose';
 
 const doctorSchema = new mongoose.Schema({
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
+  name: {
+    type: String,
     required: true,
-    unique: true
   },
   specialization: {
     type: String,
@@ -38,10 +36,6 @@ const doctorSchema = new mongoose.Schema({
     default: 'active'
   },
   ratings: [{
-    patientId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
-    },
     rating: Number,
     review: String,
     date: {

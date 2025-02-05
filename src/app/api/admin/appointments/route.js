@@ -1,22 +1,17 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
-import { adminAuth } from "@/app/middleware/adminAuth";
 import Appointment from "@/app/models/AppointmentSchema";
-import Doctor from "@/app/models/DoctorSchema";
+import User from "@/app/models/userSchema";
 
 export async function GET(req) {
   try {
-    await adminAuth(req);
     await dbConnect();
     
-    const status = req.nextUrl.searchParams.get('status');
-    const query = status ? { status } : {};
-
-    const appointments = await Appointment.find(query)
-      .populate('patientId', '-password')
-      .populate('doctorId', '-password')
-      .sort({ datetime: -1 });
-      
+    const appointments = await Appointment.find()
+      .populate('patientId', 'fullName email phone')
+      .populate('doctorId', 'fullName email')
+      .sort({ createdAt: -1 });
+    
     return NextResponse.json(appointments);
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -25,47 +20,25 @@ export async function GET(req) {
 
 export async function PUT(req) {
   try {
-    await adminAuth(req);
     await dbConnect();
-    
-    const { appointmentId, status, doctorId, datetime } = await req.json();
+    const data = await req.json();
+    const { appointmentId, status, doctorId, datetime } = data;
 
-    // Validate appointment exists
-    const appointment = await Appointment.findById(appointmentId);
-    if (!appointment) {
-      return NextResponse.json({ error: 'Appointment not found' }, { status: 404 });
-    }
-
-    // Check doctor availability if assigning doctor
-    if (doctorId) {
-      const doctor = await Doctor.findById(doctorId);
-      if (!doctor) {
-        return NextResponse.json({ error: 'Doctor not found' }, { status: 404 });
-      }
-
-      // Check if doctor is available at the given time
-      const isAvailable = await checkDoctorAvailability(doctorId, datetime);
-      if (!isAvailable) {
-        return NextResponse.json({ error: 'Doctor not available at this time' }, { status: 400 });
-      }
-    }
-
-    const updatedAppointment = await Appointment.findByIdAndUpdate(
+    const appointment = await Appointment.findByIdAndUpdate(
       appointmentId,
-      { status, doctorId, datetime },
+      { 
+        status, 
+        doctorId,
+        datetime: new Date(datetime)
+      },
       { new: true }
     ).populate('patientId doctorId');
 
     return NextResponse.json({ 
-      message: 'Appointment updated',
-      appointment: updatedAppointment 
+      success: true, 
+      appointment 
     });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-}
-
-async function checkDoctorAvailability(doctorId, datetime) {
-  // Add your availability checking logic here
-  return true;
 }

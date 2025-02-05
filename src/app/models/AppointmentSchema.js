@@ -11,28 +11,25 @@ const appointmentSchema = new mongoose.Schema({
     ref: 'User',
     required: true
   },
-  datetime: {
+  timeSlot: {
     type: Date,
     required: true
   },
   status: {
     type: String,
-    enum: ['scheduled', 'completed', 'cancelled'],
-    default: 'scheduled'
+    enum: ['pending', 'approved', 'cancelled', 'completed'],
+    default: 'pending'
   },
-  type: {
+  reason: {
     type: String,
     required: true
   },
   notes: String,
   symptoms: [String],
-  prescription: {
-    medicines: [{
-      name: String,
-      dosage: String,
-      duration: String
-    }],
-    instructions: String
+  type: {
+    type: String,
+    required: true,
+    default: 'regular'
   }
 }, {
   timestamps: true

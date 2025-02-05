@@ -1,66 +1,60 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
-import { adminAuth } from "@/app/middleware/adminAuth";
 import Doctor from "@/app/models/DoctorSchema";
-import User from "@/app/models/userSchema";
 
-export async function POST(req) {
+export async function GET() {
   try {
-    await adminAuth(req);
     await dbConnect();
+
+    const doctors = await Doctor.find()
+      .select('name specialization experience qualifications consultationFee availabilitySchedule averageRating')
+      .sort({ createdAt: -1 });
     
-    const data = await req.json();
-    const { fullName, email, specialization, qualifications } = data;
-
-    // Validate required fields
-    if (!fullName || !email || !specialization) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
-    }
-
-    // Create user account for doctor
-    const user = await User.create({
-      fullName,
-      email,
-      password: Math.random().toString(36).slice(-8), // Temporary password
-      role: 'doctor'
-    });
-
-    // Create doctor profile
-    const doctor = await Doctor.create({
-      userId: user._id,
-      specialization,
-      qualifications,
-      ...data
-    });
-
-    return NextResponse.json({ message: 'Doctor added', doctor }, { status: 201 });
+    console.log('Doctors found:', doctors.length);
+    return NextResponse.json(doctors);
   } catch (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('Fetch error:', error);
+    return NextResponse.json(
+      { error: 'Failed to fetch doctors' },
+      { status: 500 }
+    );
   }
 }
 
-// Get all doctors or search
-export async function GET(req) {
+export async function POST(req) {
   try {
-    await adminAuth(req);
     await dbConnect();
+    const data = await req.json();
     
-    const searchQuery = req.nextUrl.searchParams.get('search');
-    let query = {};
-    
-    if (searchQuery) {
-      query = {
-        $or: [
-          { 'specialization': { $regex: searchQuery, $options: 'i' } },
-          { 'userId.fullName': { $regex: searchQuery, $options: 'i' } }
-        ]
-      };
+    // Validate required fields
+    if (!data.name || !data.specialization) {
+      return NextResponse.json(
+        { error: 'Name and specialization are required' },
+        { status: 400 }
+      );
     }
 
-    const doctors = await Doctor.find(query).populate('userId', '-password');
-    return NextResponse.json(doctors);
+    // Set default values
+    const doctorData = {
+      ...data,
+      status: 'active',
+      averageRating: 0,
+      ratings: []
+    };
+
+    const doctor = await Doctor.create(doctorData);
+    
+    return NextResponse.json({ 
+      success: true,
+      doctor,
+      message: 'Doctor added successfully'
+    }, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('Create doctor error:', error);
+    return NextResponse.json(
+      { error: 'Failed to add doctor: ' + error.message },
+      { status: 500 }
+    );
   }
 }
 
@@ -75,7 +69,7 @@ export async function PUT(req) {
       doctorId,
       updateData,
       { new: true, runValidators: true }
-    ).populate('userId');
+    );
 
     return NextResponse.json({ message: 'Doctor updated', doctor });
   } catch (error) {
@@ -96,11 +90,8 @@ export async function DELETE(req) {
       return NextResponse.json({ error: 'Doctor not found' }, { status: 404 });
     }
 
-    // Delete both doctor profile and user account
-    await Promise.all([
-      Doctor.findByIdAndDelete(doctorId),
-      User.findByIdAndDelete(doctor.userId)
-    ]);
+    // Delete doctor profile
+    await Doctor.findByIdAndDelete(doctorId);
 
     return NextResponse.json({ message: 'Doctor deleted successfully' });
   } catch (error) {
