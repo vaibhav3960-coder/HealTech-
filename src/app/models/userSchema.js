@@ -4,12 +4,12 @@ import bcrypt from 'bcryptjs';
 const userSchema = new mongoose.Schema({
   fullName: {
     type: String,
-    required: [true, "Patient's full name is required"],
+    required: true,
     trim: true,
   },
   email: {
     type: String,
-    required: [true, 'Email is required'],
+    required: true,
     unique: true,
     lowercase: true,
     trim: true,
@@ -17,7 +17,6 @@ const userSchema = new mongoose.Schema({
   },
   phone: {
     type: String,
-    required: [true, 'Contact number is required'],
     trim: true,
   },
   dateOfBirth: {

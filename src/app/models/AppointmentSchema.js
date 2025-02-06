@@ -8,12 +8,12 @@ const appointmentSchema = new mongoose.Schema({
   },
   doctorId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+    ref: 'Doctor',
+    required: false
   },
   timeSlot: {
     type: Date,
-    required: true
+    required: false
   },
   status: {
     type: String,
@@ -25,7 +25,10 @@ const appointmentSchema = new mongoose.Schema({
     required: true
   },
   notes: String,
-  symptoms: [String],
+  symptoms: {
+    type: [String],
+    default: []
+  },
   type: {
     type: String,
     required: true,

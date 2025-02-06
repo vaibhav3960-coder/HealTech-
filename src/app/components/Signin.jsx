@@ -1,53 +1,55 @@
 'use client';
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { signIn } from 'next-auth/react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import axios from "axios";
 import { toast } from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
 
 const Signin = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
-  console.log("password being set:" ,formData.password);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
     setIsLoading(true);
 
     try {
-      const response = await axios.post('/api/signin', formData);
-      toast.success('Signed in successfully!');
-      // Redirect to dashboard or home page
-      router.push('/dashboard');
-    } catch (err) {
-      const errorMessage = err.response?.data?.error || 'Something went wrong';
-      setError(errorMessage);
-      toast.error(errorMessage);
-      
-      // Highlight the relevant field based on error
-      if (err.response?.status === 404) {
-        document.getElementById('email').classList.add('border-red-500');
-      } else if (err.response?.status === 401) {
-        document.getElementById('password').classList.add('border-red-500');
+      const result = await signIn('credentials', {
+        email: formData.email,
+        password: formData.password,
+        redirect: false,
+        callbackUrl
+      });
+
+      if (result?.error) {
+        toast.error(result.error === "CredentialsSignin" ? "Invalid email or password" : result.error);
+        setIsLoading(false);
+        return;
       }
+
+      if (result?.ok) {
+        toast.success('Signed in successfully!');
+        router.push(callbackUrl);
+        router.refresh();
+      }
+    } catch (error) {
+      console.error('Sign in error:', error);
+      toast.error('Failed to sign in');
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Remove error highlighting on input change
   const handleInputChange = (e) => {
     const { id, value } = e.target;
     setFormData(prev => ({ ...prev, [id]: value }));
-    document.getElementById(id).classList.remove('border-red-500');
-    setError('');
   };
 
   return (
@@ -71,16 +73,6 @@ const Signin = () => {
           Welcome Back
         </h2>
         <p className="text-center text-gray-600 mb-6">Sign in to your account</p>
-
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-4 p-3 rounded-lg bg-red-50 text-red-500 text-sm"
-          >
-            {error}
-          </motion.div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <motion.div

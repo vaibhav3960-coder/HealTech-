@@ -42,7 +42,7 @@ export async function GET(req) {
             .slice(0, 5)
             .map(appointment => ({
                 type: 'appointment',
-                title: `Appointment with Dr. ${appointment.doctorId.fullName}`,
+                title: `Appointment with ${appointment.doctorId.fullName}`,
                 datetime: appointment.datetime,
                 status: appointment.status === 'scheduled' ? 'upcoming' : 'completed'
             }));
