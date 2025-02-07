@@ -24,7 +24,8 @@ const AdminDashboard = () => {
       });
 
       if (response.ok) {
-        router.push('/admin/signin');
+        // Use window.location for a hard redirect to clear all states
+        window.location.href = '/admin/signin';
       }
     } catch (error) {
       console.error('Sign out error:', error);
