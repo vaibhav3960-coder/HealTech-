@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
 import Appointment from "@/app/models/AppointmentSchema";
 import Doctor from "@/app/models/DoctorSchema";
+import { sendAppointmentEmail } from "@/app/utils/nodemailer";
 
 export async function GET() {
   try {
@@ -86,6 +87,16 @@ export async function PUT(req) {
 
     if (!appointment) {
       return NextResponse.json({ error: 'Appointment not found' }, { status: 404 });
+    }
+
+    // Send email notification if appointment is approved
+    if (updateData.status === 'approved') {
+      try {
+        await sendAppointmentEmail(appointment);
+      } catch (emailError) {
+        console.error('Failed to send email notification:', emailError);
+        // Continue with the response even if email fails
+      }
     }
 
     return NextResponse.json(appointment);
