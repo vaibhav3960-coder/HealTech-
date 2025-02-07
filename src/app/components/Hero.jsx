@@ -3,13 +3,13 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { FiCheck, FiClock, FiCalendar, FiClipboard, FiShield } from 'react-icons/fi';
+import { FiCheck, FiClock, FiCalendar, FiClipboard, FiShield, FiPhone, FiMail, FiMapPin } from 'react-icons/fi';
 
 const Hero = () => {
   return (
-    <div className="relative">
+    <div className="relative pt-10">
       {/* Main Hero Section */}
-      <div className="min-h-screen relative overflow-hidden bg-gradient-to-b from-blue-50 via-white to-blue-50">
+      <div id="home" className="min-h-screen relative overflow-hidden bg-gradient-to-b from-blue-50 via-white to-blue-50">
         {/* Background decorative elements */}
         <div className="absolute inset-0 overflow-hidden">
           <motion.div
@@ -196,6 +196,19 @@ const Hero = () => {
         </div>
       </div>
 
+      {/* About Section */}
+      <section id="about" className="py-20 bg-white">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-800 mb-4">About Us</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              We are committed to providing the best healthcare management solution for patients and healthcare providers.
+            </p>
+          </div>
+          {/* Add your about content here */}
+        </div>
+      </section>
+
       {/* Stats Section */}
       <div className="bg-white py-16">
         <div className="container mx-auto px-6">
@@ -221,6 +234,171 @@ const Hero = () => {
           </div>
         </div>
       </div>
+
+      {/* Services Section */}
+      <section id="services" className="py-20 bg-gray-50">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-800 mb-4">Our Services</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Comprehensive healthcare services designed to meet all your medical needs
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                title: 'Online Consultations',
+                description: 'Connect with healthcare providers from the comfort of your home',
+                icon: FiPhone,
+              },
+              {
+                title: 'Electronic Health Records',
+                description: 'Secure access to your complete medical history',
+                icon: FiClipboard,
+              },
+              {
+                title: 'Appointment Scheduling',
+                description: 'Easy and quick appointment booking with preferred doctors',
+                icon: FiCalendar,
+              },
+            ].map((service, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-shadow"
+              >
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-6">
+                  <service.icon className="w-6 h-6 text-blue-600" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-800 mb-4">{service.title}</h3>
+                <p className="text-gray-600">{service.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section id="testimonials" className="py-20">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-800 mb-4">What Our Patients Say</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Real experiences from people who have used our healthcare platform
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                name: "Sarah Johnson",
+                role: "Patient",
+                content: "The online consultation feature saved me so much time. Excellent service!",
+                image: "/testimonial1.jpg"
+              },
+              {
+                name: "Michael Chen",
+                role: "Patient",
+                content: "Very user-friendly platform. Booking appointments has never been easier.",
+                image: "/testimonial2.jpg"
+              },
+              {
+                name: "Emma Williams",
+                role: "Patient",
+                content: "I love having all my medical records in one secure place. Highly recommended!",
+                image: "/testimonial3.jpg"
+              }
+            ].map((testimonial, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="bg-white p-8 rounded-2xl shadow-lg"
+              >
+                <div className="flex items-center mb-6">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-600 to-blue-800" />
+                  <div className="ml-4">
+                    <h4 className="font-bold text-gray-800">{testimonial.name}</h4>
+                    <p className="text-gray-600">{testimonial.role}</p>
+                  </div>
+                </div>
+                <p className="text-gray-600 italic">&quot;{testimonial.content}&quot;</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
+      <section id="contact" className="py-20 bg-gray-50">
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-800 mb-4">Get in Touch</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Have questions? Our team is here to help you
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div className="space-y-8">
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <FiPhone className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-800">Phone</h3>
+                  <p className="text-gray-600">+1 (555) 123-4567</p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <FiMail className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-800">Email</h3>
+                  <p className="text-gray-600">support@hms.com</p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <FiMapPin className="w-6 h-6 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-800">Address</h3>
+                  <p className="text-gray-600">123 Healthcare Street, Medical City, MC 12345</p>
+                </div>
+              </div>
+            </div>
+
+            <form className="space-y-6">
+              <input
+                type="text"
+                placeholder="Your Name"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+              />
+              <input
+                type="email"
+                placeholder="Your Email"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+              />
+              <textarea
+                rows="4"
+                placeholder="Your Message"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+              ></textarea>
+              <button className="w-full bg-gradient-to-r from-blue-600 to-blue-800 text-white px-8 py-4 rounded-xl font-medium text-lg shadow-lg shadow-blue-500/30 hover:shadow-blue-500/40 transition-all">
+                Send Message
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
