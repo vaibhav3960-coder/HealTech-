@@ -5,22 +5,26 @@ export async function middleware(request) {
   const path = request.nextUrl.pathname;
 
   // Don't protect the signin pages
-  if (path === '/signin' || path === '/admin/signin') {
+  if (path === '/signin') {
     const token = request.cookies.get('token')?.value;
     if (token) {
       try {
         const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-        await jose.jwtVerify(token, secret);
-        // Redirect to appropriate dashboard based on user role
         const { payload } = await jose.jwtVerify(token, secret);
-        if (payload.role === 'admin' || payload.role === 'superadmin') {
-          return NextResponse.redirect(new URL('/admin', request.url));
+        // Only redirect to dashboard if not an admin
+        if (!['admin', 'superadmin'].includes(payload.role)) {
+          return NextResponse.redirect(new URL('/dashboard', request.url));
         }
-        return NextResponse.redirect(new URL('/dashboard', request.url));
+        return NextResponse.redirect(new URL('/admin', request.url));
       } catch (error) {
         return NextResponse.next();
       }
     }
+    return NextResponse.next();
+  }
+
+  // Handle /admin/signin separately - always allow access
+  if (path === '/admin/signin') {
     return NextResponse.next();
   }
 
