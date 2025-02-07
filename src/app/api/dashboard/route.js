@@ -29,7 +29,7 @@ export async function GET(req) {
 
         const userId = decoded._id; // Extract userId from the decoded token
         
-        const userData = await User.findById(userId).select("fullName email");
+        const userData = await User.findById(userId).select("fullName email phone");
 
         // Fetch upcoming appointments
         const upcomingAppointments = await Appointment.find({
@@ -69,6 +69,7 @@ export async function GET(req) {
         const dashboardData = {
             fullname: userData.fullName,
             email: userData.email,
+            phone: userData.phone,
             upcomingAppointments: upcomingAppointments.length || 0,
             pastAppointments: pastAppointments.length || 0,
             medicalRecords: medicalRecords.length || 0,

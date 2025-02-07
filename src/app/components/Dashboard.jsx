@@ -10,6 +10,7 @@ import {
 import Overview from './dashboard/Overview';
 import Appointments from './dashboard/Appointments';
 import MedicalRecords from './dashboard/MedicalRecords';
+import Profile from './dashboard/Profile';
 import { useRouter } from 'next/navigation';
 
 const Dashboard = () => {
@@ -73,7 +74,7 @@ const Dashboard = () => {
       case 'records':
         return <MedicalRecords />;
       case 'profile':
-        return <div>Profile Coming Soon</div>;
+        return <Profile dashboardData={dashboardData} />;
       default:
         return <div>Coming Soon</div>;
     }
