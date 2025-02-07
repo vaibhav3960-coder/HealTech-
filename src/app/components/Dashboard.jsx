@@ -7,10 +7,12 @@ import {
   FiHome, FiCalendar, FiUser, FiFileText, 
   FiSettings, FiLogOut, FiMenu, FiX, FiBell 
 } from 'react-icons/fi';
+import { GiBed } from 'react-icons/gi';  // Add this import
 import Overview from './dashboard/Overview';
 import Appointments from './dashboard/Appointments';
 import MedicalRecords from './dashboard/MedicalRecords';
 import Profile from './dashboard/Profile';
+import Beds from './dashboard/Beds';
 import { useRouter } from 'next/navigation';
 
 const Dashboard = () => {
@@ -63,7 +65,8 @@ const Dashboard = () => {
     { id: 'appointments', label: 'Appointments', icon: FiCalendar },
     { id: 'profile', label: 'My Profile', icon: FiUser },
     { id: 'records', label: 'Medical Records', icon: FiFileText },
-  ]; // Removed settings
+    { id: 'beds', label: 'Beds Status', icon: GiBed },
+  ];
 
   const renderContent = () => {
     switch (activeTab) {
@@ -75,6 +78,8 @@ const Dashboard = () => {
         return <MedicalRecords />;
       case 'profile':
         return <Profile dashboardData={dashboardData} />;
+      case 'beds':
+        return <Beds />;
       default:
         return <div>Coming Soon</div>;
     }
