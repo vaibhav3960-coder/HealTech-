@@ -4,12 +4,16 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
   FiHome, FiUsers, FiCalendar, FiUserPlus, 
-  FiLogOut, FiMenu, FiX, FiBell, FiSettings 
+  FiLogOut, FiMenu, FiX, FiBell, FiSettings,
+  FiPackage, FiMonitor 
 } from 'react-icons/fi';
+import { GiBed } from 'react-icons/gi'; // Using GiBed instead of FiBed which doesn't exist
 import AdminOverview from './AdminOverview';
 import DoctorManagement from './DoctorManagement';
 import UserManagement from './UserManagement';
 import AppointmentManagement from './AppointmentManagement';
+import InventoryManagement from './InventoryManagement';
+import BedManagement from './BedManagement';
 
 const AdminDashboard = () => {
   const router = useRouter();
@@ -37,6 +41,8 @@ const AdminDashboard = () => {
     { id: 'doctors', label: 'Manage Doctors', icon: FiUserPlus },
     { id: 'users', label: 'Manage Users', icon: FiUsers },
     { id: 'appointments', label: 'Appointments', icon: FiCalendar },
+    { id: 'inventory', label: 'Inventory', icon: FiPackage },
+    { id: 'beds', label: 'Bed Management', icon: GiBed }, // Updated to use GiBed
   ];
 
   const renderContent = () => {
@@ -49,6 +55,10 @@ const AdminDashboard = () => {
         return <UserManagement />;
       case 'appointments':
         return <AppointmentManagement />;
+      case 'inventory':
+        return <InventoryManagement />;
+      case 'beds':
+        return <BedManagement />;
       default:
         return <AdminOverview />;
     }
