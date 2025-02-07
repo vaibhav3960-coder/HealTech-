@@ -1,5 +1,6 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
   FiHome, FiUsers, FiCalendar, FiUserPlus, 
@@ -11,8 +12,24 @@ import UserManagement from './UserManagement';
 import AppointmentManagement from './AppointmentManagement';
 
 const AdminDashboard = () => {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState('overview');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  const handleSignOut = async () => {
+    try {
+      const response = await fetch('/api/admin/signout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        router.push('/admin/signin');
+      }
+    } catch (error) {
+      console.error('Sign out error:', error);
+    }
+  };
 
   const sidebarItems = [
     { id: 'overview', label: 'Overview', icon: FiHome },
@@ -72,7 +89,10 @@ const AdminDashboard = () => {
           </nav>
         </div>
 
-        <button className="absolute bottom-8 left-6 flex items-center space-x-3 text-gray-700 hover:text-red-600 transition-colors p-4 rounded-xl hover:bg-red-50 w-[calc(100%-48px)]">
+        <button 
+          onClick={handleSignOut}
+          className="absolute bottom-8 left-6 flex items-center space-x-3 text-gray-700 hover:text-red-600 transition-colors p-4 rounded-xl hover:bg-red-50 w-[calc(100%-48px)]"
+        >
           <FiLogOut className="h-5 w-5" />
           <span className="font-medium">Sign Out</span>
         </button>

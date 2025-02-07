@@ -1,33 +1,60 @@
-import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
+import * as jose from 'jose';
 
-export default withAuth(
-  function middleware(req) {
-    const { pathname, origin } = req.nextUrl;
-    const { token } = req.nextauth;
+export async function middleware(request) {
+  const path = request.nextUrl.pathname;
 
-    // If user is trying to access protected route without being logged in
-    if (!token && pathname.startsWith('/dashboard')) {
-      return NextResponse.redirect(`${origin}/signin?callbackUrl=${encodeURIComponent(pathname)}`);
+  // Don't protect the signin page itself
+  if (path === '/admin/signin') {
+    // If user is already authenticated, redirect to dashboard
+    const token = request.cookies.get('token')?.value;
+    if (token) {
+      try {
+        const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+        const { payload } = await jose.jwtVerify(token, secret);
+        if (['admin', 'superadmin'].includes(payload.role)) {
+          return NextResponse.redirect(new URL('/admin/dashboard', request.url));
+        }
+      } catch (error) {
+        // Invalid token, continue to signin page
+        return NextResponse.next();
+      }
     }
-
-    // If logged in user tries to access signin page
-    if (token && pathname === '/signin') {
-      return NextResponse.redirect(`${origin}/dashboard`);
-    }
-
     return NextResponse.next();
-  },
-  {
-    callbacks: {
-      authorized: ({ token }) => !!token,
-    },
-    pages: {
-      signIn: '/signin',
-    },
   }
-);
+
+  // Protect all other /admin routes
+  if (path.startsWith('/admin')) {
+    const token = request.cookies.get('token')?.value;
+
+    if (!token) {
+      return NextResponse.redirect(new URL('/admin/signin', request.url));
+    }
+
+    try {
+      const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+      const { payload } = await jose.jwtVerify(token, secret);
+
+      if (!['admin', 'superadmin'].includes(payload.role)) {
+        return NextResponse.redirect(new URL('/admin/signin', request.url));
+      }
+
+      const requestHeaders = new Headers(request.headers);
+      requestHeaders.set('user', JSON.stringify(payload));
+
+      return NextResponse.next({
+        request: {
+          headers: requestHeaders,
+        },
+      });
+    } catch (error) {
+      return NextResponse.redirect(new URL('/admin/signin', request.url));
+    }
+  }
+
+  return NextResponse.next();
+}
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/signin']
+  matcher: '/admin/:path*',
 };
