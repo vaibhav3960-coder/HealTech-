@@ -186,27 +186,27 @@ const UserManagement = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row md:justify-between md:items-center space-y-4 md:space-y-0">
         <h2 className="text-2xl font-bold text-gray-800">User Management</h2>
-        <div className="flex space-x-4">
+        <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4">
           <select
             value={selectedRole}
             onChange={(e) => setSelectedRole(e.target.value)}
-            className="px-4 py-2 border border-gray-200 rounded-xl focus:border-blue-600 focus:ring-blue-600"
+            className="px-4 py-2 border border-gray-200 rounded-xl focus:border-blue-600 focus:ring-blue-600 w-full sm:w-auto"
           >
             <option value="all">All Roles</option>
             <option value="patient">Patients</option>
             <option value="doctor">Doctors</option>
             {userRole === 'superadmin' && <option value="admin">Admins</option>}
           </select>
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
               type="text"
               placeholder="Search users..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:border-blue-600 focus:ring-blue-600"
+              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:border-blue-600 focus:ring-blue-600"
             />
           </div>
         </div>
@@ -217,66 +217,71 @@ const UserManagement = () => {
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
         </div>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {filteredUsers.map((user) => (
-                <motion.tr
-                  key={user._id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="hover:bg-gray-50"
-                >
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{user.fullName}</div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-500">{user.email}</div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium 
-                      ${user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 
-                        user.role === 'doctor' ? 'bg-blue-100 text-blue-700' : 
-                        'bg-green-100 text-green-700'}`}>
-                      {user.role}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {new Date(user.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <div className="flex items-center justify-end gap-3">
-                      <button
-                        onClick={() => handleViewUser(user)}
-                        className="p-2 text-blue-600 hover:text-blue-900 transition-colors"
-                        title="View Details"
-                      >
-                        <FiEye className="h-5 w-5" />
-                      </button>
-                      {canDeleteUser(user) && (
-                        <button
-                          onClick={() => handleDeleteUser(user._id, user.fullName)}
-                          className="p-2 text-red-600 hover:text-red-900 transition-colors"
-                          title="Delete User"
-                        >
-                          <FiTrash2 className="h-5 w-5" />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </motion.tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="overflow-x-auto">
+          <div className="inline-block min-w-full align-middle">
+            <div className="overflow-hidden md:rounded-xl">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-3 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                    <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                    <th className="px-3 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
+                    <th className="hidden md:table-cell px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Joined</th>
+                    <th className="px-3 md:px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {filteredUsers.map((user) => (
+                    <motion.tr
+                      key={user._id}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="hover:bg-gray-50"
+                    >
+                      <td className="px-3 md:px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm font-medium text-gray-900">{user.fullName}</div>
+                        <div className="md:hidden text-xs text-gray-500">{user.email}</div>
+                      </td>
+                      <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-500">{user.email}</div>
+                      </td>
+                      <td className="px-3 md:px-6 py-4 whitespace-nowrap">
+                        <span className={`px-2 md:px-3 py-1 rounded-full text-xs font-medium 
+                          ${user.role === 'admin' ? 'bg-purple-100 text-purple-700' : 
+                            user.role === 'doctor' ? 'bg-blue-100 text-blue-700' : 
+                            'bg-green-100 text-green-700'}`}>
+                          {user.role}
+                        </span>
+                      </td>
+                      <td className="hidden md:table-cell px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {new Date(user.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-3 md:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <div className="flex items-center justify-end gap-3">
+                          <button
+                            onClick={() => handleViewUser(user)}
+                            className="p-2 text-blue-600 hover:text-blue-900 transition-colors"
+                            title="View Details"
+                          >
+                            <FiEye className="h-5 w-5" />
+                          </button>
+                          {canDeleteUser(user) && (
+                            <button
+                              onClick={() => handleDeleteUser(user._id, user.fullName)}
+                              className="p-2 text-red-600 hover:text-red-900 transition-colors"
+                              title="Delete User"
+                            >
+                              <FiTrash2 className="h-5 w-5" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </motion.tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       )}
 

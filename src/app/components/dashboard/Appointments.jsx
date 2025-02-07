@@ -314,30 +314,24 @@ const Appointments = () => {
         key={appointment._id}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between p-4 hover:bg-blue-50/50 rounded-xl border border-gray-100"
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 hover:bg-blue-50/50 rounded-xl border border-gray-100 space-y-4 sm:space-y-0"
       >
-        <div className="flex items-center space-x-4">
-          <div className="h-16 w-16 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600">
-            <FiUser className="h-8 w-8" />
+        <div className="flex items-start space-x-4">
+          <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-xl bg-blue-100 flex-shrink-0 flex items-center justify-center text-blue-600">
+            <FiUser className="h-6 w-6 sm:h-8 sm:w-8" />
           </div>
-          <div>
-            <h4 className="font-medium text-gray-800">
-              {appointment.doctorId?.name 
-                ? `${appointment.doctorId.name}` 
-                : 'Pending Assignment'}
+          <div className="flex-1 min-w-0">
+            <h4 className="font-medium text-gray-800 truncate">
+              {appointment.doctorId?.name || 'Pending Assignment'}
             </h4>
             <p className="text-sm text-gray-600">
               {appointment.doctorId?.specialization || 'Specialization Not Available'}
             </p>
-            <div className="flex items-center space-x-3 mt-1">
+            <div className="flex flex-wrap items-center gap-3 mt-1">
               <div className="flex items-center text-sm text-gray-500">
                 <FiCalendar className="h-4 w-4 mr-1" />
-                <span>
-                  {new Date(appointment.timeSlot).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                  })}
+                <span className="whitespace-nowrap">
+                  {new Date(appointment.timeSlot).toLocaleDateString()}
                 </span>
               </div>
               <div className="flex items-center text-sm text-gray-500">
@@ -350,25 +344,15 @@ const Appointments = () => {
                 </span>
               </div>
             </div>
-            {/* Add appointment type and symptoms if needed */}
-            <div className="text-sm text-gray-500 mt-1">
-              <span className="font-medium">Type:</span> {appointment.type}
-              {appointment.symptoms?.length > 0 && (
-                <>
-                  <span className="mx-2">•</span>
-                  <span className="font-medium">Symptoms:</span> {appointment.symptoms.join(', ')}
-                </>
-              )}
-            </div>
           </div>
         </div>
-        <div className="flex items-center space-x-3">
-          <span className={`px-3 py-1 rounded-full text-sm
-            ${(appointment.status === 'approved' || appointment.status === 'scheduled') ? 'bg-green-100 text-green-800' :
+        <div className="flex items-center justify-between sm:justify-end space-x-3">
+          <span className={`px-3 py-1 rounded-full text-sm whitespace-nowrap
+            ${appointment.status === 'approved' ? 'bg-green-100 text-green-800' :
               appointment.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
               appointment.status === 'cancelled' ? 'bg-red-100 text-red-800' :
               'bg-gray-100 text-gray-800'}`}>
-            {appointment.status === 'scheduled' ? 'approved' : appointment.status}
+            {appointment.status}
           </span>
           {appointment.status === 'pending' && (
             <button
@@ -385,13 +369,13 @@ const Appointments = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-4 sm:space-y-0">
         <h2 className="text-2xl font-bold text-gray-800">Appointments</h2>
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => setShowBooking(!showBooking)}
-          className="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors flex items-center space-x-2"
+          className="w-full sm:w-auto bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
         >
           <FiCalendar className="h-5 w-5" />
           <span>Book Appointment</span>
@@ -401,20 +385,22 @@ const Appointments = () => {
       {showBooking && <BookingForm />}
 
       {/* Appointments Tabs */}
-      <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <div className="flex space-x-4 mb-6">
-          {['pending', 'approved', 'completed', 'cancelled'].map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-4 py-2 rounded-lg font-medium capitalize
-                ${activeTab === tab 
-                  ? 'bg-blue-50 text-blue-600' 
-                  : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              {tab}
-            </button>
-          ))}
+      <div className="bg-white rounded-xl shadow-sm p-4 md:p-6 border border-gray-100">
+        <div className="overflow-x-auto">
+          <div className="flex space-x-2 md:space-x-4 mb-6">
+            {['pending', 'approved', 'completed', 'cancelled'].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-3 md:px-4 py-2 rounded-lg font-medium capitalize text-sm md:text-base whitespace-nowrap
+                  ${activeTab === tab 
+                    ? 'bg-blue-50 text-blue-600' 
+                    : 'text-gray-600 hover:bg-gray-50'}`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Appointment List */}
