@@ -78,7 +78,7 @@ const Dashboard = () => {
         return <div>Coming Soon</div>;
     }
   };
-
+  console.log(dashboardData);
   return (
     <div className="min-h-screen bg-gray-100 flex"> {/* Added flex */}
       {/* Sidebar */}
@@ -145,10 +145,10 @@ const Dashboard = () => {
               </button>
               <div className="flex items-center space-x-3">
                 <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-blue-600 to-blue-800 flex items-center justify-center text-white font-medium">
-                  JD
+                  
                 </div>
                 <div className="hidden md:block">
-                  <p className="font-medium text-gray-800">John Doe</p>
+                  <p className="font-medium text-gray-800">{dashboardData?.fullname || 'Loading...'}</p>
                   <p className="text-sm text-gray-600">Patient</p>
                 </div>
               </div>

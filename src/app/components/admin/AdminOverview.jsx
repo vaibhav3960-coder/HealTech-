@@ -1,15 +1,52 @@
 'use client';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FiUsers, FiUserPlus, FiCalendar, FiClock } from 'react-icons/fi';
+import axios from 'axios';
 
 const AdminOverview = () => {
+  const [dashboardData, setDashboardData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const response = await axios.get('/api/admin/dashboard');
+        setDashboardData(response.data);
+      } catch (err) {
+        setError('Failed to load dashboard data');
+        console.error(err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchDashboardData();
+  }, []);
+
   const stats = [
-    { title: 'Total Patients', value: '1,234', icon: FiUsers, color: 'blue' },
-    { title: 'Total Doctors', value: '48', icon: FiUserPlus, color: 'green' },
-    { title: 'Appointments Today', value: '28', icon: FiCalendar, color: 'purple' },
-    { title: 'Pending Requests', value: '12', icon: FiClock, color: 'orange' }
+    { title: 'Total Patients', value: dashboardData?.stats.totalPatients || 0, icon: FiUsers, color: 'blue' },
+    { title: 'Total Doctors', value: dashboardData?.stats.totalDoctors || 0, icon: FiUserPlus, color: 'green' },
+    { title: 'Appointments Today', value: dashboardData?.stats.appointmentsToday || 0, icon: FiCalendar, color: 'purple' },
+    { title: 'Pending Requests', value: dashboardData?.stats.pendingRequests || 0, icon: FiClock, color: 'orange' }
   ];
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-red-50 text-red-500 p-4 rounded-lg">
+        {error}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -38,9 +75,9 @@ const AdminOverview = () => {
       <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
         <div className="space-y-4">
-          {[1, 2, 3].map((_, index) => (
+          {dashboardData?.recentActivity.map((activity, index) => (
             <div 
-              key={index}
+              key={activity.id}
               className="flex items-center justify-between p-4 hover:bg-gray-50 rounded-lg transition-colors"
             >
               <div className="flex items-center space-x-3">
@@ -48,12 +85,22 @@ const AdminOverview = () => {
                   <FiCalendar className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-800">New Appointment</p>
-                  <p className="text-sm text-gray-500">2 minutes ago</p>
+                  <p className="font-medium text-gray-800">
+                    Appointment: {activity.patient}
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    Doctor: {activity.doctor}
+                  </p>
                 </div>
               </div>
-              <span className="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-sm">
-                Pending
+              <span className={`px-3 py-1 rounded-full text-sm ${
+                activity.status === 'pending' 
+                  ? 'bg-yellow-100 text-yellow-600'
+                  : activity.status === 'approved'
+                  ? 'bg-green-100 text-green-600'
+                  : 'bg-blue-100 text-blue-600'
+              }`}>
+                {activity.status}
               </span>
             </div>
           ))}
