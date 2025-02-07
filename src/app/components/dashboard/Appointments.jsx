@@ -52,10 +52,7 @@ const Appointments = () => {
       console.log('Fetching appointments with status:', status);
       
       const response = await axios.get(`/api/appointments?status=${status}`, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        withCredentials: true // Important for auth
+        withCredentials: true // Important for sending cookies
       });
       
       console.log('Raw response:', response);
@@ -99,6 +96,8 @@ const Appointments = () => {
       const response = await axios.post('/api/appointments', {
         ...submitData,
         timeSlot: new Date(submitData.timeSlot).toISOString(),
+      }, {
+        withCredentials: true // Important for sending cookies
       });
 
       toast.success('Appointment booked successfully');

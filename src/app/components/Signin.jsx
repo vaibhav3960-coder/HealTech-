@@ -1,15 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { signIn } from 'next-auth/react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 
 const Signin = () => {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
@@ -21,27 +18,26 @@ const Signin = () => {
     setIsLoading(true);
 
     try {
-      const result = await signIn('credentials', {
-        email: formData.email,
-        password: formData.password,
-        redirect: false,
-        callbackUrl
+      const response = await fetch('/api/signin', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
       });
 
-      if (result?.error) {
-        toast.error(result.error === "CredentialsSignin" ? "Invalid email or password" : result.error);
-        setIsLoading(false);
-        return;
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to sign in');
       }
 
-      if (result?.ok) {
-        toast.success('Signed in successfully!');
-        router.push(callbackUrl);
-        router.refresh();
-      }
+      toast.success('Signed in successfully!');
+      router.push('/dashboard');
+      router.refresh();
     } catch (error) {
       console.error('Sign in error:', error);
-      toast.error('Failed to sign in');
+      toast.error(error.message || 'Failed to sign in');
     } finally {
       setIsLoading(false);
     }

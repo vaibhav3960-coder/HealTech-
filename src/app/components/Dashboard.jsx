@@ -34,6 +34,11 @@ const Dashboard = () => {
     fetchDashboardData();
   }, []);
 
+  const handleSignOut = () => {
+    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    window.location.href = '/signin';
+  };
+
   const sidebarItems = [
     { id: 'overview', label: 'Overview', icon: FiHome },
     { id: 'appointments', label: 'Appointments', icon: FiCalendar },
@@ -92,7 +97,10 @@ const Dashboard = () => {
           </nav>
         </div>
 
-        <button className="absolute bottom-8 left-6 flex items-center space-x-3 text-gray-700 hover:text-red-600 transition-colors p-4 rounded-xl hover:bg-red-50 w-[calc(100%-48px)]">
+        <button 
+          onClick={handleSignOut}
+          className="absolute bottom-8 left-6 flex items-center space-x-3 text-gray-700 hover:text-red-600 transition-colors p-4 rounded-xl hover:bg-red-50 w-[calc(100%-48px)]"
+        >
           <FiLogOut className="h-5 w-5" />
           <span className="font-medium">Sign Out</span>
         </button>

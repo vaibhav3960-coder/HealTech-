@@ -1,27 +1,37 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
 import Appointment from "@/app/models/AppointmentSchema";
-import mongoose from 'mongoose';
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import * as jose from 'jose';
+
+async function verifyAuth(req) {
+  const token = req.cookies.get('token')?.value;
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+    const { payload } = await jose.jwtVerify(token, secret);
+    return payload;
+  } catch (error) {
+    return null;
+  }
+}
 
 export async function GET(req) {
   try {
     await dbConnect();
     
-    const session = await getServerSession(authOptions);
-    console.log('Session:', session); // Debug log
-
-    if (!session?.user?.id) {
-      console.log('No session or user ID found'); // Debug log
-      return NextResponse.json({ error: 'Please sign in to view appointments' }, { status: 401 });
+    const user = await verifyAuth(req);
+    if (!user?._id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const { searchParams } = new URL(req.url);
     const status = searchParams.get('status');
     
     let query = {
-      patientId: session.user.id
+      patientId: user._id
     };
     
     if (status && status !== 'all') {
@@ -32,8 +42,6 @@ export async function GET(req) {
       }
     }
 
-    console.log('Executing query:', query); // Debug log
-
     const appointments = await Appointment.find(query)
       .populate({
         path: 'doctorId',
@@ -42,20 +50,13 @@ export async function GET(req) {
       })
       .sort({ timeSlot: -1 });
 
-    console.log(`Found ${appointments.length} appointments`); // Debug log
-
     return NextResponse.json(appointments);
   } catch (error) {
     console.error('Fetch appointments error:', error);
     return NextResponse.json({ 
       error: 'Failed to fetch appointments',
       details: error.message
-    }, { 
-      status: 500,
-      headers: {
-        'Content-Type': 'application/json',
-      }
-    });
+    }, { status: 500 });
   }
 }
 
@@ -63,9 +64,8 @@ export async function POST(req) {
   try {
     await dbConnect();
     
-    // Get the logged-in user's session
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
+    const user = await verifyAuth(req);
+    if (!user?._id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -83,7 +83,7 @@ export async function POST(req) {
 
     const appointmentData = {
       ...data,
-      patientId: session.user.id, // Use logged-in user's ID
+      patientId: user._id,
       timeSlot: new Date(data.timeSlot),
       status: 'pending',
       symptoms: Array.isArray(data.symptoms) ? data.symptoms : [],
