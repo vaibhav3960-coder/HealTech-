@@ -10,8 +10,10 @@ import {
 import Overview from './dashboard/Overview';
 import Appointments from './dashboard/Appointments';
 import MedicalRecords from './dashboard/MedicalRecords';
+import { useRouter } from 'next/navigation';
 
 const Dashboard = () => {
+  const router = useRouter();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [activeTab, setActiveTab] = useState('overview');
   const [dashboardData, setDashboardData] = useState(null);
@@ -34,9 +36,25 @@ const Dashboard = () => {
     fetchDashboardData();
   }, []);
 
-  const handleSignOut = () => {
-    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    window.location.href = '/signin';
+  const handleSignOut = async () => {
+    try {
+      const response = await fetch('/api/signout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Sign out failed');
+      }
+
+      // Clear any client-side state or local storage if needed
+      router.push('/signin');
+      router.refresh();
+    } catch (error) {
+      console.error('Sign out error:', error);
+    }
   };
 
   const sidebarItems = [
