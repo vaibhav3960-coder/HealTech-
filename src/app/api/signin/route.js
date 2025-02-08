@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
 import User from "@/app/models/userSchema";
-import * as jose from 'jose';
+import jwt from 'jsonwebtoken';
 
 export async function POST(req) {
     try {
@@ -26,15 +26,15 @@ export async function POST(req) {
         }
 
         // Create JWT token
-        const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-        const token = await new jose.SignJWT({
-            _id: user._id.toString(),
-            email: user.email,
-            role: user.role
-        })
-        .setProtectedHeader({ alg: 'HS256' })
-        .setExpirationTime('24h')
-        .sign(secret);
+        const token = jwt.sign(
+            {
+                _id: user._id.toString(),
+                email: user.email,
+                role: user.role
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '24h' }
+        );
 
         const userWithoutPassword = {
             _id: user._id,
@@ -54,12 +54,13 @@ export async function POST(req) {
             value: token,
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
+            sameSite: 'lax', // Changed from strict to lax for better compatibility
             maxAge: 60 * 60 * 24 // 24 hours
         });
 
         return response;
     } catch (error) {
+        console.error('Signin error:', error);
         return NextResponse.json(
             { error: 'Something went wrong during sign in' },
             { status: 500 }

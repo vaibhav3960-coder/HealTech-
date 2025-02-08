@@ -14,6 +14,7 @@ import MedicalRecords from './dashboard/MedicalRecords';
 import Profile from './dashboard/Profile';
 import Beds from './dashboard/Beds';
 import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
 
 const Dashboard = () => {
   const router = useRouter();
@@ -26,11 +27,16 @@ const Dashboard = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const response = await axios.get('/api/dashboard');
+        setIsLoading(true);
+        const response = await axios.get('/api/dashboard', {
+          withCredentials: true // Important: This ensures cookies are sent
+        });
         setDashboardData(response.data);
+        setError(null);
       } catch (err) {
+        console.error('Dashboard fetch error:', err);
         setError('Failed to load dashboard data');
-        console.error(err);
+        toast.error('Failed to load dashboard data');
       } finally {
         setIsLoading(false);
       }

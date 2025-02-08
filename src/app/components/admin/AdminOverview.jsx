@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FiUsers, FiUserPlus, FiCalendar, FiClock } from 'react-icons/fi';
+import { FiUsers, FiUserPlus, FiCalendar, FiClock, FiFileText } from 'react-icons/fi';
 import axios from 'axios';
 
 const AdminOverview = () => {
@@ -29,7 +29,8 @@ const AdminOverview = () => {
     { title: 'Total Patients', value: dashboardData?.stats.totalPatients || 0, icon: FiUsers, color: 'blue' },
     { title: 'Total Doctors', value: dashboardData?.stats.totalDoctors || 0, icon: FiUserPlus, color: 'green' },
     { title: 'Appointments Today', value: dashboardData?.stats.appointmentsToday || 0, icon: FiCalendar, color: 'purple' },
-    { title: 'Pending Requests', value: dashboardData?.stats.pendingRequests || 0, icon: FiClock, color: 'orange' }
+    { title: 'Pending Requests', value: dashboardData?.stats.pendingRequests || 0, icon: FiClock, color: 'orange' },
+    { title: 'Medical Records', value: dashboardData?.stats.totalMedicalRecords || 0, icon: FiFileText, color: 'yellow' }
   ];
 
   if (isLoading) {

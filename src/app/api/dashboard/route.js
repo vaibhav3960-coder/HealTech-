@@ -1,27 +1,31 @@
 import { NextResponse } from "next/server";
-import jwt from "jsonwebtoken";  // Import JWT for token decoding
+import jwt from "jsonwebtoken";
 import dbConnect from "@/app/utils/mongodb";
 import User from "@/app/models/userSchema";
+import Doctor from "@/app/models/DoctorSchema";
 import Appointment from "@/app/models/AppointmentSchema";
 import MedicalRecord from "@/app/models/MedicalRecordSchema";
+import { cookies } from 'next/headers';
 
 export async function GET(req) {
     try {
         await dbConnect();
 
-        // Get token from cookies
-        const cookies = req.headers.get("cookie");
-        const tokenCookie = cookies?.split("; ").find(c => c.startsWith("token="));
+        // Get token from cookies using the new Next.js cookies API
+        const cookieStore = cookies();
+        const token = cookieStore.get('token')?.value;
 
-        if (!tokenCookie) {
+        if (!token) {
             return NextResponse.json({ error: "Unauthorized: No token provided" }, { status: 401 });
         }
 
-        // Extract token value
-        const token = tokenCookie.split("=")[1];
-
-        // Verify & decode token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET); // Use your actual JWT secret
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET);
+        } catch (error) {
+            console.error("Token verification failed:", error);
+            return NextResponse.json({ error: "Invalid token" }, { status: 401 });
+        }
 
         if (!decoded || !decoded._id) {
             return NextResponse.json({ error: "Unauthorized: Invalid token" }, { status: 401 });

@@ -3,6 +3,7 @@ import dbConnect from "@/app/utils/mongodb";
 import User from "@/app/models/userSchema";
 import Doctor from "@/app/models/DoctorSchema";
 import Appointment from "@/app/models/AppointmentSchema";
+import MedicalRecord from "@/app/models/MedicalRecordSchema";
 
 export async function GET() {
     try {
@@ -11,6 +12,7 @@ export async function GET() {
         // Get total counts
         const totalPatients = await User.countDocuments({role: 'patient'});
         const totalDoctors = await Doctor.countDocuments();
+        const totalMedicalRecords = await MedicalRecord.countDocuments(); // Add this line
         
         // Get today's appointments
         const today = new Date();
@@ -49,7 +51,8 @@ export async function GET() {
                 totalPatients,
                 totalDoctors,
                 appointmentsToday,
-                pendingRequests
+                pendingRequests,
+                totalMedicalRecords // Add this line
             },
             recentActivity: formattedActivity
         });
