@@ -71,7 +71,7 @@ const Dashboard = () => {
     { id: 'appointments', label: 'Appointments', icon: FiCalendar },
     { id: 'profile', label: 'My Profile', icon: FiUser },
     { id: 'records', label: 'Medical Records', icon: FiFileText },
-    { id: 'beds', label: 'Beds Status', icon: GiBed },
+    // { id: 'beds', label: 'Beds Status', icon: GiBed },
   ];
 
   const renderContent = () => {
