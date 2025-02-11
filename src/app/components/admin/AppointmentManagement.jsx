@@ -235,7 +235,7 @@ export default function AppointmentManagement() {
                     </td>
                     <td className="px-6 py-4 text-sm font-medium">
                       <div className="flex items-center space-x-3">
-                        {appointment?.status !== 'cancelled' && (
+                        {appointment?.status !== 'cancelled' && appointment?.status !== 'completed' && (
                           <>
                             <button
                               onClick={() => {
@@ -252,6 +252,14 @@ export default function AppointmentManagement() {
                             >
                               <FiX className="h-5 w-5" />
                             </button>
+                            {appointment?.status === 'approved' && (
+                              <button
+                                onClick={() => handleStatusChange(appointment._id, 'completed')}
+                                className="text-green-600 hover:text-green-900"
+                              >
+                                <FiCheck className="h-5 w-5" />
+                              </button>
+                            )}
                           </>
                         )}
                       </div>

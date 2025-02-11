@@ -76,29 +76,37 @@ export async function PUT(req) {
       updateData.timeSlot = new Date(datetime);
     }
 
-    // Update bed count based on status change
-    if (updateData.status === 'approved' && currentAppointment.status !== 'approved') {
-      // Directly update bed count in database
-      const currentBeds = await Bed.findOne();
-      if (!currentBeds || currentBeds.availableBeds <= 0) {
-        return NextResponse.json({ error: 'No beds available' }, { status: 400 });
-      }
+    // Handle bed management based on status changes
+    try {
+      if (updateData.status === 'approved' && currentAppointment.status !== 'approved') {
+        // Allocate bed when appointment is approved
+        const currentBeds = await Bed.findOne();
+        if (!currentBeds || currentBeds.availableBeds <= 0) {
+          return NextResponse.json({ error: 'No beds available' }, { status: 400 });
+        }
 
-      await Bed.findOneAndUpdate({}, {
-        $inc: { 
-          bedsInUse: 1,
-          availableBeds: -1
+        await Bed.findOneAndUpdate({}, {
+          $inc: { 
+            bedsInUse: 1,
+            availableBeds: -1
+          }
+        });
+      } else if ((updateData.status === 'cancelled' || updateData.status === 'completed') && 
+                 currentAppointment.status === 'approved') {
+        // Release bed when appointment is cancelled or completed
+        const currentBeds = await Bed.findOne();
+        if (currentBeds && currentBeds.bedsInUse > 0) {
+          await Bed.findOneAndUpdate({}, {
+            $inc: { 
+              bedsInUse: -1,
+              availableBeds: 1
+            }
+          });
         }
-      });
-    } else if ((updateData.status === 'cancelled' || updateData.status === 'completed') && 
-               currentAppointment.status === 'approved') {
-      // Release bed
-      await Bed.findOneAndUpdate({}, {
-        $inc: { 
-          bedsInUse: -1,
-          availableBeds: 1
-        }
-      });
+      }
+    } catch (bedError) {
+      console.error('Bed management error:', bedError);
+      // Continue with appointment update even if bed management fails
     }
 
     // Update the appointment
@@ -121,6 +129,7 @@ export async function PUT(req) {
       } else if (updateData.status === 'cancelled') {
         await sendCancellationEmail(appointment);
       }
+      // Removed completion email notification
     } catch (emailError) {
       console.error('Failed to send email notification:', emailError);
     }

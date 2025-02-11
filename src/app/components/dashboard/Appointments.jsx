@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FiCalendar, FiClock, FiUser } from 'react-icons/fi';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+import { checkAndUpdatePastAppointments } from '@/app/utils/checkAppointments';
 
 const Appointments = () => {
   const [showBooking, setShowBooking] = useState(false);
@@ -85,6 +86,23 @@ const Appointments = () => {
     fetchDoctors();
     fetchAppointments(activeTab);
   }, [activeTab]);
+
+  useEffect(() => {
+    const checkAppointments = async () => {
+      try {
+        await checkAndUpdatePastAppointments();
+        fetchAppointments(activeTab);
+      } catch (error) {
+        console.error('Error checking appointments:', error);
+      }
+    };
+
+    // Check appointments when component mounts and every 5 minutes
+    checkAppointments();
+    const interval = setInterval(checkAppointments, 5 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const handleSubmit = async (submitData) => {
     try {
