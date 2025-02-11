@@ -1,6 +1,3 @@
 {
-  "crons": [{
-    "path": "/api/cron/check-appointments",
-    "schedule": "*/5 * * * *"
-  }]
+  "crons": []
 }
