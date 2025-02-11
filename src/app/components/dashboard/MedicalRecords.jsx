@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiFileText, FiDownload, FiEye, FiEyeOff } from 'react-icons/fi';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 
 const MedicalRecords = () => {
   const [records, setRecords] = useState([]);
@@ -27,6 +29,62 @@ const MedicalRecords = () => {
 
   const toggleRecord = (recordId) => {
     setSelectedRecord(selectedRecord?._id === recordId ? null : records.find(r => r._id === recordId));
+  };
+
+  const generatePDF = (record) => {
+    try {
+      const doc = new jsPDF();
+      const patientName = record.patientId?.fullName || 'Unknown Patient';
+      
+      // Add title
+      doc.setFontSize(20);
+      doc.text('Medical Record', 105, 15, { align: 'center' });
+      
+      // Add basic info
+      doc.setFontSize(12);
+      doc.text(`Patient Name: ${patientName}`, 20, 30);
+      doc.text(`Record Type: ${record.type}`, 20, 40);
+      doc.text(`Date: ${new Date(record.date).toLocaleDateString()}`, 20, 50);
+      
+      // Add diagnosis and treatment
+      doc.text('Diagnosis:', 20, 65);
+      doc.setFontSize(10);
+      const diagnosisLines = doc.splitTextToSize(record.diagnosis || 'N/A', 170);
+      doc.text(diagnosisLines, 20, 75);
+      
+      doc.setFontSize(12);
+      doc.text('Treatment:', 20, 95);
+      doc.setFontSize(10);
+      const treatmentLines = doc.splitTextToSize(record.treatment || 'N/A', 170);
+      doc.text(treatmentLines, 20, 105);
+
+      // Add medications table if exists
+      if (record.medications && record.medications.length > 0) {
+        doc.setFontSize(12);
+        doc.text('Medications:', 20, 130);
+        
+        const tableData = record.medications.map(med => [
+          med.name || 'N/A',
+          med.dosage || 'N/A',
+          med.duration || 'N/A'
+        ]);
+
+        doc.autoTable({
+          startY: 135,
+          head: [['Medicine Name', 'Dosage', 'Duration']],
+          body: tableData,
+          margin: { left: 20 },
+          theme: 'grid'
+        });
+      }
+
+      // Save the PDF
+      doc.save(`${patientName.replace(/\s+/g, '_')}_medical_record.pdf`);
+      toast.success('PDF generated successfully');
+    } catch (error) {
+      console.error('PDF generation error:', error);
+      toast.error('Failed to generate PDF');
+    }
   };
 
   if (loading) {
@@ -64,21 +122,32 @@ const MedicalRecords = () => {
                       <h4 className="font-medium text-gray-800">{record.type}</h4>
                       <div className="flex items-center space-x-4 mt-2">
                         <span className="text-sm text-gray-500">
+                          Patient: {record.patientId?.fullName || 'Unknown Patient'}
+                        </span>
+                        <span className="text-sm text-gray-500">
                           Date: {new Date(record.date).toLocaleDateString()}
                         </span>
                       </div>
                     </div>
                   </div>
-                  <button 
-                    onClick={() => toggleRecord(record._id)}
-                    className="p-2 hover:bg-blue-100 rounded-lg text-blue-600 transition-colors"
-                  >
-                    {selectedRecord?._id === record._id ? (
-                      <FiEyeOff className="h-5 w-5" />
-                    ) : (
-                      <FiEye className="h-5 w-5" />
-                    )}
-                  </button>
+                  <div className="flex space-x-2">
+                    <button 
+                      onClick={() => generatePDF(record)}
+                      className="p-2 hover:bg-blue-100 rounded-lg text-blue-600 transition-colors"
+                    >
+                      <FiDownload className="h-5 w-5" />
+                    </button>
+                    <button 
+                      onClick={() => toggleRecord(record._id)}
+                      className="p-2 hover:bg-blue-100 rounded-lg text-blue-600 transition-colors"
+                    >
+                      {selectedRecord?._id === record._id ? (
+                        <FiEyeOff className="h-5 w-5" />
+                      ) : (
+                        <FiEye className="h-5 w-5" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               
                 {/* Details Section */}
