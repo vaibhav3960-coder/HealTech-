@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
   FiHome, FiUsers, FiCalendar, FiUserPlus, 
-  FiLogOut, FiMenu, FiX, FiBell, FiSettings,
+  FiLogOut, FiMenu, FiX, FiSettings,
   FiPackage, FiMonitor, FiFileText 
 } from 'react-icons/fi';
 import { GiBed } from 'react-icons/gi'; // Using GiBed instead of FiBed which doesn't exist
@@ -125,13 +125,7 @@ const AdminDashboard = () => {
               <FiMenu className="h-6 w-6" />
             </button>
 
-            <div className="flex items-center space-x-6">
-              <button className="relative p-2 hover:bg-gray-100 rounded-xl transition-colors">
-                <FiBell className="h-6 w-6 text-gray-700" />
-                <span className="absolute -top-1 -right-1 h-5 w-5 bg-red-500 rounded-full text-xs text-white flex items-center justify-center border-2 border-white">
-                  3
-                </span>
-              </button>
+            <div className="flex items-center">
               <div className="flex items-center space-x-3">
                 <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 flex items-center justify-center text-white font-medium">
                   A

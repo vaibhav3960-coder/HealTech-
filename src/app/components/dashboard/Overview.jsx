@@ -20,8 +20,7 @@ const Overview = ({ dashboardData }) => {
         {[
           { label: 'Upcoming Appointments', value: dashboardData?.upcomingAppointments || 0, color: 'from-blue-600 to-blue-800' },
           { label: 'Past Appointments', value: dashboardData?.pastAppointments || 0, color: 'from-green-600 to-green-800' },
-          { label: 'Medical Records', value: dashboardData?.medicalRecords || 0, color: 'from-purple-600 to-purple-800' },
-          { label: 'Prescriptions', value: dashboardData?.prescriptions || 0, color: 'from-orange-600 to-orange-800' }
+          { label: 'Medical Records', value: dashboardData?.medicalRecords || 0, color: 'from-purple-600 to-purple-800' }
         ].map((stat, index) => (
           <motion.div
             key={index}

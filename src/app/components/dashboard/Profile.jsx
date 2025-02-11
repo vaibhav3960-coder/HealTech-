@@ -75,10 +75,6 @@ const Profile = ({ dashboardData }) => {
                 <div className="text-gray-600">Medical Records</div>
                 <div className="text-2xl font-bold text-gray-800">{dashboardData.medicalRecords}</div>
               </div>
-              <div className="bg-gray-50 p-4 rounded-xl">
-                <div className="text-gray-600">Prescriptions</div>
-                <div className="text-2xl font-bold text-gray-800">{dashboardData.prescriptions}</div>
-              </div>
             </div>
           </div>
         </div>

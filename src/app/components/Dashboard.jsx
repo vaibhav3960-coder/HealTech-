@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { 
   FiHome, FiCalendar, FiUser, FiFileText, 
-  FiSettings, FiLogOut, FiMenu, FiX, FiBell 
+  FiSettings, FiLogOut, FiMenu, FiX 
 } from 'react-icons/fi';
 import { GiBed } from 'react-icons/gi';  // Add this import
 import Overview from './dashboard/Overview';
@@ -148,13 +148,7 @@ const Dashboard = () => {
               <FiMenu className="h-6 w-6" />
             </button>
 
-            <div className="flex items-center space-x-6">
-              <button className="relative p-2 hover:bg-gray-100 rounded-xl transition-colors">
-                <FiBell className="h-6 w-6 text-gray-700" />
-                <span className="absolute -top-1 -right-1 h-5 w-5 bg-red-500 rounded-full text-xs text-white flex items-center justify-center border-2 border-white">
-                  2
-                </span>
-              </button>
+            <div className="flex items-center">
               <div className="flex items-center space-x-3">
                 <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-blue-600 to-blue-800 flex items-center justify-center text-white font-medium">
                   
