@@ -9,26 +9,91 @@ const AddDoctorModal = ({ onClose }) => {
   const [formData, setFormData] = useState({
     name: '',
     specialization: '',
-    experience: 0,
+    experience: '',
     qualifications: [{ degree: '', institution: '', year: '' }],
-    consultationFee: 0,
-    availabilitySchedule: [
-      {
-        day: 'Monday',
-        slots: [{ startTime: '09:00', endTime: '17:00' }]
-      }
-    ]
+    consultationFee: '',
+    availability: [] // Start with empty availability
   });
+
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  const addSlot = (day) => {
+    console.log('Adding slot for day:', day); // Debug log
+    setFormData(prev => {
+      const newAvailability = [...prev.availability];
+      const existingDayIndex = newAvailability.findIndex(a => a.day === day);
+      
+      if (existingDayIndex >= 0) {
+        // Day exists, add new slot
+        newAvailability[existingDayIndex].slots.push({
+          startTime: '09:00',
+          endTime: '17:00'
+        });
+      } else {
+        // Create new day entry
+        newAvailability.push({
+          day: day,
+          slots: [{
+            startTime: '09:00',
+            endTime: '17:00'
+          }]
+        });
+      }
+      
+      console.log('Updated availability:', newAvailability); // Debug log
+      return { ...prev, availability: newAvailability };
+    });
+  };
+
+  const removeSlot = (day, slotIndex) => {
+    setFormData(prev => {
+      const newAvailability = [...prev.availability];
+      const dayIndex = newAvailability.findIndex(a => a.day === day);
+      
+      if (dayIndex >= 0) {
+        newAvailability[dayIndex].slots.splice(slotIndex, 1);
+        // Remove day if no slots left
+        if (newAvailability[dayIndex].slots.length === 0) {
+          newAvailability.splice(dayIndex, 1);
+        }
+      }
+      
+      return { ...prev, availability: newAvailability };
+    });
+  };
+
+  const updateSlot = (day, slotIndex, field, value) => {
+    setFormData(prev => {
+      const newAvailability = [...prev.availability];
+      const dayIndex = newAvailability.findIndex(a => a.day === day);
+      
+      if (dayIndex >= 0) {
+        newAvailability[dayIndex].slots[slotIndex][field] = value;
+      }
+      
+      return { ...prev, availability: newAvailability };
+    });
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // Validate availability
+      if (formData.availability.length === 0) {
+        toast.error('Please add at least one availability slot');
+        return;
+      }
+
+      console.log('Submitting data:', formData);
       const response = await axios.post('/api/admin/doctors', formData);
+      console.log('Response:', response.data);
+
       if (response.data.success) {
         toast.success('Doctor added successfully');
-        onClose(true); // true indicates refresh needed
+        onClose(true);
       }
     } catch (error) {
+      console.error('Submit error:', error);
       toast.error(error.response?.data?.error || 'Failed to add doctor');
     }
   };
@@ -45,7 +110,7 @@ const AddDoctorModal = ({ onClose }) => {
       <motion.div
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="bg-white rounded-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto"
       >
         <h3 className="text-xl font-bold mb-6 text-gray-900">Add New Doctor</h3>
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -142,6 +207,51 @@ const AddDoctorModal = ({ onClose }) => {
                 required
               />
             </div>
+          </div>
+
+          {/* Availability Schedule */}
+          <div className="space-y-4">
+            <h4 className="text-lg font-medium text-gray-900">Availability Schedule</h4>
+            {days.map((day) => (
+              <div key={day} className="border rounded-lg p-4">
+                <div className="flex justify-between items-center mb-2">
+                  <h5 className="font-medium">{day}</h5>
+                  <button
+                    type="button"
+                    onClick={() => addSlot(day)}
+                    className="text-blue-600 text-sm hover:text-blue-800"
+                  >
+                    + Add Time Slot
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {formData.availability.find(a => a.day === day)?.slots.map((slot, slotIndex) => (
+                    <div key={slotIndex} className="flex items-center space-x-2">
+                      <input
+                        type="time"
+                        value={slot.startTime}
+                        onChange={(e) => updateSlot(day, slotIndex, 'startTime', e.target.value)}
+                        className="border rounded p-2"
+                      />
+                      <span>to</span>
+                      <input
+                        type="time"
+                        value={slot.endTime}
+                        onChange={(e) => updateSlot(day, slotIndex, 'endTime', e.target.value)}
+                        className="border rounded p-2"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeSlot(day, slotIndex)}
+                        className="text-red-500 hover:text-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="flex justify-end space-x-3 pt-6">
@@ -248,6 +358,15 @@ export default function DoctorManagement() {
               <label className="block text-sm font-semibold text-gray-700 mb-1">Consultation Fee</label>
               <p className="text-gray-900">₹{doctor.consultationFee}</p>
             </div>
+            <div className="bg-gray-50 p-4 rounded-lg">
+              <label className="block text-sm font-semibold text-gray-700 mb-1">Status</label>
+              <p className={`inline-flex px-2 py-1 rounded-full text-sm
+                ${doctor.status === 'active' ? 'bg-green-100 text-green-800' :
+                  doctor.status === 'inactive' ? 'bg-gray-100 text-gray-800' :
+                  'bg-red-100 text-red-800'}`}>
+                {doctor.status}
+              </p>
+            </div>
           </div>
 
           {/* Qualifications */}
@@ -265,35 +384,57 @@ export default function DoctorManagement() {
             </div>
           </div>
 
-          {/* Schedule */}
+          {/* Weekly Availability Section */}
           <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-3">Availability Schedule</h4>
-            <div className="grid grid-cols-2 gap-4">
-              {doctor.availabilitySchedule?.map((schedule, index) => (
+            <h4 className="text-lg font-semibold text-gray-900 mb-3">Weekly Availability</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {doctor.availability && doctor.availability.map((schedule, index) => (
                 <div key={index} className="bg-green-50 p-4 rounded-lg">
                   <p className="font-medium text-gray-900 mb-2">{schedule.day}</p>
-                  <div className="space-y-1">
-                    {schedule.slots?.map((slot, idx) => (
-                      <p key={idx} className="text-gray-700 flex items-center">
+                  <div className="space-y-2">
+                    {schedule.slots.map((slot, idx) => (
+                      <div key={idx} className="flex items-center text-gray-700 bg-white px-3 py-2 rounded">
                         <FiClock className="mr-2 h-4 w-4 text-green-600" />
-                        {slot.startTime} - {slot.endTime}
-                      </p>
+                        <span>{slot.startTime} - {slot.endTime}</span>
+                      </div>
                     ))}
                   </div>
                 </div>
               ))}
+              {(!doctor.availability || doctor.availability.length === 0) && (
+                <p className="text-gray-500 italic">No availability schedule set</p>
+              )}
             </div>
           </div>
 
-          {/* Ratings */}
-          <div className="bg-yellow-50 p-4 rounded-lg">
-            <h4 className="text-lg font-semibold text-gray-900 mb-2">Ratings & Reviews</h4>
-            <div className="flex items-center">
-              <span className="text-2xl font-bold text-gray-900">
-                {doctor.averageRating?.toFixed(1)}
-              </span>
-              <span className="text-yellow-500 ml-2 text-2xl">⭐</span>
-              <span className="text-gray-700 ml-2">Average Rating</span>
+          {/* Ratings & Reviews */}
+          <div>
+            <h4 className="text-lg font-semibold text-gray-900 mb-3">Ratings & Reviews</h4>
+            <div className="bg-yellow-50 p-4 rounded-lg">
+              <div className="flex items-center mb-4">
+                <span className="text-2xl font-bold text-gray-900">
+                  {doctor.averageRating?.toFixed(1) || 'N/A'}
+                </span>
+                <span className="text-yellow-500 ml-2 text-2xl">⭐</span>
+                <span className="text-gray-700 ml-2">
+                  ({doctor.ratings?.length || 0} reviews)
+                </span>
+              </div>
+              <div className="space-y-3">
+                {doctor.ratings?.map((rating, index) => (
+                  <div key={index} className="bg-white p-3 rounded">
+                    <div className="flex items-center mb-1">
+                      <div className="text-yellow-500">{'⭐'.repeat(rating.rating)}</div>
+                      <span className="text-gray-500 text-sm ml-2">
+                        {new Date(rating.date).toLocaleDateString()}
+                      </span>
+                    </div>
+                    {rating.review && (
+                      <p className="text-gray-700 text-sm">{rating.review}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

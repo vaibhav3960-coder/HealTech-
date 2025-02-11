@@ -7,10 +7,10 @@ export async function GET() {
     await dbConnect();
 
     const doctors = await Doctor.find()
-      .select('name specialization experience qualifications consultationFee availabilitySchedule averageRating')
+      .select('name specialization experience qualifications consultationFee availability ratings averageRating status')
       .sort({ createdAt: -1 });
     
-    console.log('Doctors found:', doctors.length);
+    console.log('Doctors found:', JSON.stringify(doctors, null, 2));
     return NextResponse.json(doctors);
   } catch (error) {
     console.error('Fetch error:', error);
@@ -26,35 +26,57 @@ export async function POST(req) {
     await dbConnect();
     const data = await req.json();
     
-    // Validate required fields
-    if (!data.name || !data.specialization) {
-      return NextResponse.json(
-        { error: 'Name and specialization are required' },
-        { status: 400 }
-      );
+    console.log('Received data:', JSON.stringify(data, null, 2));
+
+    // Validate availability data
+    if (!Array.isArray(data.availability)) {
+      return NextResponse.json({ 
+        error: 'Availability must be an array' 
+      }, { status: 400 });
     }
 
-    // Set default values
+    // Format the doctor data
     const doctorData = {
-      ...data,
-      status: 'active',
-      averageRating: 0,
-      ratings: []
+      name: data.name,
+      specialization: data.specialization,
+      experience: parseInt(data.experience),
+      qualifications: data.qualifications.map(q => ({
+        degree: q.degree,
+        institution: q.institution,
+        year: parseInt(q.year)
+      })),
+      consultationFee: parseInt(data.consultationFee),
+      // Format availability data
+      availability: data.availability.map(day => ({
+        day: day.day,
+        slots: day.slots.map(slot => ({
+          startTime: slot.startTime,
+          endTime: slot.endTime
+        }))
+      }))
     };
 
-    const doctor = await Doctor.create(doctorData);
-    
-    return NextResponse.json({ 
+    console.log('Formatted data:', JSON.stringify(doctorData, null, 2));
+
+    // Create the doctor document
+    const doctor = new Doctor(doctorData);
+    const savedDoctor = await doctor.save();
+
+    // Verify saved data
+    const verifiedDoctor = await Doctor.findById(savedDoctor._id);
+    console.log('Saved doctor data:', JSON.stringify(verifiedDoctor, null, 2));
+
+    return NextResponse.json({
       success: true,
-      doctor,
-      message: 'Doctor added successfully'
-    }, { status: 201 });
+      doctor: verifiedDoctor
+    });
+
   } catch (error) {
     console.error('Create doctor error:', error);
-    return NextResponse.json(
-      { error: 'Failed to add doctor: ' + error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ 
+      error: 'Failed to create doctor',
+      details: error.message 
+    }, { status: 500 });
   }
 }
 

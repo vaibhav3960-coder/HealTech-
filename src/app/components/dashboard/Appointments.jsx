@@ -133,6 +133,48 @@ const Appointments = () => {
   const BookingForm = () => {
     const [localReason, setLocalReason] = useState('');
     const [localNotes, setLocalNotes] = useState('');
+    const [availableSlots, setAvailableSlots] = useState([]);
+    const [selectedDate, setSelectedDate] = useState('');
+
+    const fetchAvailableSlots = async (doctorId, date) => {
+      try {
+        if (!doctorId || !date) return;
+        
+        const response = await axios.get(`/api/doctors/${doctorId}/availability?date=${date}`);
+        console.log('Available slots response:', response.data); // Debug log
+        
+        if (response.data.availableSlots) {
+          setAvailableSlots(response.data.availableSlots);
+        } else {
+          setAvailableSlots([]);
+          toast.info('No available slots for selected date');
+        }
+      } catch (error) {
+        console.error('Error fetching slots:', error);
+        setAvailableSlots([]);
+        toast.error(error.response?.data?.message || 'Failed to fetch available slots');
+      }
+    };
+
+    const handleDoctorChange = (e) => {
+      const newDoctorId = e.target.value;
+      setFormData(prev => ({
+        ...prev,
+        doctorId: newDoctorId,
+        timeSlot: '' // Reset time slot when doctor changes
+      }));
+      if (selectedDate) {
+        fetchAvailableSlots(newDoctorId, selectedDate);
+      }
+    };
+
+    const handleDateChange = (e) => {
+      const newDate = e.target.value;
+      setSelectedDate(newDate);
+      if (formData.doctorId) {
+        fetchAvailableSlots(formData.doctorId, newDate);
+      }
+    };
 
     const handleFormChange = (e) => {
       const { name, value } = e.target;
@@ -144,12 +186,22 @@ const Appointments = () => {
 
     const handleSymptomAdd = (e) => {
       if (e.key === 'Enter' && e.target.value.trim()) {
-        e.preventDefault();
-        setFormData(prev => ({
-          ...prev,
-          symptoms: [...prev.symptoms, e.target.value.trim()]
-        }));
+        e.preventDefault(); // Prevent form submission on Enter
+        const newSymptom = e.target.value.trim();
+        if (!formData.symptoms.includes(newSymptom)) {  // Prevent duplicate symptoms
+          setFormData(prev => ({
+            ...prev,
+            symptoms: [...prev.symptoms, newSymptom]
+          }));
+        }
         e.target.value = '';
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      // Prevent form submission on Enter key for all inputs
+      if (e.key === 'Enter') {
+        e.preventDefault();
       }
     };
 
@@ -169,14 +221,14 @@ const Appointments = () => {
         className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6"
       >
         <h3 className="text-xl font-bold mb-4 text-gray-800">Book New Appointment</h3>
-        <form onSubmit={handleSubmitForm} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={handleSubmitForm} onKeyDown={handleKeyDown} className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Doctor Selection */}
           <div className="md:col-span-2">
             <label className="block text-sm font-medium mb-1">Select Doctor</label>
             <select
               name="doctorId"
               value={formData.doctorId}
-              onChange={handleFormChange}
+              onChange={handleDoctorChange}
               className="w-full rounded-lg border-gray-200 p-3"
               required
             >
@@ -187,6 +239,45 @@ const Appointments = () => {
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* Date Selection */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Select Date</label>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={handleDateChange}
+              min={new Date().toISOString().split('T')[0]}
+              className="w-full rounded-lg border-gray-200 p-3"
+              required
+            />
+          </div>
+
+          {/* Time Slot Selection */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Select Time Slot</label>
+            <select
+              name="timeSlot"
+              value={formData.timeSlot}
+              onChange={handleFormChange}
+              className="w-full rounded-lg border-gray-200 p-3"
+              required
+              disabled={!availableSlots.length}
+            >
+              <option value="">Choose a time slot</option>
+              {availableSlots.map((slot, index) => (
+                <option 
+                  key={index} 
+                  value={`${selectedDate}T${slot.startTime}`}
+                >
+                  {slot.startTime} - {slot.endTime}
+                </option>
+              ))}
+            </select>
+            {!availableSlots.length && selectedDate && formData.doctorId && (
+              <p className="text-sm text-red-500 mt-1">No available slots for this date</p>
+            )}
           </div>
 
           {/* Appointment Type */}
@@ -206,20 +297,6 @@ const Appointments = () => {
             </select>
           </div>
 
-          {/* Time Slot */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Select Time Slot</label>
-            <input
-              type="datetime-local"
-              name="timeSlot"
-              value={formData.timeSlot}
-              min={new Date().toISOString().slice(0, 16)}
-              onChange={handleFormChange}
-              className="w-full rounded-lg border-gray-200 p-3"
-              required
-            />
-          </div>
-
           {/* Symptoms */}
           <div className="md:col-span-2">
             <label className="block text-sm font-medium mb-1">Symptoms</label>
@@ -228,8 +305,9 @@ const Appointments = () => {
                 <span key={index} className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm flex items-center">
                   {symptom}
                   <button
-                    type="button"
-                    onClick={() => {
+                    type="button" // Explicitly set button type
+                    onClick={(e) => {
+                      e.preventDefault(); // Prevent any form submission
                       setFormData(prev => ({
                         ...prev,
                         symptoms: prev.symptoms.filter((_, i) => i !== index)

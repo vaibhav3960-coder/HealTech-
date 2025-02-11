@@ -5,17 +5,18 @@ import Doctor from "@/app/models/DoctorSchema";
 export async function GET() {
   try {
     await dbConnect();
-    console.log('Fetching doctors from Doctor collection...');
+    console.log('Fetching doctors...');
     
     const doctors = await Doctor.find({ status: 'active' })
-      .select('_id name specialization availabilitySchedule consultationFee')
+      .select('_id name specialization availability consultationFee')
       .lean();
 
-    console.log('Found doctors:', doctors);
-
-    if (!doctors || doctors.length === 0) {
-      console.log('No doctors found in database');
-    }
+    // Verify availability data is present
+    doctors.forEach(doc => {
+      if (!doc.availability || doc.availability.length === 0) {
+        console.warn(`Doctor ${doc._id} has no availability schedule`);
+      }
+    });
 
     return NextResponse.json(doctors);
   } catch (error) {
