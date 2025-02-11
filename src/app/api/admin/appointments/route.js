@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
 import Appointment from "@/app/models/AppointmentSchema";
+import Bed from "@/app/models/BedSchema"; // Add this import
 import Doctor from "@/app/models/DoctorSchema";
 import { sendAppointmentEmail, sendCancellationEmail } from "@/app/utils/nodemailer";
 
@@ -55,12 +56,18 @@ export async function PUT(req) {
       return NextResponse.json({ error: 'Appointment ID is required' }, { status: 400 });
     }
 
+    // Get the current appointment to check previous status
+    const currentAppointment = await Appointment.findById(appointmentId);
+    if (!currentAppointment) {
+      return NextResponse.json({ error: 'Appointment not found' }, { status: 404 });
+    }
+
     const updateData = {};
 
     // Set status based on the action
     if (doctorId) {
       updateData.doctorId = doctorId;
-      updateData.status = 'approved'; // Always set to approved when doctor is assigned
+      updateData.status = 'approved';
     } else if (status) {
       updateData.status = status === 'scheduled' ? 'approved' : status;
     }
@@ -69,8 +76,32 @@ export async function PUT(req) {
       updateData.timeSlot = new Date(datetime);
     }
 
-    console.log('Updating appointment with data:', updateData); // Debug log
+    // Update bed count based on status change
+    if (updateData.status === 'approved' && currentAppointment.status !== 'approved') {
+      // Directly update bed count in database
+      const currentBeds = await Bed.findOne();
+      if (!currentBeds || currentBeds.availableBeds <= 0) {
+        return NextResponse.json({ error: 'No beds available' }, { status: 400 });
+      }
 
+      await Bed.findOneAndUpdate({}, {
+        $inc: { 
+          bedsInUse: 1,
+          availableBeds: -1
+        }
+      });
+    } else if ((updateData.status === 'cancelled' || updateData.status === 'completed') && 
+               currentAppointment.status === 'approved') {
+      // Release bed
+      await Bed.findOneAndUpdate({}, {
+        $inc: { 
+          bedsInUse: -1,
+          availableBeds: 1
+        }
+      });
+    }
+
+    // Update the appointment
     const appointment = await Appointment.findByIdAndUpdate(
       appointmentId,
       updateData,
@@ -83,13 +114,7 @@ export async function PUT(req) {
     })
     .populate('patientId', 'fullName email');
 
-    console.log('Updated appointment:', JSON.stringify(appointment, null, 2)); // Debug log
-
-    if (!appointment) {
-      return NextResponse.json({ error: 'Appointment not found' }, { status: 404 });
-    }
-
-    // Send appropriate email notification based on status
+    // Handle email notifications
     try {
       if (updateData.status === 'approved') {
         await sendAppointmentEmail(appointment);
@@ -98,7 +123,6 @@ export async function PUT(req) {
       }
     } catch (emailError) {
       console.error('Failed to send email notification:', emailError);
-      // Continue with the response even if email fails
     }
 
     return NextResponse.json(appointment);

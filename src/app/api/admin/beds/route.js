@@ -25,48 +25,53 @@ export async function GET() {
   }
 }
 
-export async function PUT(request) {
+export async function PUT(req) {
   try {
-    const body = await request.json();
     await dbConnect();
-    
-    // Enhanced validation
-    if (!body.totalBeds || body.totalBeds < 0) {
-      return NextResponse.json(
-        { error: 'Total beds must be a positive number' },
-        { status: 400 }
-      );
+    const data = await req.json();
+    const { action } = data;
+
+    const currentBeds = await Bed.findOne();
+    if (!currentBeds) {
+      return NextResponse.json({ error: 'No bed configuration found' }, { status: 404 });
     }
 
-    if (body.bedsInUse < 0 || body.bedsInUse > body.totalBeds) {
-      return NextResponse.json(
-        { error: 'Invalid number of beds in use' },
-        { status: 400 }
-      );
-    }
-
-    const updatedBed = await Bed.findOneAndUpdate(
-      {},
-      {
-        $set: {
-          bedsInUse: body.bedsInUse,
-          totalBeds: body.totalBeds,
-          availableBeds: body.totalBeds - body.bedsInUse
-        }
-      },
-      { 
-        new: true, 
-        runValidators: false,
-        upsert: true 
+    let update = {};
+    if (action === 'occupy') {
+      // Check if we have available beds
+      if (currentBeds.availableBeds <= 0) {
+        return NextResponse.json({ error: 'No beds available' }, { status: 400 });
       }
+      update = {
+        bedsInUse: currentBeds.bedsInUse + 1,
+        availableBeds: currentBeds.availableBeds - 1
+      };
+    } else if (action === 'release') {
+      // Check if there are beds in use
+      if (currentBeds.bedsInUse <= 0) {
+        return NextResponse.json({ error: 'No beds in use' }, { status: 400 });
+      }
+      update = {
+        bedsInUse: currentBeds.bedsInUse - 1,
+        availableBeds: currentBeds.availableBeds + 1
+      };
+    } else {
+      // Handle direct updates from bed management
+      update = {
+        bedsInUse: data.bedsInUse,
+        totalBeds: data.totalBeds
+      };
+    }
+
+    const updatedBeds = await Bed.findOneAndUpdate(
+      {},
+      update,
+      { new: true }
     );
 
-    return NextResponse.json(updatedBed);
+    return NextResponse.json(updatedBeds);
   } catch (error) {
-    console.error('Server error:', error);
-    return NextResponse.json(
-      { error: error.message || 'Internal Server Error' },
-      { status: 500 }
-    );
+    console.error('Update beds error:', error);
+    return NextResponse.json({ error: 'Failed to update beds' }, { status: 500 });
   }
 }

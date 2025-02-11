@@ -45,10 +45,12 @@ export default function AppointmentManagement() {
         doctorId,
         datetime
       });
+      
       toast.success(`Appointment ${newStatus}`);
       fetchAppointments();
     } catch (error) {
-      toast.error('Failed to update appointment');
+      toast.error(error.response?.data?.error || 'Failed to update appointment');
+      console.error('Error:', error);
     }
   };
 
