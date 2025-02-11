@@ -9,9 +9,10 @@ const BedManagement = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // Initialize updateData with null values instead of 0
   const [updateData, setUpdateData] = useState({
-    bedsInUse: 0,
-    totalBeds: 0
+    bedsInUse: null,
+    totalBeds: null
   });
 
   useEffect(() => {
@@ -73,6 +74,15 @@ const BedManagement = () => {
       console.error('Update error:', error);
       alert('Failed to update beds: ' + error.message);
     }
+  };
+
+  // Update this section to initialize the form with current values when opened
+  const handleOpenModal = () => {
+    setUpdateData({
+      bedsInUse: beds?.bedsInUse || 0,
+      totalBeds: beds?.totalBeds || 0
+    });
+    setIsModalOpen(true);
   };
 
   if (loading) {
@@ -212,7 +222,7 @@ const BedManagement = () => {
       {/* Add Update Button */}
       <div className="flex justify-end">
         <button
-          onClick={() => setIsModalOpen(true)}
+          onClick={handleOpenModal}
           className="bg-purple-600 text-white px-4 py-2 rounded-xl flex items-center space-x-2 hover:bg-purple-700 transition-colors"
         >
           <FiEdit2 className="h-4 w-4" />
