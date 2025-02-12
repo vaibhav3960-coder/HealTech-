@@ -149,33 +149,49 @@ const Appointments = () => {
   };
 
   const BookingForm = () => {
-    // Move these states up to prevent resets
     const [localFormData, setLocalFormData] = useState({
       doctorId: '',
       timeSlot: '',
-      selectedDate: '',
       type: 'regular',
       reason: '',
       notes: '',
       symptoms: []
     });
     const [availableSlots, setAvailableSlots] = useState([]);
+    const [loadingSlots, setLoadingSlots] = useState(false);
+    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+
+    // Helper function to get next 7 days
+    const getNext7Days = () => {
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const date = new Date();
+        date.setDate(date.getDate() + i);
+        dates.push(date.toISOString().split('T')[0]);
+      }
+      return dates;
+    };
 
     const fetchAvailableSlots = async (doctorId, date) => {
       try {
         if (!doctorId || !date) return;
+        setLoadingSlots(true);
         
         const response = await axios.get(`/api/doctors/${doctorId}/availability?date=${date}`);
+        
         if (response.data.availableSlots) {
           setAvailableSlots(response.data.availableSlots);
+          console.log('Fetched slots:', response.data);
         } else {
           setAvailableSlots([]);
-          toast.info('No available slots for selected date');
+          toast.info(response.data.message || 'No available slots found');
         }
       } catch (error) {
         console.error('Error fetching slots:', error);
         setAvailableSlots([]);
         toast.error('Failed to fetch available slots');
+      } finally {
+        setLoadingSlots(false);
       }
     };
 
@@ -185,74 +201,80 @@ const Appointments = () => {
       setLocalFormData(prev => ({
         ...prev,
         doctorId: newDoctorId,
-        timeSlot: '' // Only reset timeSlot when doctor changes
+        timeSlot: ''
       }));
-      if (localFormData.selectedDate) {
-        fetchAvailableSlots(newDoctorId, localFormData.selectedDate);
+      if (newDoctorId) {
+        fetchAvailableSlots(newDoctorId, selectedDate);
       }
     };
 
     const handleDateChange = (e) => {
-      e.preventDefault();
       const newDate = e.target.value;
-      setLocalFormData(prev => ({
-        ...prev,
-        selectedDate: newDate,
-        timeSlot: '' // Reset timeSlot when date changes
-      }));
+      setSelectedDate(newDate);
       if (localFormData.doctorId) {
         fetchAvailableSlots(localFormData.doctorId, newDate);
       }
     };
 
-    const handleTimeSlotChange = (e) => {
-      e.preventDefault();
+    const handleSlotSelect = (slot) => {
       setLocalFormData(prev => ({
         ...prev,
-        timeSlot: e.target.value
+        timeSlot: slot.startTime
       }));
     };
 
-    const handleTypeChange = (e) => {
+    const formatSlotTime = (dateTimeString) => {
+      const date = new Date(dateTimeString);
+      return {
+        date: date.toLocaleDateString('en-US', { 
+          weekday: 'short', 
+          month: 'short', 
+          day: 'numeric' 
+        }),
+        time: date.toLocaleTimeString('en-US', { 
+          hour: '2-digit', 
+          minute: '2-digit',
+          hour12: true 
+        })
+      };
+    };
+
+    const handleSubmitForm = async (e) => {
       e.preventDefault();
-      setLocalFormData(prev => ({
-        ...prev,
-        type: e.target.value
-      }));
-    };
-
-    const handleFormChange = (e) => {
-      const { name, value } = e.target;
-      setFormData(prev => ({
-        ...prev,
-        [name]: value
-      }));
-    };
-
-    const handleSymptomAdd = (e) => {
-      if (e.key === 'Enter' && e.target.value.trim()) {
-        e.preventDefault(); // Prevent form submission on Enter
-        const newSymptom = e.target.value.trim();
-        if (!formData.symptoms.includes(newSymptom)) {  // Prevent duplicate symptoms
-          setFormData(prev => ({
-            ...prev,
-            symptoms: [...prev.symptoms, newSymptom]
-          }));
+      try {
+        if (!localFormData.doctorId || !localFormData.timeSlot || !localFormData.reason) {
+          toast.error('Please fill all required fields');
+          return;
         }
-        e.target.value = '';
+  
+        const response = await axios.post('/api/appointments', {
+          ...localFormData,
+          timeSlot: new Date(localFormData.timeSlot).toISOString(),
+        }, {
+          withCredentials: true
+        });
+  
+        toast.success('Appointment booked successfully');
+        setShowBooking(false);
+        fetchAppointments(activeTab);
+        setLocalFormData({
+          doctorId: '',
+          timeSlot: '',
+          type: 'regular',
+          reason: '',
+          notes: '',
+          symptoms: []
+        });
+      } catch (error) {
+        toast.error(error.response?.data?.error || 'Failed to book appointment');
       }
     };
-
+  
     const handleKeyDown = (e) => {
-      // Prevent form submission on Enter key for all inputs
-      if (e.key === 'Enter') {
+      // Prevent form submission on Enter key for all inputs except the submit button
+      if (e.key === 'Enter' && e.target.type !== 'submit') {
         e.preventDefault();
       }
-    };
-
-    const handleSubmitForm = (e) => {
-      e.preventDefault();
-      handleSubmit(localFormData);
     };
 
     return (
@@ -262,9 +284,9 @@ const Appointments = () => {
         className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 mb-6"
       >
         <h3 className="text-xl font-bold mb-4 text-gray-800">Book New Appointment</h3>
-        <form onSubmit={handleSubmitForm} onKeyDown={handleKeyDown} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <form onSubmit={handleSubmitForm} onKeyDown={handleKeyDown} className="space-y-6">
           {/* Doctor Selection */}
-          <div className="md:col-span-2">
+          <div>
             <label className="block text-sm font-medium mb-1">Select Doctor</label>
             <select
               name="doctorId"
@@ -283,43 +305,63 @@ const Appointments = () => {
           </div>
 
           {/* Date Selection */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Select Date</label>
-            <input
-              type="date"
-              value={localFormData.selectedDate}
-              onChange={handleDateChange}
-              min={new Date().toISOString().split('T')[0]}
-              className="w-full rounded-lg border-gray-200 p-3"
-              required
-            />
-          </div>
+          {localFormData.doctorId && (
+            <div>
+              <label className="block text-sm font-medium mb-1">Select Date</label>
+              <select
+                value={selectedDate}
+                onChange={handleDateChange}
+                className="w-full rounded-lg border-gray-200 p-3"
+                required
+              >
+                {getNext7Days().map(date => (
+                  <option key={date} value={date}>
+                    {new Date(date).toLocaleDateString('en-US', {
+                      weekday: 'long',
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric'
+                    })}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-          {/* Time Slot Selection */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Select Time Slot</label>
-            <select
-              name="timeSlot"
-              value={localFormData.timeSlot}
-              onChange={handleTimeSlotChange}
-              className="w-full rounded-lg border-gray-200 p-3"
-              required
-              disabled={!availableSlots.length}
-            >
-              <option value="">Choose a time slot</option>
-              {availableSlots.map((slot, index) => (
-                <option 
-                  key={index} 
-                  value={`${localFormData.selectedDate}T${slot.startTime}`}
-                >
-                  {slot.startTime} - {slot.endTime}
-                </option>
-              ))}
-            </select>
-            {!availableSlots.length && localFormData.selectedDate && localFormData.doctorId && (
-              <p className="text-sm text-red-500 mt-1">No available slots for this date</p>
-            )}
-          </div>
+          {/* Available Slots Grid */}
+          {loadingSlots ? (
+            <div className="text-center py-4">Loading available slots...</div>
+          ) : localFormData.doctorId && (
+            <div className="space-y-4">
+              <label className="block text-sm font-medium">Available Slots</label>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {availableSlots.length > 0 ? (
+                  availableSlots.map((slot, index) => {
+                    const { date, time } = formatSlotTime(slot.startTime);
+                    return (
+                      <button
+                        key={index}
+                        type="button"
+                        onClick={() => handleSlotSelect(slot)}
+                        className={`p-3 rounded-lg border text-left transition-colors
+                          ${localFormData.timeSlot === slot.startTime
+                            ? 'border-blue-500 bg-blue-50 text-blue-700'
+                            : 'border-gray-200 hover:border-blue-300 hover:bg-blue-50/50'
+                          }`}
+                      >
+                        <div className="text-sm font-medium">{date}</div>
+                        <div className="text-xs text-gray-500">{time}</div>
+                      </button>
+                    );
+                  })
+                ) : (
+                  <div className="col-span-full text-center py-4 text-gray-500">
+                    No available slots found
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Appointment Type */}
           <div>
@@ -327,7 +369,7 @@ const Appointments = () => {
             <select
               name="type"
               value={localFormData.type}
-              onChange={handleTypeChange}
+              onChange={(e) => setLocalFormData(prev => ({ ...prev, type: e.target.value }))}
               className="w-full rounded-lg border-gray-200 p-3"
               required
             >
@@ -338,69 +380,32 @@ const Appointments = () => {
             </select>
           </div>
 
-          {/* Symptoms */}
-          <div className="md:col-span-2">
-            <label className="block text-sm font-medium mb-1">Symptoms</label>
-            <div className="flex flex-wrap gap-2 mb-2">
-              {formData.symptoms.map((symptom, index) => (
-                <span key={index} className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm flex items-center">
-                  {symptom}
-                  <button
-                    type="button" // Explicitly set button type
-                    onClick={(e) => {
-                      e.preventDefault(); // Prevent any form submission
-                      setFormData(prev => ({
-                        ...prev,
-                        symptoms: prev.symptoms.filter((_, i) => i !== index)
-                      }));
-                    }}
-                    className="ml-2 text-blue-500 hover:text-blue-700"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-            <input
-              type="text"
-              placeholder="Enter symptom and press Enter"
-              className="w-full rounded-lg border-gray-200 p-3"
-              onKeyDown={handleSymptomAdd}
-            />
-          </div>
-
           {/* Reason */}
-          <div className="md:col-span-2">
+          <div>
             <label className="block text-sm font-medium mb-1">Reason for Visit</label>
             <input
               type="text"
               value={localFormData.reason}
-              onChange={(e) => setLocalFormData(prev => ({
-                ...prev,
-                reason: e.target.value
-              }))}
+              onChange={(e) => setLocalFormData(prev => ({ ...prev, reason: e.target.value }))}
               className="w-full rounded-lg border-gray-200 p-3"
               required
               placeholder="Please describe your reason for visiting"
             />
           </div>
 
-          {/* Additional Notes */}
-          <div className="md:col-span-2">
+          {/* Notes */}
+          <div>
             <label className="block text-sm font-medium mb-1">Additional Notes (Optional)</label>
-            <input
-              type="text"
+            <textarea
               value={localFormData.notes}
-              onChange={(e) => setLocalFormData(prev => ({
-                ...prev,
-                notes: e.target.value
-              }))}
+              onChange={(e) => setLocalFormData(prev => ({ ...prev, notes: e.target.value }))}
               className="w-full rounded-lg border-gray-200 p-3"
               placeholder="Any additional information you'd like to provide"
+              rows={3}
             />
           </div>
 
-          <div className="md:col-span-2 flex justify-end space-x-3 mt-6">
+          <div className="flex justify-end space-x-3 mt-6">
             <button
               type="button"
               onClick={() => setShowBooking(false)}
@@ -410,7 +415,12 @@ const Appointments = () => {
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
+              disabled={!localFormData.timeSlot}
+              className={`px-4 py-2 rounded-lg flex items-center space-x-2
+                ${localFormData.timeSlot
+                  ? 'bg-blue-600 text-white hover:bg-blue-700'
+                  : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                }`}
             >
               <FiCalendar className="h-5 w-5" />
               <span>Book Appointment</span>
