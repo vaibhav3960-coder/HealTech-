@@ -215,108 +215,117 @@ const UserManagement = () => {
     };
 
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-white rounded-xl shadow-xl max-w-md w-full"
+          className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl w-full max-w-md"
         >
-          <div className="p-6 border-b border-gray-200 flex justify-between items-center">
-            <h3 className="text-xl font-bold text-gray-800">Create New User</h3>
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+          <div className="p-6 border-b border-white/10 flex justify-between items-center">
+            <h3 className="text-xl font-bold text-gray-100">Create New User</h3>
+            <button onClick={onClose} className="text-gray-400 hover:text-gray-200">
               <FiX className="h-6 w-6" />
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Full Name</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Full Name</label>
               <input
                 type="text"
                 name="fullName"
                 required
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+                className="mt-1 block w-full rounded-lg bg-gray-900/50 border border-white/10 px-3 py-2 
+                       text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-violet-500"
                 value={formData.fullName}
                 onChange={handleChange}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Email</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Email</label>
               <input
                 type="email"
                 name="email"
                 required
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+                className="mt-1 block w-full rounded-lg bg-gray-900/50 border border-white/10 px-3 py-2 
+                       text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-violet-500"
                 value={formData.email}
                 onChange={handleChange}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Phone</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Phone</label>
               <input
                 type="tel"
                 name="phone"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+                className="mt-1 block w-full rounded-lg bg-gray-900/50 border border-white/10 px-3 py-2 
+                       text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-violet-500"
                 value={formData.phone}
                 onChange={handleChange}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Date of Birth</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Date of Birth</label>
               <input
                 type="date"
                 name="dateOfBirth"
                 required
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+                className="mt-1 block w-full rounded-lg bg-gray-900/50 border border-white/10 px-3 py-2 
+                       text-gray-100 focus:ring-2 focus:ring-violet-500"
                 value={formData.dateOfBirth}
                 onChange={handleChange}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Gender</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Gender</label>
               <select
                 name="gender"
                 required
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+                className="mt-1 block w-full rounded-lg bg-gray-900/50 border border-white/10 px-3 py-2 
+                       text-gray-100 focus:ring-2 focus:ring-violet-500"
                 value={formData.gender}
                 onChange={handleChange}
               >
-                <option value="">Select gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-                <option value="Other">Other</option>
+                <option value="" className="bg-gray-900">Select gender</option>
+                <option value="Male" className="bg-gray-900">Male</option>
+                <option value="Female" className="bg-gray-900">Female</option>
+                <option value="Other" className="bg-gray-900">Other</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Password</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Password</label>
               <input
                 type="password"
                 name="password"
                 required
                 minLength={6}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+                className="mt-1 block w-full rounded-lg bg-gray-900/50 border border-white/10 px-3 py-2 
+                       text-gray-100 placeholder-gray-500 focus:ring-2 focus:ring-violet-500"
                 value={formData.password}
                 onChange={handleChange}
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Role</label>
+              <label className="block text-sm font-medium text-gray-300 mb-1">Role</label>
               <select
                 name="role"
                 required
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+                className="mt-1 block w-full rounded-lg bg-gray-900/50 border border-white/10 px-3 py-2 
+                       text-gray-100 focus:ring-2 focus:ring-violet-500"
                 value={formData.role}
                 onChange={handleChange}
               >
-                <option value="patient">Patient</option>
-                <option value="doctor">Doctor</option>
-                {userRole === 'superadmin' && <option value="admin">Admin</option>}
+                <option value="patient" className="bg-gray-900">Patient</option>
+                <option value="doctor" className="bg-gray-900">Doctor</option>
+                {userRole === 'superadmin' && (
+                  <option value="admin" className="bg-gray-900">Admin</option>
+                )}
               </select>
             </div>
 
@@ -324,13 +333,14 @@ const UserManagement = () => {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+                className="px-4 py-2 text-gray-400 hover:text-gray-200 transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                className="px-4 py-2 bg-gradient-to-r from-violet-600 to-cyan-600 text-white rounded-lg 
+                       hover:shadow-lg shadow-violet-500/20 transition-all border border-white/10"
               >
                 Create User
               </button>
