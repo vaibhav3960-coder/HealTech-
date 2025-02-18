@@ -257,19 +257,28 @@ const MedicalRecords = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium mb-2">Patient *</label>
-                  <select
-                    required
-                    value={selectedPatient}
-                    onChange={(e) => setSelectedPatient(e.target.value)}
-                    className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-purple-600"
-                  >
-                    <option value="">Select Patient</option>
-                    {patients.map(patient => (
-                      <option key={patient._id} value={patient._id}>
-                        {patient.fullName}
-                      </option>
-                    ))}
-                  </select>
+                  {editingRecord ? (
+                    <input
+                      type="text"
+                      value={editingRecord.patientId.fullName}
+                      disabled
+                      className="w-full p-2 border rounded-lg bg-gray-50"
+                    />
+                  ) : (
+                    <select
+                      required
+                      value={selectedPatient}
+                      onChange={(e) => setSelectedPatient(e.target.value)}
+                      className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-purple-600"
+                    >
+                      <option value="">Select Patient</option>
+                      {patients.map(patient => (
+                        <option key={patient._id} value={patient._id}>
+                          {patient.fullName}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </div>
 
                 <div>
