@@ -67,3 +67,45 @@ export async function DELETE(req) {
     );
   }
 }
+
+export async function POST(req) {
+  try {
+    await dbConnect();
+    
+    // Get admin role from token
+    const token = req.cookies.get('token')?.value;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const adminRole = decoded.role;
+
+    // Only admin and superadmin can create users
+    if (adminRole !== 'admin' && adminRole !== 'superadmin') {
+      return NextResponse.json(
+        { error: 'Insufficient permissions' },
+        { status: 403 }
+      );
+    }
+
+    const userData = await req.json();
+    
+    // Regular admin can only create patients and doctors
+    if (adminRole === 'admin' && 
+        (userData.role === 'admin' || userData.role === 'superadmin')) {
+      return NextResponse.json(
+        { error: 'Cannot create admin or superadmin users' },
+        { status: 403 }
+      );
+    }
+
+    const newUser = await User.create(userData);
+    return NextResponse.json(
+      { success: true, user: newUser },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error('Error creating user:', error);
+    return NextResponse.json(
+      { error: error.message },
+      { status: 500 }
+    );
+  }
+}
