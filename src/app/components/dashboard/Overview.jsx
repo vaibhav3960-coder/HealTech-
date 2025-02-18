@@ -9,10 +9,10 @@ const Overview = ({ dashboardData }) => {
   return (
     <>
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-800 mb-2">
+        <h2 className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent mb-2">
           Welcome back, {dashboardData?.fullname || 'User'}!
         </h2>
-        <p className="text-gray-600">Here's your health overview for today</p>
+        <p className="text-gray-400">Here's your health overview for today</p>
       </div>
 
       {/* Stats Grid */}
@@ -27,10 +27,10 @@ const Overview = ({ dashboardData }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-shadow border border-gray-100"
+            className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6 hover:bg-gray-700/50 transition-all"
           >
-            <h3 className="text-sm font-medium text-gray-600">{stat.label}</h3>
-            <p className={`text-3xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent mt-2`}>
+            <h3 className="text-sm font-medium text-gray-400">{stat.label}</h3>
+            <p className={`text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent mt-2`}>
               {stat.value}
             </p>
           </motion.div>
@@ -38,8 +38,8 @@ const Overview = ({ dashboardData }) => {
       </div>
 
       {/* Recent Activity */}
-      <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 className="text-xl font-bold text-gray-800 mb-6">Recent Activity</h3>
+      <div className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6">
+        <h3 className="text-xl font-bold text-gray-100 mb-6">Recent Activity</h3>
         <div className="space-y-4">
           {(dashboardData?.recentActivity || []).map((activity, index) => (
             <motion.div

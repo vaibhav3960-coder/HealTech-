@@ -75,9 +75,9 @@ export default function AppointmentManagement() {
         <motion.div
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="bg-white rounded-xl p-6 w-full max-w-md"
+          className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6 w-full max-w-md"
         >
-          <h3 className="text-xl font-bold mb-4">Schedule Appointment</h3>
+          <h3 className="text-xl font-bold text-gray-100 mb-4">Schedule Appointment</h3>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium mb-1">Select Doctor</label>
@@ -130,36 +130,38 @@ export default function AppointmentManagement() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-800">Appointment Management</h2>
+      <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+        Appointment Management
+      </h2>
       
       {loading ? (
         <div className="flex justify-center">
           <div className="animate-spin h-8 w-8 border-b-2 border-blue-600 rounded-full" />
         </div>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm">
+        <div className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-white/10">
+              <thead>
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Symptoms</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Doctor</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Patient</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Type</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Symptoms</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Status</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Doctor</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="divide-y divide-white/10">
                 {appointments.map((appointment) => (
-                  <tr key={appointment._id} className="hover:bg-gray-50">
+                  <tr key={appointment._id} className="hover:bg-gray-700/50">
                     <td className="px-6 py-4">
                       {appointment.patientId ? (
                         <>
-                          <div className="text-sm font-medium text-gray-900">
+                          <div className="text-sm font-medium text-gray-100">
                             {appointment.patientId.fullName || 'No Name'}
                           </div>
-                          <div className="text-sm text-gray-500">
+                          <div className="text-sm text-gray-400">
                             {appointment.patientId.email || 'No Email'}
                           </div>
                           <div className="text-xs text-gray-500 mt-1">
@@ -176,15 +178,15 @@ export default function AppointmentManagement() {
                       )}
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900 capitalize">{appointment.type}</div>
-                      <div className="text-xs text-gray-500">
+                      <div className="text-sm text-gray-100 capitalize">{appointment.type}</div>
+                      <div className="text-xs text-gray-400">
                         {new Date(appointment.timeSlot).toLocaleDateString('en-US', {
                           month: 'short',
                           day: 'numeric',
                           year: 'numeric'
                         })}
                       </div>
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-gray-400">
                         {new Date(appointment.timeSlot).toLocaleTimeString('en-US', {
                           hour: '2-digit',
                           minute: '2-digit'
@@ -224,11 +226,11 @@ export default function AppointmentManagement() {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900">
+                      <div className="text-sm text-gray-100">
                         {appointment.doctorId ? `${appointment.doctorId.name}` : 'Not assigned'}
                       </div>
                       {appointment.doctorId && (
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-gray-400">
                           {appointment.doctorId.specialization}
                         </div>
                       )}

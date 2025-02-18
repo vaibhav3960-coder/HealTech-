@@ -65,14 +65,43 @@ const Signup = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 relative flex items-center justify-center p-4 overflow-x-hidden">
+      {/* Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
+        <motion.div
+          animate={{
+            scale: [1, 1.5, 1],
+            opacity: [0.3, 0.6, 0.3],
+          }}
+          transition={{
+            duration: 20,
+            repeat: Infinity,
+            repeatType: "reverse",
+          }}
+          className="fixed -top-40 -right-32 w-96 h-96 rounded-full bg-gradient-to-r from-violet-600 to-blue-500 blur-3xl opacity-30"
+        />
+        <motion.div
+          animate={{
+            scale: [1.2, 1, 1.2],
+            opacity: [0.2, 0.5, 0.2],
+          }}
+          transition={{
+            duration: 15,
+            repeat: Infinity,
+            repeatType: "reverse",
+          }}
+          className="fixed bottom-0 left-0 w-96 h-96 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 blur-3xl opacity-20"
+        />
+      </div>
+
       <AnimatePresence mode="wait">
         {success ? (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="bg-white/80 backdrop-blur-lg p-8 rounded-2xl shadow-xl text-center"
+            className="bg-gray-800/50 backdrop-blur-xl p-8 rounded-2xl border border-white/10 shadow-2xl text-center relative z-10"
           >
             <div className="w-16 h-16 bg-green-100 rounded-full mx-auto mb-4 flex items-center justify-center">
               <motion.svg 
@@ -87,13 +116,17 @@ const Signup = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </motion.svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-800 mb-2">Registration Complete!</h2>
-            <p className="text-gray-600 mb-6">Your account has been created successfully.</p>
+            <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent mb-2">
+              Registration Complete!
+            </h2>
+            <p className="text-gray-300 mb-6">Your account has been created successfully.</p>
             <Link href="/signin">
               <motion.button
-                whileHover={{ scale: 1.02 }}
+                whileHover={{ scale: 1.02, boxShadow: "0 0 20px rgba(124, 58, 237, 0.5)" }}
                 whileTap={{ scale: 0.98 }}
-                className="bg-blue-600 text-white px-8 py-3 rounded-xl hover:bg-blue-700 transition-colors"
+                className="bg-gradient-to-r from-violet-600 to-cyan-600 text-white px-8 py-3 rounded-xl
+                          shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 transition-all
+                          border border-white/10"
               >
                 Continue to Sign In
               </motion.button>
@@ -104,124 +137,117 @@ const Signup = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="bg-white/80 backdrop-blur-lg p-8 rounded-2xl shadow-xl w-full max-w-md relative overflow-hidden"
+            className="w-full max-w-md relative z-10"
           >
-            {isLoading && (
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: "100%" }}
-                transition={{ duration: 1 }}
-                className="absolute top-0 left-0 h-1 bg-blue-600"
-              />
-            )}
-
-            <h2 className="text-3xl font-bold text-gray-800 mb-2 text-center">
-              Patient Registration
-            </h2>
-            <p className="text-center text-gray-600 mb-6">Create your patient account to get started</p>
-            
-            {error && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="mb-4 p-3 rounded-lg bg-red-50 text-red-500 text-sm"
-              >
-                {error}
-              </motion.div>
-            )}
-            
-            <form onSubmit={handleSubmit} className="space-y-8">
-              {formFields.map((field) => (
+            <div className="bg-gray-800/50 backdrop-blur-xl p-8 rounded-2xl border border-white/10 shadow-2xl">
+              <h2 className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent mb-2 text-center">
+                Patient Registration
+              </h2>
+              <p className="text-center text-gray-400 mb-6">Create your patient account to get started</p>
+              
+              {error && (
                 <motion.div
-                  key={field.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="relative group"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="mb-4 p-3 rounded-lg bg-red-50 text-red-500 text-sm"
                 >
-                  {field.type === 'select' ? (
-                    <>
-                      <select
-                        id={field.id}
-                        className="peer w-full p-4 border-b-2 border-gray-300 text-gray-900 focus:outline-none focus:border-blue-600 transition-colors bg-transparent"
-                        value={formData[field.id]}
-                        onChange={(e) => setFormData({...formData, [field.id]: e.target.value})}
-                        required
-                      >
-                        <option value="">Select {field.label}</option>
-                        {field.options.map(option => (
-                          <option key={option} value={option}>{option}</option>
-                        ))}
-                      </select>
-                      <label
-                        htmlFor={field.id}
-                        className="absolute left-2 -top-5 text-sm text-gray-600"
-                      >
-                        {field.label}
-                      </label>
-                    </>
+                  {error}
+                </motion.div>
+              )}
+              
+              <form onSubmit={handleSubmit} className="space-y-8">
+                {formFields.map((field) => (
+                  <motion.div
+                    key={field.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="relative group"
+                  >
+                    {field.type === 'select' ? (
+                      <>
+                        <label
+                          htmlFor={field.id}
+                          className="block text-sm text-gray-400 mb-1"
+                        >
+                          {field.label}
+                        </label>
+                        <select
+                          id={field.id}
+                          className="w-full p-4 bg-gray-900/50 border border-white/10 rounded-xl text-gray-100 
+                                   focus:outline-none focus:ring-2 focus:ring-violet-500 transition-colors"
+                          value={formData[field.id]}
+                          onChange={(e) => setFormData({...formData, [field.id]: e.target.value})}
+                          required
+                        >
+                          <option value="" className="bg-gray-900">Select {field.label}</option>
+                          {field.options.map(option => (
+                            <option key={option} value={option} className="bg-gray-900">{option}</option>
+                          ))}
+                        </select>
+                      </>
+                    ) : (
+                      <div className="relative">
+                        <label
+                          htmlFor={field.id}
+                          className="block text-sm text-gray-400 mb-1"
+                        >
+                          {field.label}
+                        </label>
+                        <input
+                          type={field.type}
+                          id={field.id}
+                          className="w-full p-4 bg-gray-900/50 border border-white/10 rounded-xl 
+                                   text-gray-100 placeholder:text-gray-500 
+                                   focus:outline-none focus:ring-2 focus:ring-violet-500"
+                          placeholder={`Enter your ${field.label.toLowerCase()}`}
+                          value={formData[field.id]}
+                          onChange={(e) => setFormData({...formData, [field.id]: e.target.value})}
+                          required
+                        />
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+
+                <motion.button
+                  whileHover={{ scale: 1.01, boxShadow: "0 0 20px rgba(124, 58, 237, 0.5)" }}
+                  whileTap={{ scale: 0.99 }}
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full bg-gradient-to-r from-violet-600 to-cyan-600 text-white py-4 rounded-xl
+                            font-medium text-lg shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 
+                            transition-all border border-white/10"
+                >
+                  {isLoading ? (
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                      className="w-6 h-6 border-2 border-white border-t-transparent rounded-full"
+                    />
                   ) : (
                     <>
-                      <input
-                        type={field.type}
-                        id={field.id}
-                        className={`peer w-full p-4 border-b-2 ${
-                          error && field.id === 'email' ? 'border-red-500' : 'border-gray-300'
-                        } text-gray-900 placeholder-transparent focus:outline-none focus:border-blue-600 transition-colors`}
-                        placeholder={field.label}
-                        value={formData[field.id]}
-                        onChange={(e) => setFormData({...formData, [field.id]: e.target.value})}
-                        required
-                      />
-                      <label
-                        htmlFor={field.id}
-                        className="absolute left-2 -top-5 text-sm text-gray-600 peer-placeholder-shown:text-base peer-placeholder-shown:top-4 peer-placeholder-shown:left-4 transition-all peer-focus:-top-5 peer-focus:left-2 peer-focus:text-sm"
-                      >
-                        {field.label}
-                      </label>
+                      <span>Register as Patient</span>
+                      <motion.span
+                        className="group-hover:translate-x-1 transition-transform"
+                      >→</motion.span>
                     </>
                   )}
-                  <div className="absolute right-3 top-4 text-gray-400 group-focus-within:text-blue-600 transition-colors">
-                    {/* Add relevant icons for each field */}
-                  </div>
-                </motion.div>
-              ))}
+                </motion.button>
+              </form>
 
-              <motion.button
-                whileHover={{ scale: 1.01 }}
-                whileTap={{ scale: 0.99 }}
-                type="submit"
-                disabled={isLoading}
-                className="w-full bg-blue-600 text-white py-4 rounded-xl hover:bg-blue-700 transition-all disabled:bg-blue-400 flex items-center justify-center space-x-2 group"
+              <motion.p 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="mt-6 text-center text-gray-400"
               >
-                {isLoading ? (
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                    className="w-6 h-6 border-2 border-white border-t-transparent rounded-full"
-                  />
-                ) : (
-                  <>
-                    <span>Register as Patient</span>
-                    <motion.span
-                      className="group-hover:translate-x-1 transition-transform"
-                    >→</motion.span>
-                  </>
-                )}
-              </motion.button>
-            </form>
-
-            <motion.p 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="mt-6 text-center text-gray-600"
-            >
-              Already have an account?{' '}
-              <Link href="/signin" className="text-blue-600 hover:text-blue-700 font-medium">
-                Sign In
-              </Link>
-            </motion.p>
+                Already have an account?{' '}
+                <Link href="/signin" className="text-violet-400 hover:text-violet-300 font-medium">
+                  Sign In
+                </Link>
+              </motion.p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

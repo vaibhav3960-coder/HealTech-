@@ -95,66 +95,83 @@ const BedManagement = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+        Bed Management
+      </h2>
 
-      {/* Stats Overview */}
+      {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          className="bg-white p-6 rounded-xl shadow-sm"
-        >
-          <div className="flex items-center space-x-4">
-            <div className="p-3 bg-purple-100 rounded-lg">
-              <GiBed className="h-6 w-6 text-purple-600" />
+        {[
+          { label: 'Total Beds', value: beds?.totalBeds, color: 'violet' },
+          { label: 'Available Beds', value: beds?.availableBeds, color: 'emerald' },
+          { label: 'Beds In Use', value: beds?.bedsInUse, color: 'rose' }
+        ].map((stat, index) => (
+          <motion.div
+            key={index}
+            whileHover={{ scale: 1.02 }}
+            className="bg-gray-800/50 backdrop-blur-xl border border-white/10 p-6 rounded-xl"
+          >
+            <div className="flex items-center space-x-4">
+              <div className={`p-3 bg-${stat.color}-500/20 rounded-lg`}>
+                <GiBed className={`h-6 w-6 text-${stat.color}-400`} />
+              </div>
+              <div>
+                <p className="text-gray-400">{stat.label}</p>
+                <h3 className="text-2xl font-bold text-gray-100">{stat.value || 0}</h3>
+              </div>
             </div>
-            <div>
-              <p className="text-gray-600">Total Beds</p>
-              <h3 className="text-2xl font-bold text-gray-800">{beds?.totalBeds || 0}</h3>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          className="bg-white p-6 rounded-xl shadow-sm"
-        >
-          <div className="flex items-center space-x-4">
-            <div className="p-3 bg-green-100 rounded-lg">
-              <GiBed className="h-6 w-6 text-green-600" />
-            </div>
-            <div>
-              <p className="text-gray-600">Available Beds</p>
-              <h3 className="text-2xl font-bold text-gray-800">{beds?.availableBeds || 0}</h3>
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          className="bg-white p-6 rounded-xl shadow-sm"
-        >
-          <div className="flex items-center space-x-4">
-            <div className="p-3 bg-red-100 rounded-lg">
-              <GiBed className="h-6 w-6 text-red-600" />
-            </div>
-            <div>
-              <p className="text-gray-600">Beds In Use</p>
-              <h3 className="text-2xl font-bold text-gray-800">{beds?.bedsInUse || 0}</h3>
-            </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Update Modal */}
+      {/* Update Button */}
+      <div className="flex justify-end">
+        <button
+          onClick={handleOpenModal}
+          className="bg-gradient-to-r from-violet-600 to-cyan-600 text-white px-6 py-2 rounded-xl
+                     hover:shadow-lg shadow-violet-500/20 transition-all border border-white/10
+                     flex items-center space-x-2"
+        >
+          <FiEdit2 className="h-4 w-4" />
+          <span>Update Bed Status</span>
+        </button>
+      </div>
+
+      {/* Status Overview */}
+      <div className="bg-gray-800/50 backdrop-blur-xl border border-white/10 p-6 rounded-xl">
+        <h2 className="text-xl font-bold text-gray-100 mb-4">Bed Status Overview</h2>
+        <div className="relative pt-1">
+          <div className="flex mb-2 items-center justify-between">
+            <div>
+              <span className="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-purple-600 bg-purple-200">
+                Occupancy Rate
+              </span>
+            </div>
+            <div className="text-right">
+              <span className="text-xs font-semibold inline-block text-purple-600">
+                {beds?.totalBeds ? ((beds.bedsInUse / beds.totalBeds) * 100).toFixed(1) : 0}%
+              </span>
+            </div>
+          </div>
+          <div className="overflow-hidden h-2 mb-4 text-xs flex rounded bg-purple-200">
+            <div
+              style={{ width: `${beds?.totalBeds ? ((beds.bedsInUse / beds.totalBeds) * 100) : 0}%` }}
+              className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-purple-600 transition-all duration-500"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Modal with dark theme */}
       {isModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-white rounded-xl p-6 w-full max-w-md"
+            className="bg-gray-800/50 backdrop-blur-xl p-6 rounded-xl border border-white/10 w-full max-w-md"
           >
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-semibold text-gray-800">Update Bed Status</h3>
+              <h3 className="text-xl font-semibold text-gray-100">Update Bed Status</h3>
               <button onClick={() => setIsModalOpen(false)}>
                 <FiX className="h-6 w-6 text-gray-500 hover:text-gray-700" />
               </button>
@@ -162,7 +179,7 @@ const BedManagement = () => {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-400 mb-1">
                   Total Beds
                 </label>
                 <input
@@ -178,7 +195,7 @@ const BedManagement = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-gray-400 mb-1">
                   Beds In Use (max: {updateData.totalBeds || beds?.totalBeds})
                 </label>
                 <input
@@ -195,7 +212,7 @@ const BedManagement = () => {
               </div>
 
               <div className="pt-2">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-400">
                   Available Beds: {(updateData.totalBeds || beds?.totalBeds) - updateData.bedsInUse}
                 </p>
               </div>
@@ -218,42 +235,6 @@ const BedManagement = () => {
           </motion.div>
         </div>
       )}
-
-      {/* Add Update Button */}
-      <div className="flex justify-end">
-        <button
-          onClick={handleOpenModal}
-          className="bg-purple-600 text-white px-4 py-2 rounded-xl flex items-center space-x-2 hover:bg-purple-700 transition-colors"
-        >
-          <FiEdit2 className="h-4 w-4" />
-          <span>Update Bed Status</span>
-        </button>
-      </div>
-
-      {/* Bed Status Visual */}
-      <div className="bg-white p-6 rounded-xl shadow-sm">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">Bed Status Overview</h2>
-        <div className="relative pt-1">
-          <div className="flex mb-2 items-center justify-between">
-            <div>
-              <span className="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-purple-600 bg-purple-200">
-                Occupancy Rate
-              </span>
-            </div>
-            <div className="text-right">
-              <span className="text-xs font-semibold inline-block text-purple-600">
-                {beds?.totalBeds ? ((beds.bedsInUse / beds.totalBeds) * 100).toFixed(1) : 0}%
-              </span>
-            </div>
-          </div>
-          <div className="overflow-hidden h-2 mb-4 text-xs flex rounded bg-purple-200">
-            <div
-              style={{ width: `${beds?.totalBeds ? ((beds.bedsInUse / beds.totalBeds) * 100) : 0}%` }}
-              className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-purple-600 transition-all duration-500"
-            ></div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

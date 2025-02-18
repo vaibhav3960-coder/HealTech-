@@ -35,7 +35,7 @@ const AdminOverview = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
+      <div className="flex items-center justify-center min-h-[200px]">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
       </div>
     );
@@ -51,7 +51,9 @@ const AdminOverview = () => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-800">Dashboard Overview</h2>
+      <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+        Dashboard Overview
+      </h2>
       
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -61,45 +63,46 @@ const AdminOverview = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            className="bg-white rounded-xl shadow-sm p-6 border border-gray-100"
+            className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6"
           >
-            <div className={`text-${stat.color}-600 mb-2`}>
+            <div className="text-violet-400 mb-2">
               <stat.icon className="w-6 h-6" />
             </div>
-            <p className="text-sm text-gray-600">{stat.title}</p>
-            <h3 className="text-2xl font-bold text-gray-800 mt-1">{stat.value}</h3>
+            <p className="text-sm text-gray-400">{stat.title}</p>
+            <h3 className="text-2xl font-bold text-gray-100 mt-1">{stat.value}</h3>
           </motion.div>
         ))}
       </div>
 
       {/* Recent Activity */}
-      <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
+      <div className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6">
+        <h3 className="text-xl font-bold text-gray-100 mb-4">Recent Activity</h3>
         <div className="space-y-4">
           {dashboardData?.recentActivity.map((activity, index) => (
             <div 
               key={activity.id}
-              className="flex items-center justify-between p-4 hover:bg-gray-50 rounded-lg transition-colors"
+              className="flex items-center justify-between p-4 hover:bg-gray-700/50 rounded-lg 
+                        border border-white/5 transition-colors"
             >
               <div className="flex items-center space-x-3">
-                <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                <div className="h-10 w-10 rounded-full bg-violet-500/20 flex items-center justify-center text-violet-400">
                   <FiCalendar className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-800">
+                  <p className="font-medium text-gray-100">
                     Appointment: {activity.patient}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-400">
                     Doctor: {activity.doctor}
                   </p>
                 </div>
               </div>
               <span className={`px-3 py-1 rounded-full text-sm ${
                 activity.status === 'pending' 
-                  ? 'bg-yellow-100 text-yellow-600'
+                  ? 'bg-yellow-900/50 text-yellow-400'
                   : activity.status === 'approved'
-                  ? 'bg-green-100 text-green-600'
-                  : 'bg-blue-100 text-blue-600'
+                  ? 'bg-green-900/50 text-green-400'
+                  : 'bg-violet-900/50 text-violet-400'
               }`}>
                 {activity.status}
               </span>

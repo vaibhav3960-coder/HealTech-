@@ -46,14 +46,16 @@ const Navbar = () => {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       className={`fixed w-full z-50 transition-all duration-300 ${
-        isScrolled ? 'bg-white/80 backdrop-blur-md shadow-lg' : 'bg-transparent'
+        isScrolled 
+          ? 'bg-gray-900/80 backdrop-blur-xl border-b border-white/10' 
+          : 'bg-transparent'
       }`}
     >
       <div className="container mx-auto px-6">
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
           <Link href="/">
-            <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
+            <span className="text-2xl font-bold bg-gradient-to-r from-violet-500 to-cyan-500 bg-clip-text text-transparent">
               HMS
             </span>
           </Link>
@@ -64,22 +66,28 @@ const Navbar = () => {
               <button
                 key={item.label}
                 onClick={() => scrollToSection(item.href)}
-                className="text-gray-700 hover:text-blue-600 transition-colors"
+                className="text-gray-300 hover:text-violet-400 transition-colors relative group"
               >
                 {item.label}
+                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-violet-500 to-cyan-500 transform scale-x-0 group-hover:scale-x-100 transition-transform" />
               </button>
             ))}
             <Link href="/signin">
-              <button className="bg-gradient-to-r from-blue-600 to-blue-800 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all">
+              <motion.button
+                whileHover={{ scale: 1.05, boxShadow: "0 0 20px rgba(124, 58, 237, 0.5)" }}
+                whileTap={{ scale: 0.95 }}
+                className="bg-gradient-to-r from-violet-600 to-blue-600 text-white px-6 py-2 rounded-xl
+                         hover:shadow-lg transition-all border border-white/10 backdrop-blur-xl"
+              >
                 Sign In
-              </button>
+              </motion.button>
             </Link>
           </div>
 
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden text-gray-700 hover:text-blue-600"
+            className="md:hidden text-gray-300 hover:text-violet-400"
           >
             {isOpen ? <FiX size={24} /> : <FiMenu size={24} />}
           </button>
@@ -93,7 +101,7 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-t"
+            className="md:hidden bg-gray-900/95 backdrop-blur-xl border-t border-white/10"
           >
             <div className="container mx-auto px-6 py-4">
               <div className="flex flex-col space-y-4">
@@ -101,15 +109,20 @@ const Navbar = () => {
                   <button
                     key={item.label}
                     onClick={() => scrollToSection(item.href)}
-                    className="text-gray-700 hover:text-blue-600 transition-colors py-2 text-left"
+                    className="text-gray-300 hover:text-violet-400 transition-colors py-2 text-left"
                   >
                     {item.label}
                   </button>
                 ))}
                 <Link href="/signin">
-                  <button className="w-full bg-gradient-to-r from-blue-600 to-blue-800 text-white px-6 py-3 rounded-lg hover:shadow-lg transition-all">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="w-full bg-gradient-to-r from-violet-600 to-blue-600 text-white px-6 py-3 
+                             rounded-xl hover:shadow-lg transition-all border border-white/10 backdrop-blur-xl"
+                  >
                     Sign In
-                  </button>
+                  </motion.button>
                 </Link>
               </div>
             </div>

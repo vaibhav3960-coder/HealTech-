@@ -81,29 +81,29 @@ export default function InventoryManagement() {
         <motion.div
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="bg-white rounded-xl p-6 w-full max-w-md"
+          className="bg-gray-800/50 backdrop-blur-xl p-6 rounded-xl border border-white/10 w-full max-w-md"
         >
-          <h3 className="text-xl font-bold mb-4">
+          <h3 className="text-xl font-bold mb-4 text-gray-100">
             {item ? 'Edit Item' : 'Add New Item'}
           </h3>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Name</label>
+              <label className="block text-sm font-medium mb-1 text-gray-300">Name</label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({...formData, name: e.target.value})}
-                className="w-full rounded-lg border-gray-200 p-3"
+                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Category</label>
+              <label className="block text-sm font-medium mb-1 text-gray-300">Category</label>
               <select
                 value={formData.category}
                 onChange={(e) => setFormData({...formData, category: e.target.value})}
-                className="w-full rounded-lg border-gray-200 p-3"
+                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
                 required
               >
                 <option value="">Select category</option>
@@ -116,23 +116,23 @@ export default function InventoryManagement() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Quantity</label>
+                <label className="block text-sm font-medium mb-1 text-gray-300">Quantity</label>
                 <input
                   type="number"
                   value={formData.quantity}
                   onChange={(e) => setFormData({...formData, quantity: parseInt(e.target.value)})}
-                  className="w-full rounded-lg border-gray-200 p-3"
+                  className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
                   required
                   min="0"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Unit</label>
+                <label className="block text-sm font-medium mb-1 text-gray-300">Unit</label>
                 <input
                   type="text"
                   value={formData.unit}
                   onChange={(e) => setFormData({...formData, unit: e.target.value})}
-                  className="w-full rounded-lg border-gray-200 p-3"
+                  className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
                   placeholder="e.g., pcs, boxes"
                   required
                 />
@@ -140,34 +140,34 @@ export default function InventoryManagement() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Minimum Quantity</label>
+              <label className="block text-sm font-medium mb-1 text-gray-300">Minimum Quantity</label>
               <input
                 type="number"
                 value={formData.minQuantity}
                 onChange={(e) => setFormData({...formData, minQuantity: parseInt(e.target.value)})}
-                className="w-full rounded-lg border-gray-200 p-3"
+                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
                 required
                 min="0"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Storage Location</label>
+              <label className="block text-sm font-medium mb-1 text-gray-300">Storage Location</label>
               <input
                 type="text"
                 value={formData.location}
                 onChange={(e) => setFormData({...formData, location: e.target.value})}
-                className="w-full rounded-lg border-gray-200 p-3"
+                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1">Description</label>
+              <label className="block text-sm font-medium mb-1 text-gray-300">Description</label>
               <textarea
                 value={formData.description}
                 onChange={(e) => setFormData({...formData, description: e.target.value})}
-                className="w-full rounded-lg border-gray-200 p-3"
+                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
                 rows="3"
               />
             </div>
@@ -176,13 +176,13 @@ export default function InventoryManagement() {
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                className="px-4 py-2 text-gray-400 hover:text-gray-200"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="px-4 py-2 bg-gradient-to-r from-violet-600 to-cyan-600 text-white rounded-xl hover:shadow-lg shadow-violet-500/20 transition-all border border-white/10"
               >
                 {item ? 'Update' : 'Add'} Item
               </button>
@@ -196,13 +196,15 @@ export default function InventoryManagement() {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-800">Inventory Management</h2>
+        <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+          Inventory Management
+        </h2>
         <button
           onClick={() => {
             setSelectedItem(null);
             setShowModal(true);
           }}
-          className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="flex items-center px-4 py-2 bg-gradient-to-r from-violet-600 to-cyan-600 text-white rounded-xl hover:shadow-lg shadow-violet-500/20 transition-all border border-white/10"
         >
           <FiPlus className="mr-2" />
           Add New Item
@@ -211,49 +213,49 @@ export default function InventoryManagement() {
 
       {loading ? (
         <div className="flex justify-center">
-          <div className="animate-spin h-8 w-8 border-b-2 border-blue-600 rounded-full" />
+          <div className="animate-spin h-8 w-8 border-2 border-violet-500 border-t-transparent rounded-full" />
         </div>
       ) : (
-        <div className="bg-white rounded-xl shadow-sm">
+        <div className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-white/10">
+              <thead>
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Location</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Item</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Category</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Quantity</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Location</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Status</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="divide-y divide-white/10">
                 {inventory.map((item) => (
-                  <tr key={item._id} className="hover:bg-gray-50">
+                  <tr key={item._id} className="hover:bg-gray-700/50 text-gray-100">
                     <td className="px-6 py-4">
                       <div className="flex items-center">
                         <FiPackage className="h-5 w-5 text-gray-400 mr-3" />
                         <div>
-                          <div className="text-sm font-medium text-gray-900">{item.name}</div>
-                          <div className="text-sm text-gray-500">{item.description}</div>
+                          <div className="text-sm font-medium text-gray-100">{item.name}</div>
+                          <div className="text-sm text-gray-400">{item.description}</div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100">
+                      <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-700 text-gray-300">
                         {item.category}
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900">
+                      <div className="text-sm text-gray-100">
                         {item.quantity} {item.unit}
                       </div>
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-gray-400">
                         Min: {item.minQuantity} {item.unit}
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900">{item.location}</div>
+                      <div className="text-sm text-gray-100">{item.location}</div>
                     </td>
                     <td className="px-6 py-4">
                       {item.quantity <= item.minQuantity ? (
