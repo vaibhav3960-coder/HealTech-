@@ -108,12 +108,13 @@ const Signin = () => {
               animate={{ opacity: 1, y: 0 }}
               className="relative"
             >
+              <label className="block text-sm font-medium text-gray-300 mb-1">Email</label>
               <input
                 type="email"
                 id="email"
                 className="w-full p-4 bg-gray-900/50 border border-white/10 rounded-xl text-gray-100 
                           placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                placeholder="Email"
+                placeholder="Enter your email"
                 value={formData.email}
                 onChange={handleInputChange}
                 required
@@ -127,12 +128,13 @@ const Signin = () => {
               transition={{ delay: 0.1 }}
               className="relative"
             >
+              <label className="block text-sm font-medium text-gray-300 mb-1">Password</label>
               <input
                 type="password"
                 id="password"
                 className="w-full p-4 bg-gray-900/50 border border-white/10 rounded-xl text-gray-100 
                           placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                placeholder="Password"
+                placeholder="Enter your password"
                 value={formData.password}
                 onChange={handleInputChange}
                 required

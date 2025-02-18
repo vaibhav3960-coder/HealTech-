@@ -155,7 +155,7 @@ const Signup = () => {
                 </motion.div>
               )}
               
-              <form onSubmit={handleSubmit} className="space-y-8">
+              <form onSubmit={handleSubmit} className="space-y-6">
                 {formFields.map((field) => (
                   <motion.div
                     key={field.id}
@@ -168,7 +168,7 @@ const Signup = () => {
                       <>
                         <label
                           htmlFor={field.id}
-                          className="block text-sm text-gray-400 mb-1"
+                          className="block text-sm font-medium text-gray-300 mb-1"
                         >
                           {field.label}
                         </label>
@@ -190,7 +190,7 @@ const Signup = () => {
                       <div className="relative">
                         <label
                           htmlFor={field.id}
-                          className="block text-sm text-gray-400 mb-1"
+                          className="block text-sm font-medium text-gray-300 mb-1"
                         >
                           {field.label}
                         </label>
