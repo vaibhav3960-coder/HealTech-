@@ -36,48 +36,137 @@ const MedicalRecords = () => {
       const doc = new jsPDF();
       const patientName = record.patientId?.fullName || 'Unknown Patient';
       
-      // Add title
-      doc.setFontSize(20);
-      doc.text('Medical Record', 105, 15, { align: 'center' });
+      // Add hospital logo - adjusted dimensions and position
+      doc.addImage('/images/hospital-logo.png', 'PNG', 15, 10, 30, 20);
       
-      // Add basic info
-      doc.setFontSize(12);
-      doc.text(`Patient Name: ${patientName}`, 20, 30);
-      doc.text(`Record Type: ${record.type}`, 20, 40);
-      doc.text(`Date: ${new Date(record.date).toLocaleDateString()}`, 20, 50);
-      
-      // Add diagnosis and treatment
-      doc.text('Diagnosis:', 20, 65);
+      // Add header info - adjusted position to align with new logo size
       doc.setFontSize(10);
-      const diagnosisLines = doc.splitTextToSize(record.diagnosis || 'N/A', 170);
-      doc.text(diagnosisLines, 20, 75);
+      doc.setTextColor(100, 100, 100);
+      doc.text('Hospital Registration No: HMS-2023-001', 140, 15);
+      doc.text('ISO 9001:2015 Certified Institution', 140, 20);
       
-      doc.setFontSize(12);
-      doc.text('Treatment:', 20, 95);
+      // Add horizontal line
+      doc.setDrawColor(66, 135, 245);
+      doc.setLineWidth(0.5);
+      doc.line(20, 35, 190, 35);
+      
+      // Title
+      doc.setFontSize(16);
+      doc.setTextColor(0, 0, 0);
+      doc.setFont('helvetica', 'bold');
+      doc.text('MEDICAL RECORD', 105, 45, { align: 'center' });
+      
+      // Enhanced Patient Information Box
+      doc.setDrawColor(66, 135, 245);
+      doc.setFillColor(240, 247, 255);
+      doc.roundedRect(20, 55, 170, 45, 2, 2, 'FD');
+      
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(0, 0, 0);
+      doc.text('PATIENT INFORMATION', 25, 63);
+      
+      doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
-      const treatmentLines = doc.splitTextToSize(record.treatment || 'N/A', 170);
-      doc.text(treatmentLines, 20, 105);
-
-      // Add medications table if exists
+      doc.setTextColor(60, 60, 60);
+      
+      // Left column
+      doc.text([
+        `Full Name: ${patientName}`,
+        `Patient ID: ${record.patientId?._id || 'N/A'}`,
+        `Gender: ${record.patientId?.gender || 'N/A'}`
+      ], 25, 73);
+      
+      // Right column
+      doc.text([
+        `Date: ${new Date(record.date).toLocaleDateString()}`,
+        `Age: ${record.patientId?.age || 'N/A'}`,
+        `Contact: ${record.patientId?.phone || 'N/A'}`
+      ], 120, 73);
+      
+      // Clinical Details Section - adjusted Y positions after removing vital signs
+      doc.setDrawColor(66, 135, 245);
+      doc.setLineWidth(0.1);
+      doc.line(20, 110, 190, 110);
+      
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(66, 135, 245);
+      doc.text('CLINICAL ASSESSMENT', 20, 118);
+      
+      // Diagnosis - adjusted Y positions
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(80, 80, 80);
+      doc.text('Diagnosis:', 20, 130);
+      doc.setFont('helvetica', 'normal');
+      const diagnosisLines = doc.splitTextToSize(record.diagnosis || 'N/A', 160);
+      doc.text(diagnosisLines, 25, 138);
+      
+      // Clinical Notes - adjusted Y positions
+      doc.setFont('helvetica', 'bold');
+      doc.text('Clinical Notes:', 20, 155);
+      doc.setFont('helvetica', 'normal');
+      const notesLines = doc.splitTextToSize(record.clinicalNotes || 'N/A', 160);
+      doc.text(notesLines, 25, 163);
+      
+      // Treatment Plan Section - adjusted Y positions
+      doc.setDrawColor(66, 135, 245);
+      doc.line(20, 180, 190, 180);
+      
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(66, 135, 245);
+      doc.text('TREATMENT PLAN', 20, 188);
+      
+      doc.setFontSize(10);
+      doc.setTextColor(80, 80, 80);
+      const treatmentLines = doc.splitTextToSize(record.treatment || 'N/A', 160);
+      doc.text(treatmentLines, 25, 198);
+      
+      // Medications Table - adjusted Y position
       if (record.medications && record.medications.length > 0) {
-        doc.setFontSize(12);
-        doc.text('Medications:', 20, 130);
-        
-        const tableData = record.medications.map(med => [
-          med.name || 'N/A',
-          med.dosage || 'N/A',
-          med.duration || 'N/A'
-        ]);
-
         doc.autoTable({
-          startY: 135,
-          head: [['Medicine Name', 'Dosage', 'Duration']],
-          body: tableData,
-          margin: { left: 20 },
+          startY: 215,
+          head: [['Medication', 'Dosage', 'Frequency', 'Duration', 'Instructions']],
+          body: record.medications.map(med => [
+            med.name || 'N/A',
+            med.dosage || 'N/A',
+            med.frequency || 'N/A',
+            med.duration || 'N/A',
+            med.instructions || 'N/A'
+          ]),
+          headStyles: {
+            fillColor: [66, 135, 245],
+            fontSize: 10,
+            halign: 'center'
+          },
+          bodyStyles: {
+            fontSize: 9,
+            textColor: [60, 60, 60]
+          },
+          alternateRowStyles: {
+            fillColor: [245, 250, 255]
+          },
+          margin: { left: 20, right: 20 },
           theme: 'grid'
         });
       }
-
+      
+      // Add footer with adjusted stamp size and position
+      const pageCount = doc.internal.getNumberOfPages();
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        
+        // Footer image - adjusted to be smaller and positioned bottom left like a stamp
+        doc.addImage('/images/report-footer.png', 'PNG', 20, 275, 30, 15);
+        
+        // Page number - kept in center
+        doc.setFontSize(8);
+        doc.setTextColor(100, 100, 100);
+        doc.text(`Page ${i} of ${pageCount}`, 105, 290, { align: 'center' });
+      }
+  
       // Save the PDF
       doc.save(`${patientName.replace(/\s+/g, '_')}_medical_record.pdf`);
       toast.success('PDF generated successfully');
