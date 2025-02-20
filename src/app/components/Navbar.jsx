@@ -6,15 +6,32 @@ import { FiMenu, FiX } from 'react-icons/fi';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    const controlNavbar = () => {
+      if (typeof window !== 'undefined') {
+        // Hide navbar when scrolling down, show when scrolling up
+        if (window.scrollY > lastScrollY && window.scrollY > 100) { // Scrolling down & past 100px
+          setIsVisible(false);
+        } else { // Scrolling up or at top
+          setIsVisible(true);
+        }
+
+        setLastScrollY(window.scrollY);
+      }
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('scroll', controlNavbar);
+
+      // Cleanup
+      return () => {
+        window.removeEventListener('scroll', controlNavbar);
+      }
+    }
+  }, [lastScrollY]);
 
   const scrollToSection = (sectionId) => {
     setIsOpen(false);
@@ -43,13 +60,15 @@ const Navbar = () => {
 
   return (
     <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className={`fixed w-full z-50 transition-all duration-300 ${
-        isScrolled 
-          ? 'bg-white/80 backdrop-blur-xl border-b border-gray-100' 
-          : 'bg-transparent'
-      }`}
+      initial={{ y: 0 }}
+      animate={{ 
+        y: isVisible ? 0 : -100,
+        transition: {
+          duration: 0.3,
+          ease: 'easeInOut'
+        }
+      }}
+      className="fixed w-full z-50 bg-white border-b border-gray-100 shadow-sm"
     >
       <div className="container mx-auto px-6">
         <div className="flex items-center justify-between h-20">
