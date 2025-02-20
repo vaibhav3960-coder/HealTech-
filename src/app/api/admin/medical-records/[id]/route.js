@@ -39,40 +39,62 @@ export async function PUT(req, { params }) {
             );
         }
 
-        // Update inventory quantities
-        for (const medication of data.medications) {
-            if (medication.name && medication.quantity) {
-                const inventoryItem = await Inventory.findOne({ name: medication.name });
-                if (!inventoryItem) {
-                    return NextResponse.json(
-                        { error: `Medicine ${medication.name} not found in inventory` },
-                        { status: 400 }
-                    );
-                }
+        // Track all inventory updates to perform them atomically
+        const inventoryUpdates = [];
 
-                // Find old medication quantity if exists
-                const oldMedication = oldRecord.medications.find(m => m.name === medication.name);
-                const oldQuantity = oldMedication ? oldMedication.quantity : 0;
-                const quantityDiff = medication.quantity - oldQuantity;
-
-                if (inventoryItem.quantity < quantityDiff) {
-                    return NextResponse.json(
-                        { error: `Insufficient quantity for ${medication.name}` },
-                        { status: 400 }
-                    );
-                }
-
-                // Update inventory quantity
-                inventoryItem.quantity -= quantityDiff;
-                await inventoryItem.save();
+        // First, return all old medications to inventory
+        for (const oldMed of oldRecord.medications) {
+            if (oldMed.name && oldMed.quantity) {
+                inventoryUpdates.push({
+                    name: oldMed.name,
+                    quantity: oldMed.quantity // Add back to inventory
+                });
             }
         }
 
+        // Then, subtract new medications from inventory
+        for (const newMed of data.medications) {
+            if (newMed.name && newMed.quantity) {
+                const updateIndex = inventoryUpdates.findIndex(update => update.name === newMed.name);
+                if (updateIndex !== -1) {
+                    inventoryUpdates[updateIndex].quantity -= newMed.quantity;
+                } else {
+                    inventoryUpdates.push({
+                        name: newMed.name,
+                        quantity: -newMed.quantity // Subtract from inventory
+                    });
+                }
+            }
+        }
+
+        // Verify and update inventory
+        for (const update of inventoryUpdates) {
+            const inventoryItem = await Inventory.findOne({ name: update.name });
+            if (!inventoryItem) {
+                return NextResponse.json(
+                    { error: `Medicine ${update.name} not found in inventory` },
+                    { status: 400 }
+                );
+            }
+
+            const newQuantity = inventoryItem.quantity + update.quantity;
+            if (newQuantity < 0) {
+                return NextResponse.json(
+                    { error: `Insufficient quantity for ${update.name}` },
+                    { status: 400 }
+                );
+            }
+
+            inventoryItem.quantity = newQuantity;
+            await inventoryItem.save();
+        }
+
+        // Update the medical record
         const updatedRecord = await MedicalRecord.findByIdAndUpdate(
             id,
             data,
             { new: true }
-        );
+        ).populate('patientId', 'fullName email');
 
         return NextResponse.json(updatedRecord);
     } catch (error) {

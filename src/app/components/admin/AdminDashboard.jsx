@@ -80,13 +80,13 @@ const AdminDashboard = () => {
         <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
       </div>
 
-      {/* Sidebar */}
+      {/* Sidebar - Updated height and padding to prevent overlap */}
       <motion.aside
         initial={{ x: -300 }}
         animate={{ x: isSidebarOpen ? 0 : -300 }}
-        className="fixed lg:sticky top-0 left-0 h-screen w-64 bg-gray-800/50 backdrop-blur-xl border-r border-white/10 z-30"
+        className="fixed lg:sticky top-0 left-0 h-screen w-64 bg-gray-800/50 backdrop-blur-xl border-r border-white/10 z-30 flex flex-col"
       >
-        <div className="p-6">
+        <div className="p-6 flex-1 overflow-y-auto">
           <div className="flex items-center justify-between mb-8">
             <h1 className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
               Admin Panel
@@ -96,12 +96,12 @@ const AdminDashboard = () => {
             </button>
           </div>
           
-          <nav className="space-y-3">
+          <nav className="space-y-2 mb-6">
             {sidebarItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center space-x-3 p-4 rounded-xl transition-all ${
+                className={`w-full flex items-center space-x-3 p-3 rounded-xl transition-all ${
                   activeTab === item.id
                     ? 'bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-500/20'
                     : 'text-gray-300 hover:bg-white/5 hover:text-violet-400'
@@ -114,14 +114,17 @@ const AdminDashboard = () => {
           </nav>
         </div>
 
-        <button 
-          onClick={handleSignOut}
-          className="absolute bottom-8 left-6 flex items-center space-x-3 text-gray-300 hover:text-red-400 
-                     transition-colors p-4 rounded-xl hover:bg-red-900/20 w-[calc(100%-48px)]"
-        >
-          <FiLogOut className="h-5 w-5" />
-          <span className="font-medium">Sign Out</span>
-        </button>
+        {/* Sign Out Button - Now outside the scrollable area */}
+        <div className="p-6 border-t border-white/10">
+          <button 
+            onClick={handleSignOut}
+            className="w-full flex items-center space-x-3 text-gray-300 hover:text-red-400 
+                     transition-colors p-3 rounded-xl hover:bg-red-900/20"
+          >
+            <FiLogOut className="h-5 w-5" />
+            <span className="font-medium">Sign Out</span>
+          </button>
+        </div>
       </motion.aside>
 
       {/* Main Content */}

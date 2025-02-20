@@ -33,7 +33,6 @@ export default function Analytics() {
   const [loading, setLoading] = useState(true);
   const [salesData, setSalesData] = useState({
     monthly: [],
-    categoryWise: {},
     topItems: []
   });
 
@@ -89,22 +88,6 @@ export default function Analytics() {
     ]
   };
 
-  const categoryData = {
-    labels: Object.keys(salesData.categoryWise),
-    datasets: [
-      {
-        data: Object.values(salesData.categoryWise),
-        backgroundColor: [
-          'rgba(124, 58, 237, 0.8)',
-          'rgba(6, 182, 212, 0.8)',
-          'rgba(59, 130, 246, 0.8)',
-          'rgba(16, 185, 129, 0.8)'
-        ],
-        borderWidth: 1
-      }
-    ]
-  };
-
   const topItemsData = {
     labels: salesData.topItems.map(item => item.name),
     datasets: [
@@ -139,7 +122,7 @@ export default function Analytics() {
         Inventory Analytics
       </h2>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {/* Monthly Sales Trend */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -149,33 +132,12 @@ export default function Analytics() {
           <Line options={monthlySalesConfig} data={monthlySalesData} />
         </motion.div>
 
-        {/* Category Distribution */}
+        {/* Top Selling Items */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
           className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6"
-        >
-          <h3 className="text-lg font-semibold text-gray-100 mb-4">Category Distribution</h3>
-          <Doughnut 
-            data={categoryData}
-            options={{
-              plugins: {
-                legend: {
-                  position: 'bottom',
-                  labels: { color: '#fff' }
-                }
-              }
-            }}
-          />
-        </motion.div>
-
-        {/* Top Selling Items - Updated section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6 lg:col-span-2"
         >
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold text-gray-100">Top Selling Items</h3>

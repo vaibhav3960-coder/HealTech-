@@ -74,27 +74,6 @@ const MedicalRecords = ({ onModalStateChange }) => {
     setShowAddForm(true);
   };
 
-  const handleUpdate = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      await axios.put(`/api/admin/medical-records/${editingRecord._id}`, {
-        ...formData,
-        patientId: selectedPatient
-      });
-      toast.success('Medical record updated successfully');
-      setShowAddForm(false);
-      resetForm();
-      fetchRecords();
-    } catch (error) {
-      toast.error('Failed to update medical record');
-    } finally {
-      setLoading(false);
-      setEditingRecord(null);
-    }
-  };
-
   const handleDelete = async () => {
     try {
       await axios.delete(`/api/admin/medical-records/${recordToDelete._id}`);
@@ -125,32 +104,32 @@ const MedicalRecords = ({ onModalStateChange }) => {
     setLoading(true);
 
     try {
-      // Validate medications
-      const invalidMedications = formData.medications.filter(med => {
-        const inventoryItem = medicines.find(m => m.name === med.name);
-        return !inventoryItem || med.quantity > inventoryItem.quantity;
-      });
-
-      if (invalidMedications.length > 0) {
-        toast.error(`Invalid quantities for: ${invalidMedications.map(m => m.name).join(', ')}`);
-        return;
+      if (editingRecord) {
+        // If editing, call update endpoint
+        const response = await axios.put(`/api/admin/medical-records/${editingRecord._id}`, {
+          ...formData,
+          patientId: selectedPatient
+        });
+        toast.success('Medical record updated successfully');
+      } else {
+        // If creating new record
+        const response = await axios.post('/api/admin/medical-records/prescription', {
+          ...formData,
+          patientId: selectedPatient
+        });
+        toast.success('Medical record and prescriptions added successfully');
       }
 
-      const response = await axios.post('/api/admin/medical-records/prescription', {
-        ...formData,
-        patientId: selectedPatient
-      });
-
-      toast.success('Medical record and prescriptions added successfully');
       setShowAddForm(false);
       resetForm();
       fetchRecords();
-      fetchMedicines(); // Refresh medicines list to update quantities
+      fetchMedicines();
 
     } catch (error) {
-      toast.error(error.response?.data?.error || 'Failed to add record');
+      toast.error(error.response?.data?.error || 'Failed to process record');
     } finally {
       setLoading(false);
+      setEditingRecord(null);
     }
   };
 
