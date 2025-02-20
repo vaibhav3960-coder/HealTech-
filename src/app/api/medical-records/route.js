@@ -21,7 +21,7 @@ export async function GET() {
         
         // Fetch records for the authenticated patient
         const records = await MedicalRecord.find({ patientId: decoded._id })
-            .populate('patientId', 'fullName email')  // Add this line to populate patient details
+            .populate('patientId', 'fullName email phone gender age')  // Added phone and gender to populated fields
             .sort({ date: -1 });
 
         return NextResponse.json(records);

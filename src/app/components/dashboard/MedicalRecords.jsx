@@ -70,18 +70,18 @@ const MedicalRecords = () => {
       doc.setFontSize(10);
       doc.setTextColor(60, 60, 60);
       
-      // Left column
+      // Left column - Updated to use populated fields
       doc.text([
         `Full Name: ${patientName}`,
         `Patient ID: ${record.patientId?._id || 'N/A'}`,
-        `Gender: ${record.patientId?.gender || 'N/A'}`
+        `Gender: ${record.patientId?.gender || 'N/A'}`  // This will now show the actual gender
       ], 25, 73);
       
-      // Right column
+      // Right column - Updated to use populated fields
       doc.text([
         `Date: ${new Date(record.date).toLocaleDateString()}`,
         `Age: ${record.patientId?.age || 'N/A'}`,
-        `Contact: ${record.patientId?.phone || 'N/A'}`
+        `Contact: ${record.patientId?.phone || 'N/A'}`  // This will now show the actual phone number
       ], 120, 73);
       
       // Clinical Details Section - adjusted Y positions after removing vital signs
@@ -103,11 +103,11 @@ const MedicalRecords = () => {
       const diagnosisLines = doc.splitTextToSize(record.diagnosis || 'N/A', 160);
       doc.text(diagnosisLines, 25, 138);
       
-      // Clinical Notes - adjusted Y positions
+      // Clinical Notes - Update to use doctorNotes instead of clinicalNotes
       doc.setFont('helvetica', 'bold');
       doc.text('Clinical Notes:', 20, 155);
       doc.setFont('helvetica', 'normal');
-      const notesLines = doc.splitTextToSize(record.clinicalNotes || 'N/A', 160);
+      const notesLines = doc.splitTextToSize(record.doctorNotes || 'N/A', 160);
       doc.text(notesLines, 25, 163);
       
       // Treatment Plan Section - adjusted Y positions
@@ -124,7 +124,7 @@ const MedicalRecords = () => {
       const treatmentLines = doc.splitTextToSize(record.treatment || 'N/A', 160);
       doc.text(treatmentLines, 25, 198);
       
-      // Medications Table - adjusted Y position
+      // Medications Table - Update to include quantity in frequency
       if (record.medications && record.medications.length > 0) {
         doc.autoTable({
           startY: 215,
@@ -132,7 +132,7 @@ const MedicalRecords = () => {
           body: record.medications.map(med => [
             med.name || 'N/A',
             med.dosage || 'N/A',
-            med.frequency || 'N/A',
+            `${med.quantity || 'N/A'} ${med.unit || ''} per dose` || 'N/A',
             med.duration || 'N/A',
             med.instructions || 'N/A'
           ]),
