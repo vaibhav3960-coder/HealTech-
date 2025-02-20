@@ -19,7 +19,9 @@ const medicalRecordSchema = new mongoose.Schema({
   medications: [{
     name: String,
     dosage: String,
-    duration: String
+    duration: String,
+    unit: String,
+    quantity: Number  // Add quantity field
   }],
   attachments: [{
     name: String,

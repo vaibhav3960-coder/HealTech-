@@ -15,6 +15,7 @@ const MedicalRecords = ({ onModalStateChange }) => {
   const [editingRecord, setEditingRecord] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [recordToDelete, setRecordToDelete] = useState(null);
+  const [medicines, setMedicines] = useState([]);
 
   const [formData, setFormData] = useState({
     type: '',
@@ -22,12 +23,13 @@ const MedicalRecords = ({ onModalStateChange }) => {
     treatment: '',
     doctorNotes: '',
     date: new Date().toISOString().split('T')[0],
-    medications: [{ name: '', dosage: '', duration: '' }]
+    medications: [{ name: '', dosage: '', duration: '', quantity: 0, unit: '' }]
   });
 
   useEffect(() => {
     fetchPatients();
     fetchRecords();
+    fetchMedicines();
   }, []);
 
   const fetchPatients = async () => {
@@ -49,6 +51,15 @@ const MedicalRecords = ({ onModalStateChange }) => {
     }
   };
 
+  const fetchMedicines = async () => {
+    try {
+      const response = await axios.get('/api/admin/inventory?category=Medicine');
+      setMedicines(response.data.filter(item => item.quantity > 0));
+    } catch (error) {
+      toast.error('Failed to fetch medicines');
+    }
+  };
+
   const handleEdit = (record) => {
     setEditingRecord(record);
     setFormData({
@@ -57,7 +68,7 @@ const MedicalRecords = ({ onModalStateChange }) => {
       treatment: record.treatment,
       doctorNotes: record.doctorNotes,
       date: new Date(record.date).toISOString().split('T')[0],
-      medications: record.medications || [{ name: '', dosage: '', duration: '' }]
+      medications: record.medications || [{ name: '', dosage: '', duration: '', quantity: 0, unit: '' }]
     });
     setSelectedPatient(record.patientId._id);
     setShowAddForm(true);
@@ -104,7 +115,7 @@ const MedicalRecords = ({ onModalStateChange }) => {
       treatment: '',
       doctorNotes: '',
       date: new Date().toISOString().split('T')[0],
-      medications: [{ name: '', dosage: '', duration: '' }]
+      medications: [{ name: '', dosage: '', duration: '', quantity: 0, unit: '' }]
     });
     setSelectedPatient('');
   };
@@ -137,7 +148,7 @@ const MedicalRecords = ({ onModalStateChange }) => {
   const addMedication = () => {
     setFormData(prev => ({
       ...prev,
-      medications: [...prev.medications, { name: '', dosage: '', duration: '' }]
+      medications: [...prev.medications, { name: '', dosage: '', duration: '', quantity: 0, unit: '' }]
     }));
   };
 
@@ -347,11 +358,39 @@ const MedicalRecords = ({ onModalStateChange }) => {
                 </div>
                 {formData.medications.map((med, index) => (
                   <div key={index} className="flex items-center gap-4 mb-4">
-                    <div className="grid grid-cols-3 gap-4 flex-1">
-                      <input
-                        placeholder="Medicine Name"
+                    <div className="grid grid-cols-4 gap-4 flex-1">
+                      <select
                         value={med.name}
-                        onChange={(e) => updateMedication(index, 'name', e.target.value)}
+                        onChange={(e) => {
+                          const selectedMedicine = medicines.find(m => m.name === e.target.value);
+                          updateMedication(index, 'name', e.target.value);
+                          if (selectedMedicine) {
+                            updateMedication(index, 'unit', selectedMedicine.unit);
+                          }
+                        }}
+                        className="w-full rounded-lg bg-gray-900/50 border-white/10 p-3 text-gray-100 focus:ring-2 focus:ring-violet-500"
+                      >
+                        <option value="">Select Medicine</option>
+                        {medicines.map(medicine => (
+                          <option key={medicine._id} value={medicine.name}>
+                            {medicine.name} ({medicine.quantity} {medicine.unit} available)
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        type="number"
+                        placeholder="Quantity"
+                        value={med.quantity}
+                        min="1"
+                        onChange={(e) => {
+                          const selectedMedicine = medicines.find(m => m.name === med.name);
+                          const value = parseInt(e.target.value);
+                          if (!selectedMedicine || value <= selectedMedicine.quantity) {
+                            updateMedication(index, 'quantity', value);
+                          } else {
+                            toast.error(`Maximum available quantity is ${selectedMedicine.quantity}`);
+                          }
+                        }}
                         className="w-full rounded-lg bg-gray-900/50 border-white/10 p-3 text-gray-100 focus:ring-2 focus:ring-violet-500"
                       />
                       <input

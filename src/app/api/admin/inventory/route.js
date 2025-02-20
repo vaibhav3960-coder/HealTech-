@@ -35,7 +35,13 @@ export async function GET(request) {
     }
 
     await dbConnect();
-    const items = await Inventory.find({})
+    
+    // Add category filter
+    const { searchParams } = new URL(request.url);
+    const category = searchParams.get('category');
+    
+    const query = category ? { category } : {};
+    const items = await Inventory.find(query)
       .sort({ createdAt: -1 })
       .lean();
     

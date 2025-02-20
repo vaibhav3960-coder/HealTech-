@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
 import MedicalRecord from "@/app/models/MedicalRecordSchema";
+import Inventory from "@/app/models/InventorySchema";
 import { cookies } from 'next/headers';
 import jwt from 'jsonwebtoken';
 
@@ -22,6 +23,30 @@ export async function POST(req) {
         }
 
         const data = await req.json();
+        
+        // Update inventory quantities before creating medical record
+        for (const medication of data.medications) {
+            if (medication.name && medication.quantity) {
+                const inventoryItem = await Inventory.findOne({ name: medication.name });
+                if (!inventoryItem) {
+                    return NextResponse.json(
+                        { error: `Medicine ${medication.name} not found in inventory` },
+                        { status: 400 }
+                    );
+                }
+                if (inventoryItem.quantity < medication.quantity) {
+                    return NextResponse.json(
+                        { error: `Insufficient quantity for ${medication.name}` },
+                        { status: 400 }
+                    );
+                }
+                
+                // Update inventory quantity
+                inventoryItem.quantity -= medication.quantity;
+                await inventoryItem.save();
+            }
+        }
+
         const medicalRecord = await MedicalRecord.create(data);
 
         return NextResponse.json({
