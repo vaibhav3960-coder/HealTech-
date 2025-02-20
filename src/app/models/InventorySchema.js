@@ -46,7 +46,32 @@ const inventorySchema = new mongoose.Schema({
   lastUpdated: {
     type: Date,
     default: Date.now
-  }
+  },
+  initialStock: {
+    type: Number,
+    required: [true, 'Initial stock is required'],
+    min: [0, 'Initial stock cannot be negative']
+  },
+  soldQuantity: {
+    type: Number,
+    default: 0,
+    min: [0, 'Sold quantity cannot be negative']
+  },
+  sales: [{
+    date: {
+      type: Date,
+      default: Date.now
+    },
+    quantity: Number,
+    prescriptionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Prescription'
+    },
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    }
+  }]
 }, {
   timestamps: true,
   strict: true  // Change back to true
@@ -59,6 +84,16 @@ inventorySchema.index({ category: 1 });
 // Virtual field to check if item is low in stock
 inventorySchema.virtual('isLowStock').get(function() {
   return this.quantity <= this.minQuantity;
+});
+
+// Add virtual for remaining stock
+inventorySchema.virtual('currentStock').get(function() {
+  return this.quantity;
+});
+
+// Add virtual for total revenue
+inventorySchema.virtual('totalRevenue').get(function() {
+  return this.soldQuantity * this.price;
 });
 
 // Add a pre-save middleware to ensure price is always a number

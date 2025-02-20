@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import { 
   FiHome, FiUsers, FiCalendar, FiUserPlus, 
   FiLogOut, FiMenu, FiX, FiSettings,
-  FiPackage, FiMonitor, FiFileText 
+  FiPackage, FiMonitor, FiFileText, FiPieChart 
 } from 'react-icons/fi';
 import { GiBed } from 'react-icons/gi'; // Using GiBed instead of FiBed which doesn't exist
 import AdminOverview from './AdminOverview';
@@ -15,6 +15,7 @@ import AppointmentManagement from './AppointmentManagement';
 import InventoryManagement from './InventoryManagement';
 import BedManagement from './BedManagement';
 import MedicalRecords from './MedicalRecords';
+import Analytics from './Analytics';
 
 const AdminDashboard = () => {
   const router = useRouter();
@@ -45,6 +46,7 @@ const AdminDashboard = () => {
     { id: 'appointments', label: 'Appointments', icon: FiCalendar },
     { id: 'medical-records', label: 'Medical Records', icon: FiFileText }, // Add this line
     { id: 'inventory', label: 'Inventory', icon: FiPackage },
+    { id: 'analytics', label: 'Analytics', icon: FiPieChart }, // Add this line
     { id: 'beds', label: 'Bed Management', icon: GiBed }, // Updated to use GiBed
   ];
 
@@ -62,6 +64,8 @@ const AdminDashboard = () => {
         return <MedicalRecords onModalStateChange={setIsModalOpen} />;
       case 'inventory':
         return <InventoryManagement onModalStateChange={setIsModalOpen} />;
+      case 'analytics':
+        return <Analytics onModalStateChange={setIsModalOpen} />;
       case 'beds':
         return <BedManagement onModalStateChange={setIsModalOpen} />;
       default:

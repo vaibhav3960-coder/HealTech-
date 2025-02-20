@@ -125,20 +125,30 @@ const MedicalRecords = ({ onModalStateChange }) => {
     setLoading(true);
 
     try {
-      if (editingRecord) {
-        await handleUpdate(e);
-      } else {
-        await axios.post('/api/admin/medical-records', {
-          ...formData,
-          patientId: selectedPatient
-        });
-        toast.success('Medical record added successfully');
-        setShowAddForm(false);
-        resetForm();
-        fetchRecords();
+      // Validate medications
+      const invalidMedications = formData.medications.filter(med => {
+        const inventoryItem = medicines.find(m => m.name === med.name);
+        return !inventoryItem || med.quantity > inventoryItem.quantity;
+      });
+
+      if (invalidMedications.length > 0) {
+        toast.error(`Invalid quantities for: ${invalidMedications.map(m => m.name).join(', ')}`);
+        return;
       }
+
+      const response = await axios.post('/api/admin/medical-records/prescription', {
+        ...formData,
+        patientId: selectedPatient
+      });
+
+      toast.success('Medical record and prescriptions added successfully');
+      setShowAddForm(false);
+      resetForm();
+      fetchRecords();
+      fetchMedicines(); // Refresh medicines list to update quantities
+
     } catch (error) {
-      toast.error(editingRecord ? 'Failed to update record' : 'Failed to add record');
+      toast.error(error.response?.data?.error || 'Failed to add record');
     } finally {
       setLoading(false);
     }
@@ -162,6 +172,23 @@ const MedicalRecords = ({ onModalStateChange }) => {
   const updateMedication = (index, field, value) => {
     const updatedMedications = [...formData.medications];
     updatedMedications[index][field] = value;
+    setFormData(prev => ({ ...prev, medications: updatedMedications }));
+  };
+
+  // Update medication selection handler
+  const handleMedicationChange = (index, field, value) => {
+    const updatedMedications = [...formData.medications];
+    const medication = updatedMedications[index];
+
+    if (field === 'name') {
+      const inventoryItem = medicines.find(m => m.name === value);
+      if (inventoryItem) {
+        medication.unit = inventoryItem.unit;
+        medication.price = inventoryItem.price;
+      }
+    }
+
+    medication[field] = value;
     setFormData(prev => ({ ...prev, medications: updatedMedications }));
   };
 

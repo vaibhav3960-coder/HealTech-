@@ -17,11 +17,21 @@ const medicalRecordSchema = new mongoose.Schema({
   diagnosis: String,
   treatment: String,
   medications: [{
+    medicationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Inventory',
+      required: true
+    },
     name: String,
     dosage: String,
     duration: String,
+    quantity: {
+      type: Number,
+      required: true,
+      min: 1
+    },
     unit: String,
-    quantity: Number  // Add quantity field
+    price: Number
   }],
   attachments: [{
     name: String,
@@ -38,6 +48,8 @@ const medicalRecordSchema = new mongoose.Schema({
 }, {
   timestamps: true
 });
+
+// Remove the post-save middleware as we're handling updates in the prescription route
 
 const MedicalRecord = mongoose.models.MedicalRecord || mongoose.model('MedicalRecord', medicalRecordSchema);
 export default MedicalRecord;
