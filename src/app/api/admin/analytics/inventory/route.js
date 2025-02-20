@@ -28,7 +28,7 @@ export async function GET(request) {
 
     await dbConnect();
 
-    // Get monthly sales data (real data)
+    // Get monthly sales data from SalesRecord collection
     const monthlySales = await SalesRecord.aggregate([
       {
         $group: {
@@ -43,45 +43,78 @@ export async function GET(request) {
       { $limit: 6 }
     ]);
 
-    const monthlyData = monthlySales.map(item => ({
-      month: new Date(2024, item._id.month - 1).toLocaleString('default', { month: 'short' }),
-      total: item.total
-    }));
-
-    // Get category-wise sales distribution
-    const categories = await Inventory.aggregate([
+    // Get top selling items with accurate sales data
+    const topItems = await SalesRecord.aggregate([
       {
         $group: {
-          _id: '$category',
-          totalSold: { $sum: '$soldQuantity' },
-          revenue: { $sum: { $multiply: ['$price', '$soldQuantity'] } }
+          _id: '$itemId',
+          totalSold: { $sum: '$quantity' },
+          totalRevenue: { $sum: '$totalAmount' }
+        }
+      },
+      {
+        $lookup: {
+          from: 'inventories',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'inventoryData'
+        }
+      },
+      {
+        $unwind: '$inventoryData'
+      },
+      {
+        $project: {
+          name: '$inventoryData.name',
+          soldQuantity: '$totalSold',
+          initialStock: '$inventoryData.initialStock',
+          currentStock: '$inventoryData.quantity',
+          price: '$inventoryData.price',
+          totalRevenue: 1
+        }
+      },
+      {
+        $sort: { totalSold: -1 }
+      },
+      {
+        $limit: 5
+      }
+    ]);
+
+    // Get category-wise distribution from SalesRecord
+    const categoryData = await SalesRecord.aggregate([
+      {
+        $lookup: {
+          from: 'inventories',
+          localField: 'itemId',
+          foreignField: '_id',
+          as: 'inventoryData'
+        }
+      },
+      {
+        $unwind: '$inventoryData'
+      },
+      {
+        $group: {
+          _id: '$inventoryData.category',
+          totalSold: { $sum: '$quantity' },
+          revenue: { $sum: '$totalAmount' }
         }
       }
     ]);
 
-    const categoryWise = categories.reduce((acc, curr) => {
+    const categoryWise = categoryData.reduce((acc, curr) => {
       acc[curr._id] = curr.totalSold;
       return acc;
     }, {});
 
-    // Get top selling items
-    const topItems = await Inventory.find()
-      .sort({ soldQuantity: -1 })
-      .limit(5)
-      .select('name soldQuantity price -_id');
-
-    // Get low stock alerts
-    const lowStockItems = await Inventory.find({
-      $expr: {
-        $lte: ['$quantity', '$minQuantity']
-      }
-    }).select('name quantity minQuantity -_id');
-
     return NextResponse.json({
-      monthly: monthlyData,
+      monthly: monthlySales.map(item => ({
+        month: new Date(2024, item._id.month - 1).toLocaleString('default', { month: 'short' }),
+        total: item.total
+      })),
       categoryWise,
       topItems,
-      lowStockItems,
       summary: {
         totalRevenue: await SalesRecord.aggregate([
           { $group: { _id: null, total: { $sum: "$totalAmount" } } }
@@ -92,6 +125,7 @@ export async function GET(request) {
         ]).then(result => result[0]?.avg || 0)
       }
     });
+
   } catch (error) {
     console.error('Analytics error:', error);
     return NextResponse.json(

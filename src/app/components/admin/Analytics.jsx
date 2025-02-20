@@ -110,9 +110,16 @@ export default function Analytics() {
     datasets: [
       {
         label: 'Units Sold',
-        data: salesData.topItems.map(item => item.quantity),
+        data: salesData.topItems.map(item => item.soldQuantity),
         backgroundColor: 'rgba(124, 58, 237, 0.8)',
         borderColor: 'rgb(124, 58, 237)',
+        borderWidth: 1
+      },
+      {
+        label: 'Initial Stock',
+        data: salesData.topItems.map(item => item.initialStock),
+        backgroundColor: 'rgba(6, 182, 212, 0.8)',
+        borderColor: 'rgb(6, 182, 212)',
         borderWidth: 1
       }
     ]
@@ -163,14 +170,26 @@ export default function Analytics() {
           />
         </motion.div>
 
-        {/* Top Selling Items */}
+        {/* Top Selling Items - Updated section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
           className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6 lg:col-span-2"
         >
-          <h3 className="text-lg font-semibold text-gray-100 mb-4">Top Selling Items</h3>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-semibold text-gray-100">Top Selling Items</h3>
+            <div className="text-sm text-gray-400 space-y-1">
+              {salesData.topItems.map(item => (
+                <div key={item.name} className="flex justify-between gap-4">
+                  <span>{item.name}:</span>
+                  <span className="text-violet-400">
+                    {item.soldQuantity} / {item.initialStock} units (₹{item.totalRevenue?.toFixed(2)})
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
           <Bar
             data={topItemsData}
             options={{
@@ -188,6 +207,20 @@ export default function Analytics() {
               plugins: {
                 legend: {
                   labels: { color: '#fff' }
+                },
+                tooltip: {
+                  callbacks: {
+                    label: function(context) {
+                      const item = salesData.topItems[context.dataIndex];
+                      const label = context.dataset.label;
+                      const value = context.raw;
+                      
+                      if (label === 'Units Sold') {
+                        return `Sold: ${value} units (₹${item.totalRevenue?.toFixed(2)})`;
+                      }
+                      return `${label}: ${value} units`;
+                    }
+                  }
                 }
               }
             }}
