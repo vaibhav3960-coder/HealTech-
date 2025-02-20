@@ -80,3 +80,30 @@ export const sendCancellationEmail = async (appointment) => {
     throw error;
   }
 };
+
+export const sendContactEmail = async ({ name, email, message }) => {
+  const mailOptions = {
+    from: process.env.EMAIL_USER,
+    to: process.env.CONTACT_EMAIL || process.env.EMAIL_USER,
+    subject: `New Contact Form Message from ${name}`,
+    html: `
+      <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #2563eb;">New Contact Form Message</h2>
+        <div style="background-color: #f3f4f6; padding: 15px; border-radius: 5px; margin: 20px 0;">
+          <p><strong>Name:</strong> ${name}</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Message:</strong></p>
+          <p style="white-space: pre-wrap;">${message}</p>
+        </div>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    console.log('Contact form email sent successfully');
+  } catch (error) {
+    console.error('Error sending contact form email:', error);
+    throw error;
+  }
+};

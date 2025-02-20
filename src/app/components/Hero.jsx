@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useScroll, useTransform } from 'framer-motion';
@@ -21,6 +21,52 @@ import {
 const Hero = () => {
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 1000], [0, 200]);
+
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    message: ''
+  });
+  const [status, setStatus] = useState({
+    loading: false,
+    error: null,
+    success: false
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus({ loading: true, error: null, success: false });
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to send message');
+      }
+
+      setStatus({ loading: false, error: null, success: true });
+      setFormData({ name: '', email: '', message: '' });
+
+      // Reset success message after 5 seconds
+      setTimeout(() => {
+        setStatus(prev => ({ ...prev, success: false }));
+      }, 5000);
+
+    } catch (error) {
+      setStatus({ loading: false, error: error.message, success: false });
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
 
   return (
     <div className="relative pt-10">
@@ -362,33 +408,58 @@ const Hero = () => {
               </motion.div>
             </div>
 
-            <form className="space-y-6 bg-gradient-to-br from-white/80 to-gray-50/80 
+            <form onSubmit={handleSubmit} className="space-y-6 bg-gradient-to-br from-white/80 to-gray-50/80 
                            backdrop-blur-xl border border-gray-100 p-8 rounded-2xl">
               <input
                 type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
                 placeholder="Your Name"
+                required
                 className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-100 
                           focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900
                           placeholder:text-gray-400"
               />
               <input
                 type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
                 placeholder="Your Email"
+                required
                 className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-100 
                           focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900
                           placeholder:text-gray-400"
               />
               <textarea
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
                 rows="4"
                 placeholder="Your Message"
+                required
                 className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-100 
                           focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900
                           placeholder:text-gray-400"
               ></textarea>
-              <button className="w-full bg-gradient-to-r from-blue-600 to-violet-600 text-white 
-                               px-8 py-4 rounded-xl font-medium text-lg shadow-lg 
-                               hover:shadow-blue-500/50 transition-all">
-                Send Message
+              
+              {status.error && (
+                <div className="text-red-500 text-sm">{status.error}</div>
+              )}
+              
+              {status.success && (
+                <div className="text-green-500 text-sm">Message sent successfully!</div>
+              )}
+
+              <button 
+                type="submit"
+                disabled={status.loading}
+                className="w-full bg-gradient-to-r from-blue-600 to-violet-600 text-white 
+                         px-8 py-4 rounded-xl font-medium text-lg shadow-lg 
+                         hover:shadow-blue-500/50 transition-all disabled:opacity-50"
+              >
+                {status.loading ? 'Sending...' : 'Send Message'}
               </button>
             </form>
           </div>
