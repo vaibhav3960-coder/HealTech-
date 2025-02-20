@@ -92,24 +92,24 @@ const Dashboard = () => {
   };
   console.log(dashboardData);
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 flex relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-white flex relative overflow-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
+        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-[0.2]" />
       </div>
 
       {/* Sidebar */}
       <motion.aside
         initial={{ x: -300 }}
         animate={{ x: isSidebarOpen ? 0 : -300 }}
-        className="fixed lg:sticky top-0 left-0 h-screen w-64 bg-gray-800/50 backdrop-blur-xl border-r border-white/10 z-30"
+        className="fixed lg:sticky top-0 left-0 h-screen w-64 bg-white/70 backdrop-blur-xl border-r border-gray-100 z-30"
       >
         <div className="p-6">
           <div className="flex items-center justify-between mb-8">
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">
               HMS
             </h1>
-            <button onClick={() => setIsSidebarOpen(false)} className="lg:hidden text-gray-300 hover:text-violet-400">
+            <button onClick={() => setIsSidebarOpen(false)} className="lg:hidden text-gray-600 hover:text-blue-600">
               <FiX className="h-6 w-6" />
             </button>
           </div>
@@ -121,8 +121,8 @@ const Dashboard = () => {
                 onClick={() => setActiveTab(item.id)}
                 className={`w-full flex items-center space-x-3 p-4 rounded-xl transition-all ${
                   activeTab === item.id
-                    ? 'bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-500/20'
-                    : 'text-gray-300 hover:bg-white/5 hover:text-violet-400'
+                    ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-500/20'
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-blue-600'
                 }`}
               >
                 <item.icon className="h-5 w-5" />
@@ -134,7 +134,7 @@ const Dashboard = () => {
 
         <button 
           onClick={handleSignOut}
-          className="absolute bottom-8 left-6 flex items-center space-x-3 text-gray-300 hover:text-red-400 transition-colors p-4 rounded-xl hover:bg-red-900/20 w-[calc(100%-48px)]"
+          className="absolute bottom-8 left-6 flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors p-4 rounded-xl hover:bg-red-50 w-[calc(100%-48px)]"
         >
           <FiLogOut className="h-5 w-5" />
           <span className="font-medium">Sign Out</span>
@@ -144,23 +144,23 @@ const Dashboard = () => {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0">
         {/* Header */}
-        <header className="bg-gray-800/50 backdrop-blur-xl border-b border-white/10 sticky top-0 z-20">
+        <header className="bg-white/70 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-20">
           <div className="flex items-center justify-between p-6">
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="lg:hidden text-gray-300 hover:text-violet-400"
+              className="lg:hidden text-gray-600 hover:text-blue-600"
             >
               <FiMenu className="h-6 w-6" />
             </button>
 
             <div className="flex items-center">
               <div className="flex items-center space-x-3">
-                <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 flex items-center justify-center text-white font-medium">
+                <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-blue-600 to-violet-600 flex items-center justify-center text-white font-medium">
                   {dashboardData?.fullname?.[0] || 'U'}
                 </div>
                 <div className="hidden md:block">
-                  <p className="font-medium text-gray-100">{dashboardData?.fullname || 'Loading...'}</p>
-                  <p className="text-sm text-gray-400">Patient</p>
+                  <p className="font-medium text-gray-900">{dashboardData?.fullname || 'Loading...'}</p>
+                  <p className="text-sm text-gray-600">Patient</p>
                 </div>
               </div>
             </div>
@@ -171,10 +171,10 @@ const Dashboard = () => {
         <main className="p-6 relative z-10">
           {isLoading ? (
             <div className="flex items-center justify-center min-h-[400px]">
-              <div className="animate-spin rounded-full h-12 w-12 border-2 border-violet-500 border-t-transparent"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-2 border-blue-600 border-t-transparent"></div>
             </div>
           ) : error ? (
-            <div className="bg-red-900/20 text-red-400 p-4 rounded-lg border border-red-500/20">
+            <div className="bg-red-50 text-red-600 p-4 rounded-lg border border-red-100">
               {error}
             </div>
           ) : (

@@ -65,33 +65,33 @@ const Signup = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 relative flex items-center justify-center p-4 overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-white relative flex items-center justify-center p-4 overflow-x-hidden">
       {/* Background Elements */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
+        <div className="absolute inset-0 bg-[url('/grid.svg')] bg-center opacity-[0.2]" />
         <motion.div
           animate={{
             scale: [1, 1.5, 1],
-            opacity: [0.3, 0.6, 0.3],
+            opacity: [0.1, 0.2, 0.1],
           }}
           transition={{
             duration: 20,
             repeat: Infinity,
             repeatType: "reverse",
           }}
-          className="fixed -top-40 -right-32 w-96 h-96 rounded-full bg-gradient-to-r from-violet-600 to-blue-500 blur-3xl opacity-30"
+          className="fixed -top-40 -right-32 w-96 h-96 rounded-full bg-gradient-to-r from-blue-100 to-violet-100 blur-3xl opacity-30"
         />
         <motion.div
           animate={{
             scale: [1.2, 1, 1.2],
-            opacity: [0.2, 0.5, 0.2],
+            opacity: [0.1, 0.2, 0.1],
           }}
           transition={{
             duration: 15,
             repeat: Infinity,
             repeatType: "reverse",
           }}
-          className="fixed bottom-0 left-0 w-96 h-96 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 blur-3xl opacity-20"
+          className="fixed bottom-0 left-0 w-96 h-96 rounded-full bg-gradient-to-r from-blue-100 to-violet-100 blur-3xl opacity-20"
         />
       </div>
 
@@ -101,14 +101,14 @@ const Signup = () => {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="bg-gray-800/50 backdrop-blur-xl p-8 rounded-2xl border border-white/10 shadow-2xl text-center relative z-10"
+            className="bg-white/70 backdrop-blur-xl p-8 rounded-2xl border border-gray-100 shadow-[0_0_50px_rgba(0,0,0,0.1)] text-center relative z-10"
           >
-            <div className="w-16 h-16 bg-green-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+            <div className="w-16 h-16 bg-blue-100 rounded-full mx-auto mb-4 flex items-center justify-center">
               <motion.svg 
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="w-8 h-8 text-green-500"
+                className="w-8 h-8 text-blue-600"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -116,17 +116,16 @@ const Signup = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </motion.svg>
             </div>
-            <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent mb-2">
+            <h2 className="text-2xl font-bold text-blue-600 mb-2">
               Registration Complete!
             </h2>
-            <p className="text-gray-300 mb-6">Your account has been created successfully.</p>
+            <p className="text-gray-600 mb-6">Your account has been created successfully.</p>
             <Link href="/signin">
               <motion.button
-                whileHover={{ scale: 1.02, boxShadow: "0 0 20px rgba(124, 58, 237, 0.5)" }}
+                whileHover={{ scale: 1.02, boxShadow: "0 0 30px rgba(37, 99, 235, 0.2)" }}
                 whileTap={{ scale: 0.98 }}
-                className="bg-gradient-to-r from-violet-600 to-cyan-600 text-white px-8 py-3 rounded-xl
-                          shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 transition-all
-                          border border-white/10"
+                className="bg-gradient-to-r from-blue-600 to-violet-600 text-white px-8 py-3 rounded-xl
+                          shadow-lg hover:shadow-blue-500/50 transition-all"
               >
                 Continue to Sign In
               </motion.button>
@@ -139,11 +138,11 @@ const Signup = () => {
             transition={{ duration: 0.5 }}
             className="w-full max-w-md relative z-10"
           >
-            <div className="bg-gray-800/50 backdrop-blur-xl p-8 rounded-2xl border border-white/10 shadow-2xl">
-              <h2 className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent mb-2 text-center">
+            <div className="bg-white/70 backdrop-blur-xl p-8 rounded-2xl border border-gray-100 shadow-[0_0_50px_rgba(0,0,0,0.1)]">
+              <h2 className="text-3xl font-bold text-blue-600 mb-2 text-center">
                 Patient Registration
               </h2>
-              <p className="text-center text-gray-400 mb-6">Create your patient account to get started</p>
+              <p className="text-center text-gray-600 mb-6">Create your patient account to get started</p>
               
               {error && (
                 <motion.div
@@ -168,21 +167,21 @@ const Signup = () => {
                       <>
                         <label
                           htmlFor={field.id}
-                          className="block text-sm font-medium text-gray-300 mb-1"
+                          className="block text-sm font-medium text-gray-600 mb-1"
                         >
                           {field.label}
                         </label>
                         <select
                           id={field.id}
-                          className="w-full p-4 bg-gray-900/50 border border-white/10 rounded-xl text-gray-100 
-                                   focus:outline-none focus:ring-2 focus:ring-violet-500 transition-colors"
+                          className="w-full p-4 bg-gray-50 border border-gray-100 rounded-xl text-gray-900 
+                                   focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                           value={formData[field.id]}
                           onChange={(e) => setFormData({...formData, [field.id]: e.target.value})}
                           required
                         >
-                          <option value="" className="bg-gray-900">Select {field.label}</option>
+                          <option value="" className="bg-white">Select {field.label}</option>
                           {field.options.map(option => (
-                            <option key={option} value={option} className="bg-gray-900">{option}</option>
+                            <option key={option} value={option} className="bg-white">{option}</option>
                           ))}
                         </select>
                       </>
@@ -190,16 +189,16 @@ const Signup = () => {
                       <div className="relative">
                         <label
                           htmlFor={field.id}
-                          className="block text-sm font-medium text-gray-300 mb-1"
+                          className="block text-sm font-medium text-gray-600 mb-1"
                         >
                           {field.label}
                         </label>
                         <input
                           type={field.type}
                           id={field.id}
-                          className="w-full p-4 bg-gray-900/50 border border-white/10 rounded-xl 
-                                   text-gray-100 placeholder:text-gray-500 
-                                   focus:outline-none focus:ring-2 focus:ring-violet-500"
+                          className="w-full p-4 bg-gray-50 border border-gray-100 rounded-xl 
+                                   text-gray-900 placeholder:text-gray-400 
+                                   focus:outline-none focus:ring-2 focus:ring-blue-500"
                           placeholder={`Enter your ${field.label.toLowerCase()}`}
                           value={formData[field.id]}
                           onChange={(e) => setFormData({...formData, [field.id]: e.target.value})}
@@ -211,27 +210,22 @@ const Signup = () => {
                 ))}
 
                 <motion.button
-                  whileHover={{ scale: 1.01, boxShadow: "0 0 20px rgba(124, 58, 237, 0.5)" }}
+                  whileHover={{ scale: 1.01, boxShadow: "0 0 30px rgba(37, 99, 235, 0.2)" }}
                   whileTap={{ scale: 0.99 }}
                   type="submit"
                   disabled={isLoading}
-                  className="w-full bg-gradient-to-r from-violet-600 to-cyan-600 text-white py-4 rounded-xl
-                            font-medium text-lg shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 
-                            transition-all border border-white/10"
+                  className="w-full bg-gradient-to-r from-blue-600 to-violet-600 text-white py-4 rounded-xl
+                            font-medium text-lg shadow-lg hover:shadow-blue-500/50 
+                            transition-all"
                 >
                   {isLoading ? (
                     <motion.div
                       animate={{ rotate: 360 }}
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                      className="w-6 h-6 border-2 border-white border-t-transparent rounded-full"
+                      className="w-6 h-6 border-2 border-white border-t-transparent rounded-full mx-auto"
                     />
                   ) : (
-                    <>
-                      <span>Register as Patient</span>
-                      <motion.span
-                        className="group-hover:translate-x-1 transition-transform"
-                      >→</motion.span>
-                    </>
+                    "Register as Patient"
                   )}
                 </motion.button>
               </form>
@@ -240,10 +234,10 @@ const Signup = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="mt-6 text-center text-gray-400"
+                className="mt-6 text-center text-gray-600"
               >
                 Already have an account?{' '}
-                <Link href="/signin" className="text-violet-400 hover:text-violet-300 font-medium">
+                <Link href="/signin" className="text-blue-600 hover:text-blue-500 font-medium">
                   Sign In
                 </Link>
               </motion.p>

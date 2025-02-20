@@ -186,15 +186,13 @@ const MedicalRecords = () => {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-        Medical Records
-      </h2>
+      <h2 className="text-2xl font-bold text-gray-900">Medical Records</h2>
 
       {/* Records List */}
-      <div className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6">
+      <div className="bg-white/70 backdrop-blur-xl border border-gray-100 rounded-xl p-6">
         <div className="space-y-4">
           {records.length === 0 ? (
-            <p className="text-gray-400 text-center py-8">No medical records found.</p>
+            <p className="text-gray-600 text-center py-8">No medical records found.</p>
           ) : (
             records.map((record, index) => (
               <motion.div
@@ -202,16 +200,16 @@ const MedicalRecords = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
-                className="border border-white/10 rounded-xl p-4 hover:bg-gray-700/50 transition-colors"
+                className="border border-gray-100 rounded-xl p-4 hover:bg-gray-50/70 transition-colors"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex space-x-4">
-                    <div className="h-12 w-12 rounded-xl bg-violet-500/20 flex items-center justify-center">
-                      <FiFileText className="h-6 w-6 text-violet-400" />
+                    <div className="h-12 w-12 rounded-xl bg-blue-100 flex items-center justify-center">
+                      <FiFileText className="h-6 w-6 text-blue-600" />
                     </div>
                     <div>
-                      <h4 className="font-medium text-gray-100">{record.type}</h4>
-                      <p className="text-sm text-gray-400">
+                      <h4 className="font-medium text-gray-900">{record.type}</h4>
+                      <p className="text-sm text-gray-600">
                         {new Date(record.date).toLocaleDateString()}
                       </p>
                     </div>
@@ -219,7 +217,7 @@ const MedicalRecords = () => {
                   <div className="flex space-x-2">
                     <button 
                       onClick={() => generatePDF(record)}
-                      className="p-2 hover:bg-gray-700/50 rounded-lg text-violet-400 transition-colors"
+                      className="p-2 hover:bg-gray-100 rounded-lg text-blue-600 transition-colors"
                     >
                       <FiDownload className="h-5 w-5" />
                     </button>
@@ -244,7 +242,7 @@ const MedicalRecords = () => {
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="mt-4 pl-16 text-gray-300"
+                      className="mt-4 pl-16 text-gray-600"
                     >
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <div>
@@ -261,7 +259,7 @@ const MedicalRecords = () => {
                             <div className="grid grid-cols-3 gap-4">
                               {record.medications.map((med, idx) => (
                                 <div key={idx} className="bg-gray-50 p-3 rounded-lg">
-                                  <p className="font-medium">{med.name}</p>
+                                  <p className="font-medium text-gray-800">{med.name}</p>
                                   <p className="text-sm text-gray-600">Dosage: {med.dosage}</p>
                                   <p className="text-sm text-gray-600">Duration: {med.duration}</p>
                                 </div>

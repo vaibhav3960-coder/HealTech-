@@ -281,18 +281,18 @@ const Appointments = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6 mb-6"
+        className="bg-white/70 backdrop-blur-xl border border-gray-100 rounded-xl p-6 mb-6"
       >
-        <h3 className="text-xl font-bold text-gray-100 mb-4">Book New Appointment</h3>
+        <h3 className="text-xl font-bold text-gray-900 mb-4">Book New Appointment</h3>
         <form onSubmit={handleSubmitForm} onKeyDown={handleKeyDown} className="space-y-6">
           {/* Doctor Selection */}
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Select Doctor</label>
+            <label className="block text-sm font-medium text-gray-600 mb-1">Select Doctor</label>
             <select
               name="doctorId"
               value={localFormData.doctorId}
               onChange={handleDoctorChange}
-              className="w-full rounded-lg bg-gray-900/50 border border-white/10 p-3 text-gray-100"
+              className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
               required
             >
               <option value="">Choose a doctor</option>
@@ -307,11 +307,11 @@ const Appointments = () => {
           {/* Date Selection */}
           {localFormData.doctorId && (
             <div>
-              <label className="block text-sm font-medium text-gray-300 mb-1">Select Date</label>
+              <label className="block text-sm font-medium text-gray-600 mb-1">Select Date</label>
               <select
                 value={selectedDate}
                 onChange={handleDateChange}
-                className="w-full rounded-lg bg-gray-900/50 border border-white/10 p-3 text-gray-100"
+                className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
                 required
               >
                 {getNext7Days().map(date => (
@@ -330,10 +330,10 @@ const Appointments = () => {
 
           {/* Available Slots Grid */}
           {loadingSlots ? (
-            <div className="text-center py-4 text-gray-300">Loading available slots...</div>
+            <div className="text-center py-4 text-gray-500">Loading available slots...</div>
           ) : localFormData.doctorId && (
             <div className="space-y-4">
-              <label className="block text-sm font-medium text-gray-300">Available Slots</label>
+              <label className="block text-sm font-medium text-gray-600">Available Slots</label>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {availableSlots.length > 0 ? (
                   availableSlots.map((slot, index) => {
@@ -345,17 +345,17 @@ const Appointments = () => {
                         onClick={() => handleSlotSelect(slot)}
                         className={`p-3 rounded-lg border text-left transition-colors
                           ${localFormData.timeSlot === slot.startTime
-                            ? 'border-violet-500 bg-violet-500/20 text-violet-400'
-                            : 'border-white/10 hover:border-violet-500/50 text-gray-300'
+                            ? 'border-blue-500 bg-blue-50 text-blue-600'
+                            : 'border-gray-100 hover:border-blue-200 text-gray-600'
                           }`}
                       >
                         <div className="text-sm font-medium">{date}</div>
-                        <div className="text-xs text-gray-400">{time}</div>
+                        <div className="text-xs text-gray-500">{time}</div>
                       </button>
                     );
                   })
                 ) : (
-                  <div className="col-span-full text-center py-4 text-gray-400">
+                  <div className="col-span-full text-center py-4 text-gray-500">
                     No available slots found
                   </div>
                 )}
@@ -365,12 +365,12 @@ const Appointments = () => {
 
           {/* Appointment Type */}
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Appointment Type</label>
+            <label className="block text-sm font-medium text-gray-600 mb-1">Appointment Type</label>
             <select
               name="type"
               value={localFormData.type}
               onChange={(e) => setLocalFormData(prev => ({ ...prev, type: e.target.value }))}
-              className="w-full rounded-lg bg-gray-900/50 border border-white/10 p-3 text-gray-100"
+              className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
               required
             >
               <option value="regular">Regular Checkup</option>
@@ -382,12 +382,12 @@ const Appointments = () => {
 
           {/* Reason */}
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Reason for Visit</label>
+            <label className="block text-sm font-medium text-gray-600 mb-1">Reason for Visit</label>
             <input
               type="text"
               value={localFormData.reason}
               onChange={(e) => setLocalFormData(prev => ({ ...prev, reason: e.target.value }))}
-              className="w-full rounded-lg bg-gray-900/50 border border-white/10 p-3 text-gray-100"
+              className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
               required
               placeholder="Please describe your reason for visiting"
             />
@@ -395,11 +395,11 @@ const Appointments = () => {
 
           {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Additional Notes (Optional)</label>
+            <label className="block text-sm font-medium text-gray-600 mb-1">Additional Notes (Optional)</label>
             <textarea
               value={localFormData.notes}
               onChange={(e) => setLocalFormData(prev => ({ ...prev, notes: e.target.value }))}
-              className="w-full rounded-lg bg-gray-900/50 border border-white/10 p-3 text-gray-100"
+              className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
               placeholder="Any additional information you'd like to provide"
               rows={3}
             />
@@ -409,7 +409,7 @@ const Appointments = () => {
             <button
               type="button"
               onClick={() => setShowBooking(false)}
-              className="px-4 py-2 text-gray-300 hover:text-gray-100"
+              className="px-4 py-2 text-gray-600 hover:text-gray-900"
             >
               Cancel
             </button>
@@ -418,8 +418,8 @@ const Appointments = () => {
               disabled={!localFormData.timeSlot}
               className={`px-4 py-2 rounded-lg flex items-center space-x-2
                 ${localFormData.timeSlot
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                  ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white hover:shadow-lg hover:shadow-blue-500/20'
+                  : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                 }`}
             >
               <FiCalendar className="h-5 w-5" />
@@ -433,12 +433,12 @@ const Appointments = () => {
 
   const renderAppointments = () => {
     if (loading) {
-      return <div className="text-center py-8 text-gray-300">Loading appointments...</div>;
+      return <div className="text-center py-8 text-gray-600">Loading appointments...</div>;
     }
 
     if (!appointments.length) {
       return (
-        <div className="text-center py-8 text-gray-400">
+        <div className="text-center py-8 text-gray-500">
           No {activeTab} appointments found
         </div>
       );
@@ -449,29 +449,29 @@ const Appointments = () => {
         key={appointment._id}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 hover:bg-gray-700/50 
-                   rounded-xl border border-white/10 space-y-4 sm:space-y-0 transition-colors"
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 hover:bg-gray-50 
+                   rounded-xl border border-gray-100 space-y-4 sm:space-y-0 transition-colors"
       >
         <div className="flex items-start space-x-4">
-          <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-xl bg-violet-500/20 flex-shrink-0 
-                         flex items-center justify-center text-violet-400">
+          <div className="h-12 w-12 sm:h-16 sm:w-16 rounded-xl bg-blue-50 flex-shrink-0 
+                         flex items-center justify-center text-blue-600">
             <FiUser className="h-6 w-6 sm:h-8 sm:w-8" />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-medium text-gray-100 truncate">
+            <h4 className="font-medium text-gray-900 truncate">
               {appointment.doctorId?.name || 'Pending Assignment'}
             </h4>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-gray-500">
               {appointment.doctorId?.specialization || 'Specialization Not Available'}
             </p>
             <div className="flex flex-wrap items-center gap-3 mt-1">
-              <div className="flex items-center text-sm text-gray-400">
+              <div className="flex items-center text-sm text-gray-500">
                 <FiCalendar className="h-4 w-4 mr-1" />
                 <span className="whitespace-nowrap">
                   {new Date(appointment.timeSlot).toLocaleDateString()}
                 </span>
               </div>
-              <div className="flex items-center text-sm text-gray-400">
+              <div className="flex items-center text-sm text-gray-500">
                 <FiClock className="h-4 w-4 mr-1" />
                 <span>
                   {new Date(appointment.timeSlot).toLocaleTimeString('en-US', {
@@ -485,17 +485,17 @@ const Appointments = () => {
         </div>
         <div className="flex items-center justify-between sm:justify-end space-x-3">
           <span className={`px-3 py-1 rounded-full text-sm font-medium whitespace-nowrap
-            ${appointment.status === 'approved' ? 'bg-green-900/50 text-green-400' :
-              appointment.status === 'pending' ? 'bg-yellow-900/50 text-yellow-400' :
-              appointment.status === 'cancelled' ? 'bg-red-900/50 text-red-400' :
-              'bg-gray-900/50 text-gray-400'}`}>
+            ${appointment.status === 'approved' ? 'bg-green-50 text-green-600' :
+              appointment.status === 'pending' ? 'bg-yellow-50 text-yellow-600' :
+              appointment.status === 'cancelled' ? 'bg-red-50 text-red-600' :
+              'bg-gray-50 text-gray-600'}`}>
             {appointment.status}
           </span>
           {appointment.status === 'pending' && (
             <button
               onClick={() => handleCancel(appointment._id)}
-              className="px-4 py-2 bg-red-900/20 text-red-400 rounded-lg 
-                         hover:bg-red-900/40 transition-colors border border-red-500/20"
+              className="px-4 py-2 bg-red-50 text-red-600 rounded-lg 
+                         hover:bg-red-100 transition-colors border border-red-200"
             >
               Cancel
             </button>
@@ -508,15 +508,13 @@ const Appointments = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-4 sm:space-y-0">
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-          Appointments
-        </h2>
+        <h2 className="text-2xl font-bold text-gray-900">Appointments</h2>
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => setShowBooking(!showBooking)}
-          className="w-full sm:w-auto bg-gradient-to-r from-violet-600 to-cyan-600 text-white px-6 py-2 rounded-xl 
-                     hover:shadow-lg shadow-violet-500/20 transition-all border border-white/10"
+          className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-violet-600 text-white px-6 py-2 rounded-xl 
+                     hover:shadow-lg hover:shadow-blue-500/20 transition-all"
         >
           <FiCalendar className="inline-block mr-2 h-5 w-5" />
           Book Appointment
@@ -526,7 +524,7 @@ const Appointments = () => {
       {showBooking && <BookingForm />}
 
       {/* Appointments Tabs */}
-      <div className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6">
+      <div className="bg-white/70 backdrop-blur-xl border border-gray-100 rounded-xl p-6">
         <div className="overflow-x-auto">
           <div className="flex space-x-2 md:space-x-4 mb-6">
             {['pending', 'approved', 'completed', 'cancelled'].map((tab) => (
@@ -535,8 +533,8 @@ const Appointments = () => {
                 onClick={() => setActiveTab(tab)}
                 className={`px-3 md:px-4 py-2 rounded-lg font-medium capitalize text-sm md:text-base whitespace-nowrap
                   ${activeTab === tab 
-                    ? 'bg-violet-500/20 text-violet-400' 
-                    : 'text-gray-400 hover:bg-gray-700/50'}`}
+                    ? 'bg-blue-50 text-blue-600' 
+                    : 'text-gray-600 hover:bg-gray-50'}`}
               >
                 {tab}
               </button>
