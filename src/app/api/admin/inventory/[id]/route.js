@@ -25,9 +25,25 @@ export async function PUT(request, { params }) {
 
     await dbConnect();
     const data = await request.json();
+
+    // Validate medicine price
+    if (data.category === 'Medicine' && (!data.price || data.price <= 0)) {
+      return NextResponse.json(
+        { error: 'Valid price is required for medicine items' },
+        { status: 400 }
+      );
+    }
+
+    // Update with price handling
+    const updateData = {
+      ...data,
+      price: data.category === 'Medicine' ? parseFloat(data.price) : 0,
+      lastUpdated: new Date()
+    };
+
     const updatedItem = await Inventory.findByIdAndUpdate(
       params.id,
-      { ...data, lastUpdated: new Date() },
+      updateData,
       { new: true, runValidators: true }
     );
 

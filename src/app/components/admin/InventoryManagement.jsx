@@ -50,20 +50,26 @@ export default function InventoryManagement() {
       minQuantity: item?.minQuantity || 0,
       location: item?.location || '',
       description: item?.description || '',
+      price: item?.price?.toFixed(2) || '0.00',  // Format price with 2 decimal places
     });
 
     const handleSubmit = async (e) => {
       e.preventDefault();
+      
+      // Format price properly before sending
+      const submitData = {
+        ...formData,
+        price: parseFloat(parseFloat(formData.price).toFixed(2))  // Ensure proper price format
+      };
+
       try {
         if (item?._id) {
-          // Update existing item
-          const response = await axios.put(`/api/admin/inventory/${item._id}`, formData);
+          const response = await axios.put(`/api/admin/inventory/${item._id}`, submitData);
           if (response.status === 200) {
             toast.success('Item updated successfully');
           }
         } else {
-          // Create new item
-          const response = await axios.post('/api/admin/inventory', formData);
+          const response = await axios.post('/api/admin/inventory', submitData);
           if (response.status === 201) {
             toast.success('Item added successfully');
           }
@@ -77,117 +83,140 @@ export default function InventoryManagement() {
     };
 
     return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
         <motion.div
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="bg-gray-800/50 backdrop-blur-xl p-6 rounded-xl border border-white/10 w-full max-w-md"
+          className="bg-gray-800/50 backdrop-blur-xl rounded-xl border border-white/10 w-full max-w-md max-h-[90vh] flex flex-col"
         >
-          <h3 className="text-xl font-bold mb-4 text-gray-100">
-            {item ? 'Edit Item' : 'Add New Item'}
-          </h3>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-300">Name</label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({...formData, name: e.target.value})}
-                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
-                required
-              />
-            </div>
+          <div className="p-6 border-b border-white/10">
+            <h3 className="text-xl font-bold text-gray-100">
+              {item ? 'Edit Item' : 'Add New Item'}
+            </h3>
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-300">Category</label>
-              <select
-                value={formData.category}
-                onChange={(e) => setFormData({...formData, category: e.target.value})}
-                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
-                required
-              >
-                <option value="">Select category</option>
-                <option value="Medicine">Medicine</option>
-                <option value="Equipment">Equipment</option>
-                <option value="Supplies">Supplies</option>
-                <option value="Laboratory">Laboratory</option>
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
+          <div className="p-6 overflow-y-auto flex-1">
+            <form id="inventoryForm" onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium mb-1 text-gray-300">Quantity</label>
+                <label className="block text-sm font-medium mb-1 text-gray-300">Name</label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-gray-300">Category</label>
+                <select
+                  value={formData.category}
+                  onChange={(e) => setFormData({...formData, category: e.target.value})}
+                  className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
+                  required
+                >
+                  <option value="">Select category</option>
+                  <option value="Medicine">Medicine</option>
+                  <option value="Equipment">Equipment</option>
+                  <option value="Supplies">Supplies</option>
+                  <option value="Laboratory">Laboratory</option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-1 text-gray-300">Quantity</label>
+                  <input
+                    type="number"
+                    value={formData.quantity}
+                    onChange={(e) => setFormData({...formData, quantity: parseInt(e.target.value)})}
+                    className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
+                    required
+                    min="0"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1 text-gray-300">Unit</label>
+                  <input
+                    type="text"
+                    value={formData.unit}
+                    onChange={(e) => setFormData({...formData, unit: e.target.value})}
+                    className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
+                    placeholder="e.g., pcs, boxes"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1 text-gray-300">Minimum Quantity</label>
                 <input
                   type="number"
-                  value={formData.quantity}
-                  onChange={(e) => setFormData({...formData, quantity: parseInt(e.target.value)})}
+                  value={formData.minQuantity}
+                  onChange={(e) => setFormData({...formData, minQuantity: parseInt(e.target.value)})}
                   className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
                   required
                   min="0"
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-medium mb-1 text-gray-300">Unit</label>
+                <label className="block text-sm font-medium mb-1 text-gray-300">Storage Location</label>
                 <input
                   type="text"
-                  value={formData.unit}
-                  onChange={(e) => setFormData({...formData, unit: e.target.value})}
+                  value={formData.location}
+                  onChange={(e) => setFormData({...formData, location: e.target.value})}
                   className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
-                  placeholder="e.g., pcs, boxes"
                   required
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-300">Minimum Quantity</label>
-              <input
-                type="number"
-                value={formData.minQuantity}
-                onChange={(e) => setFormData({...formData, minQuantity: parseInt(e.target.value)})}
-                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
-                required
-                min="0"
-              />
-            </div>
+              <div>
+                <label className="block text-sm font-medium mb-1 text-gray-300">Description</label>
+                <textarea
+                  value={formData.description}
+                  onChange={(e) => setFormData({...formData, description: e.target.value})}
+                  className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
+                  rows="3"
+                />
+              </div>
 
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-300">Storage Location</label>
-              <input
-                type="text"
-                value={formData.location}
-                onChange={(e) => setFormData({...formData, location: e.target.value})}
-                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
-                required
-              />
-            </div>
+              <div>
+                <label className="block text-sm font-medium mb-1 text-gray-300">Price</label>
+                <input
+                  type="number"
+                  value={formData.price}
+                  onChange={(e) => setFormData({
+                    ...formData, 
+                    price: e.target.value
+                  })}
+                  className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
+                  required
+                  min="0"
+                  step="0.01"
+                  placeholder="Enter price"
+                />
+              </div>
+            </form>
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-300">Description</label>
-              <textarea
-                value={formData.description}
-                onChange={(e) => setFormData({...formData, description: e.target.value})}
-                className="w-full rounded-lg border-gray-700 bg-gray-900 text-gray-100 p-3"
-                rows="3"
-              />
-            </div>
-
-            <div className="flex justify-end space-x-3 mt-6">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-4 py-2 text-gray-400 hover:text-gray-200"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="px-4 py-2 bg-gradient-to-r from-violet-600 to-cyan-600 text-white rounded-xl hover:shadow-lg shadow-violet-500/20 transition-all border border-white/10"
-              >
-                {item ? 'Update' : 'Add'} Item
-              </button>
-            </div>
-          </form>
+          <div className="flex justify-end space-x-3 mt-6 p-6 border-t border-white/10">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-gray-400 hover:text-gray-200"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="inventoryForm"
+              className="px-4 py-2 bg-gradient-to-r from-violet-600 to-cyan-600 text-white rounded-xl hover:shadow-lg shadow-violet-500/20 transition-all border border-white/10"
+            >
+              {item ? 'Update' : 'Add'} Item
+            </button>
+          </div>
         </motion.div>
       </div>
     );
@@ -224,6 +253,7 @@ export default function InventoryManagement() {
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Item</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Category</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Quantity</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Price</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Location</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Status</th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Actions</th>
@@ -252,6 +282,11 @@ export default function InventoryManagement() {
                       </div>
                       <div className="text-xs text-gray-400">
                         Min: {item.minQuantity} {item.unit}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm text-gray-100">
+                      ₹{item.price?.toFixed(2) || '0.00'}
                       </div>
                     </td>
                     <td className="px-6 py-4">

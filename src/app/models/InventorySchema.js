@@ -36,12 +36,20 @@ const inventorySchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  price: {
+    type: Number,
+    required: true,
+    set: v => parseFloat(parseFloat(v).toFixed(2)), // Format price when setting
+    get: v => parseFloat(parseFloat(v).toFixed(2)), // Format price when getting
+    min: [0, 'Price cannot be negative']
+  },
   lastUpdated: {
     type: Date,
     default: Date.now
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  strict: true  // Change back to true
 });
 
 // Create indexes for better query performance
@@ -51,6 +59,23 @@ inventorySchema.index({ category: 1 });
 // Virtual field to check if item is low in stock
 inventorySchema.virtual('isLowStock').get(function() {
   return this.quantity <= this.minQuantity;
+});
+
+// Add a pre-save middleware to ensure price is always a number
+inventorySchema.pre('save', function(next) {
+  if (this.price === undefined || this.price === null) {
+    this.price = 0;
+  }
+  this.price = Number(this.price);
+  next();
+});
+
+// Force price to be included in toJSON
+inventorySchema.set('toJSON', {
+  transform: function(doc, ret) {
+    ret.price = Number(ret.price || 0);
+    return ret;
+  }
 });
 
 const Inventory = mongoose.models.Inventory || mongoose.model('Inventory', inventorySchema);

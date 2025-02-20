@@ -62,30 +62,24 @@ export async function POST(request) {
 
     await dbConnect();
     const data = await request.json();
-
-    // Validate required fields
-    const requiredFields = ['name', 'category', 'quantity', 'unit', 'minQuantity', 'location'];
-    const missingFields = requiredFields.filter(field => !data[field]);
     
-    if (missingFields.length > 0) {
-      return NextResponse.json(
-        { error: `Missing required fields: ${missingFields.join(', ')}` },
-        { status: 400 }
-      );
-    }
-
-    const newItem = new Inventory({
+    // Format price properly
+    const itemData = {
       ...data,
+      price: parseFloat(parseFloat(data.price).toFixed(2)), // Ensure proper price format
       lastUpdated: new Date()
-    });
+    };
 
-    await newItem.save();
-    
-    return NextResponse.json(newItem, { status: 201 });
+    console.log('Processed data:', itemData);
+
+    const newItem = new Inventory(itemData);
+    const savedItem = await newItem.save();
+
+    return NextResponse.json(savedItem, { status: 201 });
   } catch (error) {
-    console.error('Inventory POST error:', error);
+    console.error('Full error:', error); // Enhanced error logging
     return NextResponse.json(
-      { error: 'Failed to create inventory item' },
+      { error: error.message || 'Failed to create inventory item' },
       { status: 500 }
     );
   }
