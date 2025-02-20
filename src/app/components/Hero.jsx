@@ -27,9 +27,9 @@ const Hero = () => {
       {/* Main Hero Section */}
       <div className="min-h-screen bg-white">
         {/* Hero Section */}
-        <div className="relative overflow-hidden bg-blue-600">
+        <div className="relative overflow-hidden bg-blue-800">
           {/* Background Pattern */}
-          <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0 opacity-20">
             <div className="absolute inset-0" style={{
               backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
             }} />
@@ -39,28 +39,28 @@ const Hero = () => {
             <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
               {/* Left Content */}
               <div className="lg:w-1/2 text-white z-10">
-                <div className="inline-block px-4 py-2 bg-blue-500 rounded-full text-sm font-semibold mb-6">
+                <div className="inline-block px-4 py-2 bg-blue-400 rounded-full text-sm font-semibold mb-6">
                   Leading Healthcare Provider
                 </div>
 
                 <h1 className="text-5xl lg:text-6xl font-bold leading-tight mb-6">
                   Your Health Is Our
-                  <span className="block text-blue-200">Top Priority</span>
+                  <span className="block text-blue-100">Top Priority</span>
                 </h1>
 
-                <p className="text-xl text-blue-100 mb-8 leading-relaxed">
+                <p className="text-xl text-blue-50 mb-8 leading-relaxed">
                   Experience world-class healthcare with our team of expert doctors and state-of-the-art facilities. We're here to provide you with the best medical care 24/7.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 mb-12">
                   <Link href="/signin">
-                    <button className="px-8 py-4 bg-white text-blue-600 rounded-lg font-semibold text-lg 
+                    <button className="px-8 py-4 bg-white text-blue-500 rounded-lg font-semibold text-lg 
                                    hover:bg-blue-50 transition-colors duration-300 shadow-lg">
                       Book Appointment
                     </button>
                   </Link>
-                  <button className="px-8 py-4 bg-blue-500 text-white rounded-lg font-semibold text-lg 
-                                 hover:bg-blue-400 transition-colors duration-300 border border-blue-400">
+                  <button className="px-8 py-4 bg-blue-400 text-white rounded-lg font-semibold text-lg 
+                                 hover:bg-blue-300 transition-colors duration-300 border border-blue-300">
                     Emergency Care
                   </button>
                 </div>
@@ -68,14 +68,14 @@ const Hero = () => {
                 {/* Stats */}
                 <div className="flex flex-wrap gap-8">
                   <div className="flex items-center gap-3">
-                    <FiUsers className="w-8 h-8 text-blue-200" />
+                    <FiUsers className="w-8 h-8 text-blue-100" />
                     <div>
                       <div className="text-2xl font-bold">50,000+</div>
                       <div className="text-blue-200">Patients Served</div>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <FiAward className="w-8 h-8 text-blue-200" />
+                    <FiAward className="w-8 h-8 text-blue-100" />
                     <div>
                       <div className="text-2xl font-bold">15+</div>
                       <div className="text-blue-200">Years Experience</div>
