@@ -52,9 +52,10 @@ const Navbar = () => {
 
   const navItems = [
     { label: 'Home', href: 'home' },
-    { label: 'About', href: 'about' },
+    { label: 'Specialties', href: 'specialties' },
     { label: 'Services', href: 'services' },
-    { label: 'Testimonials', href: 'testimonials' },
+    { label: 'Facilities', href: 'facilities' },
+    { label: 'Resources', href: 'resources' },
     { label: 'Contact', href: 'contact' },
   ];
 
@@ -68,7 +69,7 @@ const Navbar = () => {
           ease: 'easeInOut'
         }
       }}
-      className="fixed w-full z-50 bg-white border-b border-gray-100 shadow-sm"
+      className="fixed w-full z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm"
     >
       <div className="container mx-auto px-6">
         <div className="flex items-center justify-between h-20">

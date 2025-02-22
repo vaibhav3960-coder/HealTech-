@@ -2,27 +2,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { 
-  FiClock, 
-  FiCalendar, 
-  FiClipboard, 
-  FiShield, 
-  FiPhone, 
-  FiMail, 
-  FiMapPin,
-  FiUsers,
-  FiAward,
-  FiHeart,
-  FiActivity,
-  FiMonitor
-} from 'react-icons/fi';
+import { motion } from 'framer-motion';
+import { FiPhone, FiCalendar, FiClock, FiMapPin, FiMail } from 'react-icons/fi';
+import { specialties, facilities } from '../constants/hospitalData';
 import Footer from './Footer';
 
 const Hero = () => {
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 1000], [0, 200]);
-
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -70,289 +55,305 @@ const Hero = () => {
   };
 
   return (
-    <div className="relative pt-10">
-      {/* Main Hero Section */}
-      <div className="min-h-screen bg-white">
-        {/* Hero Section */}
-        <div className="relative overflow-hidden bg-blue-800">
-          {/* Background Pattern */}
-          <div className="absolute inset-0 opacity-20">
-            <div className="absolute inset-0" style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-            }} />
+    <div className="relative">
+      {/* Main Hero - Emergency Banner */}
+      <div className="bg-red-600 text-white py-2">
+        <div className="container mx-auto px-6 flex items-center justify-between">
+          <div className="flex items-center">
+            <FiPhone className="w-5 h-5 mr-2" />
+            <span className="font-semibold">Emergency: +1 (555) 911-9999</span>
           </div>
-
-          <div className="container mx-auto px-6 pt-20 pb-24 relative">
-            <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
-              {/* Left Content */}
-              <div className="lg:w-1/2 text-white z-10">
-                <div className="inline-block px-4 py-2 bg-blue-400 rounded-full text-sm font-semibold mb-6">
-                  Leading Healthcare Provider
-                </div>
-
-                <h1 className="text-5xl lg:text-6xl font-bold leading-tight mb-6">
-                  Your Health Is Our
-                  <span className="block text-blue-100">Top Priority</span>
-                </h1>
-
-                <p className="text-xl text-blue-50 mb-8 leading-relaxed">
-                  Experience world-class healthcare with our team of expert doctors and state-of-the-art facilities. We're here to provide you with the best medical care 24/7.
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-4 mb-12">
-                  <Link href="/signin">
-                    <button className="px-8 py-4 bg-white text-blue-500 rounded-lg font-semibold text-lg 
-                                   hover:bg-blue-50 transition-colors duration-300 shadow-lg">
-                      Book Appointment
-                    </button>
-                  </Link>
-                  <button className="px-8 py-4 bg-blue-400 text-white rounded-lg font-semibold text-lg 
-                                 hover:bg-blue-300 transition-colors duration-300 border border-blue-300">
-                    Emergency Care
-                  </button>
-                </div>
-
-                {/* Stats */}
-                <div className="flex flex-wrap gap-8">
-                  <div className="flex items-center gap-3">
-                    <FiUsers className="w-8 h-8 text-blue-100" />
-                    <div>
-                      <div className="text-2xl font-bold">50,000+</div>
-                      <div className="text-blue-200">Patients Served</div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <FiAward className="w-8 h-8 text-blue-100" />
-                    <div>
-                      <div className="text-2xl font-bold">15+</div>
-                      <div className="text-blue-200">Years Experience</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Image */}
-              <div className="lg:w-1/2 relative">
-                <div className="relative z-10">
-                  <img
-                    src="https://images.unsplash.com/photo-1551076805-e1869033e561?auto=format&fit=crop&q=80&w=800"
-                    alt="Medical Professional"
-                    className="rounded-2xl shadow-2xl"
-                  />
-                </div>
-
-                {/* Floating Cards */}
-                <div className="absolute top-4 -left-4 bg-white p-4 rounded-lg shadow-xl">
-                  <FiHeart className="w-8 h-8 text-blue-600 mb-2" />
-                  <div className="text-sm font-semibold text-gray-800">24/7 Emergency</div>
-                </div>
-
-                <div className="absolute bottom-4 -right-4 bg-white p-4 rounded-lg shadow-xl">
-                  <FiActivity className="w-8 h-8 text-blue-600 mb-2" />
-                  <div className="text-sm font-semibold text-gray-800">Expert Doctors</div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <button className="bg-white text-red-600 px-4 py-1 rounded-full text-sm font-bold hover:bg-red-100">
+            Call Now
+          </button>
         </div>
+      </div>
 
-        {/* Features Section */}
-        <div className="py-20 bg-gray-50">
-          <div className="container mx-auto px-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: FiClock,
-                  title: "24/7 Service",
-                  description: "Round-the-clock medical care for all emergencies"
-                },
-                {
-                  icon: FiCalendar,
-                  title: "Easy Scheduling",
-                  description: "Book appointments online with your preferred doctor"
-                },
-                {
-                  icon: FiPhone,
-                  title: "Telemedicine",
-                  description: "Virtual consultations from the comfort of your home"
-                }
-              ].map((feature, index) => (
-                <div
-                  key={index}
-                  className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300"
-                >
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
-                    <feature.icon className="w-6 h-6 text-blue-600" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{feature.title}</h3>
-                  <p className="text-gray-600">{feature.description}</p>
-                </div>
-              ))}
+      {/* Hero Section */}
+      <div className="relative h-[80vh] bg-gradient-to-r from-blue-900 to-blue-700">
+        <div className="absolute inset-0">
+          <Image
+            src="/images/hospital-front.jpg"
+            alt="Hospital Building"
+            fill
+            style={{ objectFit: 'cover', opacity: 0.3 }}
+          />
+        </div>
+        <div className="container mx-auto px-6 relative h-full flex items-center">
+          <div className="max-w-2xl text-white">
+            <h1 className="text-5xl font-bold mb-6">
+              Advanced Healthcare
+              <br />
+              For Your Family
+            </h1>
+            <p className="text-xl mb-8">
+              Providing world-class medical care with advanced technology and experienced healthcare professionals.
+            </p>
+            <div className="flex gap-4">
+              <Link href="/signin">
+                <button className="bg-white text-blue-900 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50">
+                  Find a Doctor
+                </button>
+              </Link>
+              <button className="bg-red-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-700">
+                Emergency Care
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Enhanced sections with modern glassmorphism */}
-      <section id="about" className="py-20 bg-gradient-to-b from-gray-50 to-gray-100 relative">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="text-center mb-16">
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-4xl font-bold text-blue-600 mb-4"
-            >
-              About Us
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-gray-600 max-w-2xl mx-auto"
-            >
-              We are committed to providing the best healthcare management solution for patients and healthcare providers.
-            </motion.p>
+      {/* Quick Info Cards */}
+      <div className="container mx-auto px-6 -mt-20 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              icon: FiClock,
+              title: '24/7 Emergency',
+              desc: 'Round-the-clock emergency care'
+            },
+            {
+              icon: FiCalendar,
+              title: 'Book Appointment',
+              desc: 'Schedule a visit with our specialists'
+            },
+            {
+              icon: FiMapPin,
+              title: 'Find Location',
+              desc: 'Get directions to our facility'
+            }
+          ].map((item, index) => (
+            <div key={index} className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
+              <item.icon className="w-12 h-12 text-blue-600 mb-4" />
+              <h3 className="text-xl font-bold mb-2">{item.title}</h3>
+              <p className="text-gray-600">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Medical Specialties */}
+      <section id="specialties" className="py-20">
+        <div className="container mx-auto px-6">
+          <h2 className="text-3xl font-bold text-center mb-12">Our Medical Specialties</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {specialties.map((specialty, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="relative group"
+              >
+                <div className="relative h-64 rounded-xl overflow-hidden">
+                  <Image
+                    src={specialty.image}
+                    alt={specialty.title}
+                    fill
+                    style={{ objectFit: 'cover' }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                  <div className="absolute bottom-0 p-6">
+                    <h3 className="text-xl font-bold text-white mb-2">{specialty.title}</h3>
+                    <p className="text-white/90 text-sm">{specialty.description}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Stats Section - Fixed */}
-      <section className="py-16 relative bg-gradient-to-b from-gray-50 to-gray-100">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        <div className="container mx-auto px-6 relative z-10">
+      {/* Comprehensive Healthcare Services */}
+      <section id="services" className="py-20 bg-blue-50">
+        <div className="container mx-auto px-6">
+          <h2 className="text-3xl font-bold text-center mb-16">Comprehensive Healthcare Services</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                title: "Preventive Care",
+                description: "Regular health check-ups, vaccinations, and screenings to maintain your well-being",
+                items: ["Annual Check-ups", "Immunizations", "Health Screenings", "Lifestyle Counseling"]
+              },
+              {
+                title: "Diagnostic Services",
+                description: "State-of-the-art diagnostic facilities for accurate medical assessments",
+                items: ["Advanced Imaging", "Laboratory Tests", "Cardiac Testing", "Genetic Testing"]
+              },
+              {
+                title: "Specialized Treatments",
+                description: "Expert care across various medical specialties",
+                items: ["Surgical Procedures", "Cancer Treatments", "Physical Therapy", "Mental Health Services"]
+              }
+            ].map((service, index) => (
+              <div key={index} className="bg-white p-8 rounded-xl shadow-lg">
+                <h3 className="text-xl font-bold text-blue-800 mb-4">{service.title}</h3>
+                <p className="text-gray-600 mb-6">{service.description}</p>
+                <ul className="space-y-2">
+                  {service.items.map((item, idx) => (
+                    <li key={idx} className="flex items-center text-gray-700">
+                      <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Hospital Achievements */}
+      <section className="py-20 bg-gradient-to-b from-white to-gray-50">
+        <div className="container mx-auto px-6">
+          <h2 className="text-3xl font-bold text-center mb-16">Our Achievements</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {[
-              { number: '24/7', label: 'Support Available' },
-              { number: '100+', label: 'Expert Doctors' },
-              { number: '50k+', label: 'Registered Patients' },
-              { number: '99%', label: 'Patient Satisfaction' },
+              { number: "20+", label: "Years of Excellence" },
+              { number: "50K+", label: "Successful Treatments" },
+              { number: "100+", label: "Medical Staff" },
+              { number: "95%", label: "Patient Satisfaction" }
             ].map((stat, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center p-6 rounded-2xl bg-gradient-to-br from-white/80 to-gray-50/80 
-                          backdrop-blur-xl border border-gray-100 hover:border-blue-200/50 
-                          shadow-lg shadow-gray-200/50 hover:shadow-blue-200/10 transition-all"
+                className="text-center p-6 bg-white rounded-xl shadow-lg"
               >
-                <div className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-violet-400 
-                              bg-clip-text text-transparent mb-2">{stat.number}</div>
-                <div className="text-gray-600 font-medium">{stat.label}</div>
+                <div className="text-4xl font-bold text-blue-600 mb-2">{stat.number}</div>
+                <div className="text-gray-600">{stat.label}</div>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Services Section */}
-      <section id="services" className="py-20 bg-gradient-to-b from-gray-50 to-gray-100">
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-blue-600 mb-4">Our Services</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
-              Comprehensive healthcare services designed to meet all your medical needs
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {/* Patient Resources */}
+      <section id="resources" className="py-20 bg-white">
+        <div className="container mx-auto px-6">
+          <h2 className="text-3xl font-bold text-center mb-16">Patient Resources</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               {
-                title: 'Online Consultations',
-                description: 'Connect with healthcare providers from the comfort of your home',
-                icon: FiPhone,
+                title: "Insurance & Billing",
+                description: "Information about accepted insurance plans and payment options",
+                link: "#"
               },
               {
-                title: 'Electronic Health Records',
-                description: 'Secure access to your complete medical history',
-                icon: FiClipboard,
+                title: "Patient Portal",
+                description: "Access your medical records and test results online",
+                link: "#"
               },
               {
-                title: 'Appointment Scheduling',
-                description: 'Easy and quick appointment booking with preferred doctors',
-                icon: FiCalendar,
-              },
-            ].map((service, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-white/50 backdrop-blur-xl border border-gray-100 p-8 rounded-2xl
-                          hover:bg-gray-50/50 transition-all"
-              >
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-6">
-                  <service.icon className="w-6 h-6 text-blue-600" />
-                </div>
-                <h3 className="text-xl font-bold text-blue-600 mb-4">{service.title}</h3>
-                <p className="text-gray-600">{service.description}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials Section - Fixed */}
-      <section id="testimonials" className="py-20 relative bg-gradient-to-b from-gray-100 to-gray-50">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-blue-600 mb-4">What Our Patients Say</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto">
-              Real experiences from people who have used our healthcare platform
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                name: "Sarah Johnson",
-                role: "Patient",
-                content: "The online consultation feature saved me so much time. Excellent service!",
-                image: "/testimonial1.jpg"
+                title: "Health Education",
+                description: "Resources and articles about various health topics",
+                link: "#"
               },
               {
-                name: "Michael Chen",
-                role: "Patient",
-                content: "Very user-friendly platform. Booking appointments has never been easier.",
-                image: "/testimonial2.jpg"
+                title: "Visitor Information",
+                description: "Guidelines for hospital visits and stay",
+                link: "#"
               },
               {
-                name: "Emma Williams",
-                role: "Patient",
-                content: "I love having all my medical records in one secure place. Highly recommended!",
-                image: "/testimonial3.jpg"
+                title: "Emergency Guidelines",
+                description: "What to do in case of medical emergencies",
+                link: "#"
+              },
+              {
+                title: "Telemedicine Services",
+                description: "Connect with doctors virtually for consultations",
+                link: "#"
               }
-            ].map((testimonial, index) => (
+            ].map((resource, index) => (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-gradient-to-br from-white/80 to-gray-50/80 backdrop-blur-xl 
-                          border border-gray-100 p-8 rounded-2xl hover:border-blue-200/50
-                          shadow-lg shadow-gray-200/50 hover:shadow-blue-200/10 transition-all"
+                whileHover={{ y: -5 }}
+                className="bg-gray-50 p-6 rounded-xl hover:shadow-lg transition-all"
               >
-                <div className="flex items-center mb-6">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-600 to-blue-800" />
-                  <div className="ml-4">
-                    <h4 className="font-bold text-gray-900">{testimonial.name}</h4>
-                    <p className="text-gray-600">{testimonial.role}</p>
-                  </div>
-                </div>
-                <p className="text-gray-600 italic">&quot;{testimonial.content}&quot;</p>
+                <h3 className="text-xl font-bold text-blue-800 mb-3">{resource.title}</h3>
+                <p className="text-gray-600 mb-4">{resource.description}</p>
+                <Link href={resource.link} className="text-blue-600 hover:text-blue-700 font-medium">
+                  Learn More →
+                </Link>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Contact Section - Fixed */}
+      {/* Quality Standards */}
+      <section className="py-20 bg-blue-900 text-white">
+        <div className="container mx-auto px-6">
+          <h2 className="text-3xl font-bold text-center mb-16">Our Quality Standards</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div className="space-y-6">
+              <h3 className="text-2xl font-bold mb-4">Accreditations & Certifications</h3>
+              <ul className="space-y-4">
+                {[
+                  "Joint Commission International (JCI) Accredited",
+                  "ISO 9001:2015 Certified",
+                  "National Quality Forum Member",
+                  "Healthcare Quality Association Certified"
+                ].map((item, index) => (
+                  <li key={index} className="flex items-center space-x-3">
+                    <span className="w-2 h-2 bg-blue-300 rounded-full"></span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="space-y-6">
+              <h3 className="text-2xl font-bold mb-4">Quality Metrics</h3>
+              <ul className="space-y-4">
+                {[
+                  "99.9% Patient Safety Record",
+                  "0% Hospital-Acquired Infection Rate",
+                  "24/7 Emergency Response Time < 3 minutes",
+                  "100% Staff Certification Compliance"
+                ].map((metric, index) => (
+                  <li key={index} className="flex items-center space-x-3">
+                    <span className="w-2 h-2 bg-blue-300 rounded-full"></span>
+                    <span>{metric}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Facilities */}
+      <section id="facilities" className="py-20">
+        <div className="container mx-auto px-6">
+          <h2 className="text-3xl font-bold text-center mb-12">Our Facilities</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {facilities.map((facility, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="relative h-80 rounded-xl overflow-hidden group"
+              >
+                <Image
+                  src={facility.image}
+                  alt={facility.title}
+                  fill
+                  style={{ objectFit: 'cover' }}
+                />
+                <div className="absolute inset-0 bg-black/50 group-hover:bg-black/60 transition-colors" />
+                <div className="absolute inset-0 p-8 flex flex-col justify-end">
+                  <h3 className="text-2xl font-bold text-white mb-2">{facility.title}</h3>
+                  <p className="text-white/90">{facility.description}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Contact Section */}
       <section id="contact" className="py-20 relative bg-gradient-to-b from-gray-50 to-gray-100">
         <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
         <div className="container mx-auto px-6 relative z-10">

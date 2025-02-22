@@ -1,0 +1,126 @@
+export const specialties = [
+  {
+    title: 'Cardiology',
+    description: 'Advanced cardiac care with state-of-the-art facilities',
+    image: '/images/cardiology.jpg',
+  },
+  {
+    title: 'Neurology',
+    description: 'Expert treatment for neurological disorders',
+    image: '/images/neurology.jpg',
+  },
+  {
+    title: 'Orthopedics',
+    description: 'Comprehensive bone and joint care',
+    image: '/images/orthopedics.jpg',
+  },
+  {
+    title: 'Pediatrics',
+    description: 'Specialized care for children of all ages',
+    image: '/images/pediatrics.jpg',
+  },
+  {
+    title: 'Oncology',
+    description: 'Advanced cancer treatment and care',
+    image: '/images/oncology.jpg',
+  },
+  {
+    title: 'Emergency Care',
+    description: '24/7 emergency medical services',
+    image: '/images/emergency.jpg',
+  }
+];
+
+export const services = [
+  {
+    title: 'Preventive Care',
+    description: 'Regular health checkups and screenings for early detection',
+    icon: 'FiShield',
+  },
+  {
+    title: 'Ambulance Service',
+    description: 'Fast and reliable emergency medical transportation',
+    icon: 'FiTruck',
+  },
+  {
+    title: 'Pharmacy',
+    description: '24/7 pharmacy with prescription and OTC medications',
+    icon: 'FiPackage',
+  },
+  {
+    title: 'Diagnostic Imaging',
+    description: 'Advanced imaging services including MRI, CT, and X-ray',
+    icon: 'FiCamera',
+  },
+  {
+    title: 'Blood Bank',
+    description: 'Well-equipped blood bank with various blood types',
+    icon: 'FiHeart',
+  },
+  {
+    title: 'Rehabilitation',
+    description: 'Physical therapy and rehabilitation services',
+    icon: 'FiActivity',
+  }
+];
+
+export const achievements = [
+  {
+    number: '50,000+',
+    label: 'Patients Treated',
+    icon: 'FiUsers'
+  },
+  {
+    number: '1,000+',
+    label: 'Successful Surgeries',
+    icon: 'FiAward'
+  },
+  {
+    number: '99%',
+    label: 'Patient Satisfaction',
+    icon: 'FiThumbsUp'
+  },
+  {
+    number: '30+',
+    label: 'Years of Excellence',
+    icon: 'FiStar'
+  }
+];
+
+export const facilities = [
+  {
+    title: 'ICU',
+    description: 'State-of-the-art Intensive Care Units with 24/7 monitoring',
+    image: '/images/icu.jpg',
+  },
+  {
+    title: 'Operation Theaters',
+    description: 'Advanced surgical suites with latest technology',
+    image: '/images/ot.jpg',
+  },
+  {
+    title: 'Laboratory',
+    description: 'Modern diagnostic and testing facilities',
+    image: '/images/lab.jpg',
+  },
+  {
+    title: 'Emergency',
+    description: 'Round-the-clock emergency care services',
+    image: '/images/emergency.jpg',
+  }
+];
+
+export const accreditations = [
+  {
+    name: 'Joint Commission International',
+    logo: '/images/accreditations/jci.png',
+  },
+  {
+    name: 'ISO 9001:2015',
+    logo: '/images/accreditations/iso.png',
+  },
+  {
+    name: 'National Healthcare Safety Network',
+    logo: '/images/accreditations/nhsn.png',
+  }
+];
