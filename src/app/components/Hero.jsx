@@ -17,6 +17,7 @@ import {
   FiActivity,
   FiMonitor
 } from 'react-icons/fi';
+import Footer from './Footer';
 
 const Hero = () => {
   const { scrollY } = useScroll();
@@ -465,6 +466,9 @@ const Hero = () => {
           </div>
         </div>
       </section>
+
+      {/* Add Footer */}
+      <Footer />
     </div>
   );
 };
