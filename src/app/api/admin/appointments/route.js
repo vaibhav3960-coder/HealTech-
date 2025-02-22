@@ -20,23 +20,29 @@ export async function GET() {
         model: 'Doctor',
         select: 'name email specialization'
       })
-      .lean()
-      .exec(); // Add exec() to ensure proper population
+      .select({
+        patientId: 1,
+        doctorId: 1,
+        timeSlot: 1,
+        status: 1,
+        reason: 1,
+        symptoms: 1,
+        type: 1,
+        bedAssigned: 1,
+        'bedDetails.status': 1,
+        'bedDetails.assignedAt': 1
+      })
+      .lean();
 
-    // Verify the data
-    appointments.forEach(apt => {
-      if (!apt.patientId) {
-        console.warn(`Missing patient data for appointment ${apt._id}`);
-      }
-    });
-
-    // Log the first appointment for debugging
+    // Debug log to verify bed details
     if (appointments.length > 0) {
-      console.log('Sample appointment data:', {
-        appointmentId: appointments[0]._id,
-        patient: appointments[0].patientId,
-        doctor: appointments[0].doctorId
-      });
+      const bedAssignedAppts = appointments.filter(apt => apt.bedAssigned);
+      if (bedAssignedAppts.length > 0) {
+        console.log('Sample bed assignment:', {
+          appointmentId: bedAssignedAppts[0]._id,
+          bedDetails: bedAssignedAppts[0].bedDetails
+        });
+      }
     }
 
     return NextResponse.json(appointments);
@@ -56,7 +62,6 @@ export async function PUT(req) {
       return NextResponse.json({ error: 'Appointment ID is required' }, { status: 400 });
     }
 
-    // Get the current appointment to check previous status
     const currentAppointment = await Appointment.findById(appointmentId);
     if (!currentAppointment) {
       return NextResponse.json({ error: 'Appointment not found' }, { status: 404 });
@@ -64,7 +69,6 @@ export async function PUT(req) {
 
     const updateData = {};
 
-    // Set status based on the action
     if (doctorId) {
       updateData.doctorId = doctorId;
       updateData.status = 'approved';
@@ -76,40 +80,6 @@ export async function PUT(req) {
       updateData.timeSlot = new Date(datetime);
     }
 
-    // Handle bed management based on status changes
-    try {
-      if (updateData.status === 'approved' && currentAppointment.status !== 'approved') {
-        // Allocate bed when appointment is approved
-        const currentBeds = await Bed.findOne();
-        if (!currentBeds || currentBeds.availableBeds <= 0) {
-          return NextResponse.json({ error: 'No beds available' }, { status: 400 });
-        }
-
-        await Bed.findOneAndUpdate({}, {
-          $inc: { 
-            bedsInUse: 1,
-            availableBeds: -1
-          }
-        });
-      } else if ((updateData.status === 'cancelled' || updateData.status === 'completed') && 
-                 currentAppointment.status === 'approved') {
-        // Release bed when appointment is cancelled or completed
-        const currentBeds = await Bed.findOne();
-        if (currentBeds && currentBeds.bedsInUse > 0) {
-          await Bed.findOneAndUpdate({}, {
-            $inc: { 
-              bedsInUse: -1,
-              availableBeds: 1
-            }
-          });
-        }
-      }
-    } catch (bedError) {
-      console.error('Bed management error:', bedError);
-      // Continue with appointment update even if bed management fails
-    }
-
-    // Update the appointment
     const appointment = await Appointment.findByIdAndUpdate(
       appointmentId,
       updateData,
@@ -129,7 +99,6 @@ export async function PUT(req) {
       } else if (updateData.status === 'cancelled') {
         await sendCancellationEmail(appointment);
       }
-      // Removed completion email notification
     } catch (emailError) {
       console.error('Failed to send email notification:', emailError);
     }

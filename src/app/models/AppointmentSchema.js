@@ -33,10 +33,28 @@ const appointmentSchema = new mongoose.Schema({
     type: String,
     required: true,
     default: 'regular'
+  },
+  bedAssigned: {
+    type: Boolean,
+    default: false
+  },
+  bedDetails: {
+    status: {
+      type: String,
+      enum: ['occupied', 'released'],
+      default: 'occupied'
+    },
+    assignedAt: {
+      type: Date,
+      default: null
+    }
   }
 }, {
   timestamps: true
 });
+
+// Remove the pre-save middleware that was setting default values
+// as it might be overriding our explicit settings
 
 const Appointment = mongoose.models.Appointment || mongoose.model('Appointment', appointmentSchema);
 export default Appointment;
