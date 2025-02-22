@@ -97,22 +97,21 @@ export default function AppointmentManagement() {
     }
   };
 
+  const handleApproveAppointment = async (appointmentId) => {
+    try {
+      await axios.put('/api/admin/appointments', {
+        appointmentId,
+        status: 'approved'
+      });
+      
+      toast.success('Appointment approved');
+      fetchAppointments();
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Failed to approve appointment');
+    }
+  };
+
   const AppointmentModal = ({ appointment, onClose }) => {
-    const [selectedDoctor, setSelectedDoctor] = useState(appointment.doctorId?._id || '');
-    const [appointmentDate, setAppointmentDate] = useState(
-      appointment.datetime ? new Date(appointment.datetime).toISOString().slice(0, 16) : ''
-    );
-
-    const handleSubmit = (e) => {
-      e.preventDefault();
-      if (!selectedDoctor || !appointmentDate) {
-        toast.error('Please select both doctor and date/time');
-        return;
-      }
-      handleStatusChange(appointment._id, 'scheduled', selectedDoctor, appointmentDate);
-      onClose();
-    };
-
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
         <motion.div
@@ -120,52 +119,54 @@ export default function AppointmentManagement() {
           animate={{ scale: 1, opacity: 1 }}
           className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6 w-full max-w-md"
         >
-          <h3 className="text-xl font-bold text-gray-100 mb-4">Schedule Appointment</h3>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Select Doctor</label>
-              <select
-                value={selectedDoctor}
-                onChange={(e) => setSelectedDoctor(e.target.value)}
-                className="w-full rounded-lg border-gray-200 p-3"
-                required
-              >
-                <option value="">Choose a doctor</option>
-                {doctors.map(doctor => (
-                  <option key={doctor._id} value={doctor._id}>
-                    {doctor.name || 'Unnamed'} - {doctor.specialization || 'General'}
-                  </option>
-                ))}
-              </select>
-            </div>
-            
-            <div>
-              <label className="block text-sm font-medium mb-1">Date & Time</label>
-              <input
-                type="datetime-local"
-                value={appointmentDate}
-                onChange={(e) => setAppointmentDate(e.target.value)}
-                className="w-full rounded-lg border-gray-200 p-3"
-                required
-              />
+          <h3 className="text-xl font-bold text-gray-100 mb-4">Approve Appointment</h3>
+          <div className="space-y-4">
+            <div className="bg-gray-700/50 p-4 rounded-lg">
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-gray-400">Patient:</span>
+                  <span className="text-gray-100">{appointment.patientId?.fullName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">Date:</span>
+                  <span className="text-gray-100">
+                    {new Date(appointment.timeSlot).toLocaleDateString()}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">Time:</span>
+                  <span className="text-gray-100">
+                    {new Date(appointment.timeSlot).toLocaleTimeString('en-US', {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">Type:</span>
+                  <span className="text-gray-100 capitalize">{appointment.type}</span>
+                </div>
+              </div>
             </div>
 
             <div className="flex justify-end space-x-3 mt-6">
               <button
-                type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                className="px-4 py-2 text-gray-400 hover:text-gray-100"
               >
                 Cancel
               </button>
               <button
-                type="submit"
+                onClick={() => {
+                  handleApproveAppointment(appointment._id);
+                  onClose();
+                }}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                Schedule
+                Approve Appointment
               </button>
             </div>
-          </form>
+          </div>
         </motion.div>
       </div>
     );
@@ -478,15 +479,18 @@ export default function AppointmentManagement() {
                         )}
                         {appointment?.status !== 'cancelled' && appointment?.status !== 'completed' && (
                           <>
-                            <button
-                              onClick={() => {
-                                setSelectedAppointment(appointment);
-                                setShowModal(true);
-                              }}
-                              className="text-blue-600 hover:text-blue-900"
-                            >
-                              <FiCalendar className="h-5 w-5" />
-                            </button>
+                            {appointment?.status === 'pending' && (
+                              <button
+                                onClick={() => {
+                                  setSelectedAppointment(appointment);
+                                  setShowModal(true);
+                                }}
+                                className="text-blue-600 hover:text-blue-900"
+                                title="Approve Appointment"
+                              >
+                                <FiCheck className="h-5 w-5" />
+                              </button>
+                            )}
                             <button
                               onClick={() => handleStatusChange(appointment._id, 'cancelled')}
                               className="text-red-600 hover:text-red-900"
