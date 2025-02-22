@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { Line, Bar, Doughnut } from 'react-chartjs-2';
+import { FiDollarSign, FiTrendingUp, FiPackage } from 'react-icons/fi';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -122,7 +123,67 @@ export default function Analytics() {
         Inventory Analytics
       </h2>
 
-      <div className="grid grid-cols-1 gap-6">
+      {/* Revenue Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-400 text-sm">Total Revenue</p>
+              <h3 className="text-2xl font-bold text-gray-100">
+                ₹{salesData.summary?.totalRevenue?.toFixed(2) || '0.00'}
+              </h3>
+            </div>
+            <div className="p-3 bg-violet-500/20 rounded-full">
+              <FiDollarSign className="h-6 w-6 text-violet-400" />
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-400 text-sm">Total Sales</p>
+              <h3 className="text-2xl font-bold text-gray-100">
+                {salesData.summary?.totalSales || 0}
+              </h3>
+            </div>
+            <div className="p-3 bg-cyan-500/20 rounded-full">
+              <FiTrendingUp className="h-6 w-6 text-cyan-400" />
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl p-6"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-gray-400 text-sm">Average Order Value</p>
+              <h3 className="text-2xl font-bold text-gray-100">
+                ₹{salesData.summary?.averageOrderValue?.toFixed(2) || '0.00'}
+              </h3>
+            </div>
+            <div className="p-3 bg-green-500/20 rounded-full">
+              <FiPackage className="h-6 w-6 text-green-400" />
+            </div>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Monthly Sales Trend */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -141,16 +202,6 @@ export default function Analytics() {
         >
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold text-gray-100">Top Selling Items</h3>
-            <div className="text-sm text-gray-400 space-y-1">
-              {salesData.topItems.map(item => (
-                <div key={item.name} className="flex justify-between gap-4">
-                  <span>{item.name}:</span>
-                  <span className="text-violet-400">
-                    {item.soldQuantity} / {item.initialStock} units (₹{item.totalRevenue?.toFixed(2)})
-                  </span>
-                </div>
-              ))}
-            </div>
           </div>
           <Bar
             data={topItemsData}
@@ -169,24 +220,20 @@ export default function Analytics() {
               plugins: {
                 legend: {
                   labels: { color: '#fff' }
-                },
-                tooltip: {
-                  callbacks: {
-                    label: function(context) {
-                      const item = salesData.topItems[context.dataIndex];
-                      const label = context.dataset.label;
-                      const value = context.raw;
-                      
-                      if (label === 'Units Sold') {
-                        return `Sold: ${value} units (₹${item.totalRevenue?.toFixed(2)})`;
-                      }
-                      return `${label}: ${value} units`;
-                    }
-                  }
                 }
               }
             }}
           />
+          <div className="mt-4 space-y-2">
+            {salesData.topItems.map((item, index) => (
+              <div key={index} className="flex justify-between text-sm">
+                <span className="text-gray-400">{item.name}</span>
+                <span className="text-violet-400">
+                  Revenue: ₹{item.totalRevenue?.toFixed(2)}
+                </span>
+              </div>
+            ))}
+          </div>
         </motion.div>
       </div>
     </div>
