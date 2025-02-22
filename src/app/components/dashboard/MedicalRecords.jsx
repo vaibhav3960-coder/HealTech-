@@ -36,138 +36,155 @@ const MedicalRecords = () => {
       const doc = new jsPDF();
       const patientName = record.patientId?.fullName || 'Unknown Patient';
       
-      // Add hospital logo - adjusted dimensions and position
-      doc.addImage('/images/hospital-logo.png', 'PNG', 15, 10, 30, 20);
+      // Set initial font styles
+      doc.setFont('helvetica', 'normal');
       
-      // Add header info - adjusted position to align with new logo size
-      doc.setFontSize(10);
-      doc.setTextColor(100, 100, 100);
-      doc.text('Hospital Registration No: HMS-2023-001', 140, 15);
-      doc.text('ISO 9001:2015 Certified Institution', 140, 20);
+      // Add hospital logo with better positioning
+      doc.addImage('/images/hospital-logo.png', 'PNG', 10, 10, 40, 25);
       
-      // Add horizontal line
-      doc.setDrawColor(66, 135, 245);
-      doc.setLineWidth(0.5);
-      doc.line(20, 35, 190, 35);
-      
-      // Title
-      doc.setFontSize(16);
-      doc.setTextColor(0, 0, 0);
-      doc.setFont('helvetica', 'bold');
-      doc.text('MEDICAL RECORD', 105, 45, { align: 'center' });
-      
-      // Enhanced Patient Information Box
-      doc.setDrawColor(66, 135, 245);
-      doc.setFillColor(240, 247, 255);
-      doc.roundedRect(20, 55, 170, 45, 2, 2, 'FD');
-      
-      doc.setFont('helvetica', 'bold');
+      // Header information with professional styling
       doc.setFontSize(11);
-      doc.setTextColor(0, 0, 0);
-      doc.text('PATIENT INFORMATION', 25, 63);
+      doc.setTextColor(50, 50, 50);
+      doc.text('Hospital Registration No: HMS-2023-001', 160, 15, { align: 'right' });
+      doc.text('ISO 9001:2015 Certified Institution', 160, 22, { align: 'right' });
       
-      doc.setFont('helvetica', 'normal');
+      // Professional separator line
+      doc.setDrawColor(0, 67, 134);
+      doc.setLineWidth(0.5);
+      doc.line(10, 40, 200, 40);
+      
+      // Document title with enhanced styling
+      doc.setFontSize(18);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(0, 67, 134);
+      doc.text('MEDICAL RECORD', 105, 55, { align: 'center' });
+      
+      // Patient Information Box
+      const boxY = 65;
+      doc.setDrawColor(0, 67, 134);
+      doc.setFillColor(247, 250, 255);
+      doc.roundedRect(10, boxY, 190, 40, 3, 3, 'FD');
+      
+      // Patient Information Header
+      doc.setFontSize(12);
+      doc.setTextColor(0, 67, 134);
+      doc.text('PATIENT DETAILS', 15, boxY + 10);
+      
+      // Patient Information Content
       doc.setFontSize(10);
-      doc.setTextColor(60, 60, 60);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(40, 40, 40);
       
-      // Left column - Updated to use populated fields
+      // Left column
+      const leftX = 15;
       doc.text([
-        `Full Name: ${patientName}`,
+        `Patient Name: ${patientName}`,
         `Patient ID: ${record.patientId?._id || 'N/A'}`,
-        `Gender: ${record.patientId?.gender || 'N/A'}`  // This will now show the actual gender
-      ], 25, 73);
+        `Gender: ${record.patientId?.gender || 'N/A'}`
+      ], leftX, boxY + 20);
       
-      // Right column - Updated to use populated fields
+      // Right column
+      const rightX = 110;
       doc.text([
-        `Date: ${new Date(record.date).toLocaleDateString()}`,
+        `Date of Record: ${new Date(record.date).toLocaleDateString()}`,
         `Age: ${record.patientId?.age || 'N/A'}`,
-        `Contact: ${record.patientId?.phone || 'N/A'}`  // This will now show the actual phone number
-      ], 120, 73);
+        `Contact: ${record.patientId?.phone || 'N/A'}`
+      ], rightX, boxY + 20);
       
-      // Clinical Details Section - adjusted Y positions after removing vital signs
-      doc.setDrawColor(66, 135, 245);
-      doc.setLineWidth(0.1);
-      doc.line(20, 110, 190, 110);
-      
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(12);
-      doc.setTextColor(66, 135, 245);
-      doc.text('CLINICAL ASSESSMENT', 20, 118);
-      
-      // Diagnosis - adjusted Y positions
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.setTextColor(80, 80, 80);
-      doc.text('Diagnosis:', 20, 130);
-      doc.setFont('helvetica', 'normal');
-      const diagnosisLines = doc.splitTextToSize(record.diagnosis || 'N/A', 160);
-      doc.text(diagnosisLines, 25, 138);
-      
-      // Clinical Notes - Update to use doctorNotes instead of clinicalNotes
-      doc.setFont('helvetica', 'bold');
-      doc.text('Clinical Notes:', 20, 155);
-      doc.setFont('helvetica', 'normal');
-      const notesLines = doc.splitTextToSize(record.doctorNotes || 'N/A', 160);
-      doc.text(notesLines, 25, 163);
-      
-      // Treatment Plan Section - adjusted Y positions
-      doc.setDrawColor(66, 135, 245);
-      doc.line(20, 180, 190, 180);
+      // Clinical Details Section
+      const clinicalY = boxY + 55;
+      doc.setDrawColor(0, 67, 134);
+      doc.setFillColor(247, 250, 255);
+      doc.roundedRect(10, clinicalY, 190, 60, 3, 3, 'FD');
       
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
-      doc.setTextColor(66, 135, 245);
-      doc.text('TREATMENT PLAN', 20, 188);
+      doc.setTextColor(0, 67, 134);
+      doc.text('CLINICAL ASSESSMENT', 15, clinicalY + 10);
+      
+      // Diagnosis
+      doc.setFontSize(10);
+      doc.setTextColor(40, 40, 40);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Diagnosis:', 15, clinicalY + 20);
+      doc.setFont('helvetica', 'normal');
+      const diagnosisLines = doc.splitTextToSize(record.diagnosis || 'N/A', 180);
+      doc.text(diagnosisLines, 15, clinicalY + 30);
+      
+      // Clinical Notes
+      doc.setFont('helvetica', 'bold');
+      doc.text('Clinical Notes:', 15, clinicalY + 45);
+      doc.setFont('helvetica', 'normal');
+      const notesLines = doc.splitTextToSize(record.doctorNotes || 'N/A', 180);
+      doc.text(notesLines, 15, clinicalY + 55);
+      
+      // Treatment Plan Section
+      const treatmentY = clinicalY + 70;
+      doc.setDrawColor(0, 67, 134);
+      doc.setFillColor(247, 250, 255);
+      doc.roundedRect(10, treatmentY, 190, 40, 3, 3, 'FD');
+      
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(0, 67, 134);
+      doc.text('TREATMENT PLAN', 15, treatmentY + 10);
       
       doc.setFontSize(10);
-      doc.setTextColor(80, 80, 80);
-      const treatmentLines = doc.splitTextToSize(record.treatment || 'N/A', 160);
-      doc.text(treatmentLines, 25, 198);
+      doc.setTextColor(40, 40, 40);
+      doc.setFont('helvetica', 'normal');
+      const treatmentLines = doc.splitTextToSize(record.treatment || 'N/A', 180);
+      doc.text(treatmentLines, 15, treatmentY + 20);
       
-      // Medications Table - Update to include quantity in frequency
+      // Medications Table
       if (record.medications && record.medications.length > 0) {
         doc.autoTable({
-          startY: 215,
+          startY: treatmentY + 50,
           head: [['Medication', 'Dosage', 'Frequency', 'Duration', 'Instructions']],
           body: record.medications.map(med => [
             med.name || 'N/A',
             med.dosage || 'N/A',
-            `${med.quantity || 'N/A'} ${med.unit || ''} per dose` || 'N/A',
+            `${med.quantity || ''} ${med.unit || ''} per dose`,
             med.duration || 'N/A',
             med.instructions || 'N/A'
           ]),
           headStyles: {
-            fillColor: [66, 135, 245],
+            fillColor: [0, 67, 134],
+            textColor: 255,
             fontSize: 10,
-            halign: 'center'
+            halign: 'center',
+            fontStyle: 'bold'
           },
           bodyStyles: {
             fontSize: 9,
-            textColor: [60, 60, 60]
+            textColor: [40, 40, 40],
+            lineColor: [220, 220, 220]
           },
           alternateRowStyles: {
-            fillColor: [245, 250, 255]
+            fillColor: [247, 250, 255]
           },
-          margin: { left: 20, right: 20 },
+          margin: { left: 10, right: 10 },
           theme: 'grid'
         });
       }
       
-      // Add footer with adjusted stamp size and position
+      // Footer
       const pageCount = doc.internal.getNumberOfPages();
       for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         
-        // Footer image - adjusted to be smaller and positioned bottom left like a stamp
-        doc.addImage('/images/report-footer.png', 'PNG', 20, 275, 30, 15);
+        // Footer line
+        doc.setDrawColor(0, 67, 134);
+        doc.setLineWidth(0.5);
+        doc.line(10, 280, 200, 280);
         
-        // Page number - kept in center
+        // Footer content
         doc.setFontSize(8);
         doc.setTextColor(100, 100, 100);
-        doc.text(`Page ${i} of ${pageCount}`, 105, 290, { align: 'center' });
+        doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 12, 286);
+        doc.text(`Page ${i} of ${pageCount}`, 105, 286, { align: 'center' });
+        doc.addImage('/images/report-footer.png', 'PNG', 170, 282, 25, 10);
       }
   
-      // Save the PDF
       doc.save(`${patientName.replace(/\s+/g, '_')}_medical_record.pdf`);
       toast.success('PDF generated successfully');
     } catch (error) {
