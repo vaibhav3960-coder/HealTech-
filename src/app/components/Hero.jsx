@@ -145,17 +145,27 @@ const Hero = () => {
                 viewport={{ once: true }}
                 className="relative group"
               >
-                <div className="relative h-64 rounded-xl overflow-hidden">
+                <div className="relative h-80 rounded-xl overflow-hidden">
                   <Image
                     src={specialty.image}
                     alt={specialty.title}
                     fill
                     style={{ objectFit: 'cover' }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                  <div className="absolute bottom-0 p-6">
-                    <h3 className="text-xl font-bold text-white mb-2">{specialty.title}</h3>
-                    <p className="text-white/90 text-sm">{specialty.description}</p>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent" />
+                  <div className="absolute bottom-0 p-6 w-full">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-2xl">{specialty.emoji}</span>
+                      <h3 className="text-xl font-bold text-white">{specialty.title}</h3>
+                    </div>
+                    <ul className="space-y-2">
+                      {specialty.description.map((item, idx) => (
+                        <li key={idx} className="flex items-start text-white/90 text-sm">
+                          <span className="mr-2 mt-1 w-1.5 h-1.5 bg-blue-400 rounded-full flex-shrink-0"></span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </motion.div>

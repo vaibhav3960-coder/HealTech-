@@ -1,32 +1,62 @@
 export const specialties = [
   {
     title: 'Cardiology',
-    description: 'Advanced cardiac care with state-of-the-art facilities',
+    emoji: '🫀',
+    description: [
+      'Specialized treatment for heart diseases',
+      'Advanced diagnostic facilities',
+      'Minimally invasive procedures'
+    ],
     image: '/images/cardiology.jpg',
   },
   {
     title: 'Neurology',
-    description: 'Expert treatment for neurological disorders',
+    emoji: '🧠',
+    description: [
+      'Expert care for brain and nervous system disorders',
+      'Stroke management and rehabilitation',
+      'Neurodiagnostic services'
+    ],
     image: '/images/neurology.jpg',
   },
   {
     title: 'Orthopedics',
-    description: 'Comprehensive bone and joint care',
+    emoji: '🦴',
+    description: [
+      'Comprehensive bone, joint, and spine care',
+      'Knee and hip replacement surgeries',
+      'Sports injury treatment'
+    ],
     image: '/images/orthopedics.jpg',
   },
   {
     title: 'Pediatrics',
-    description: 'Specialized care for children of all ages',
+    emoji: '👶',
+    description: [
+      'Child-focused medical services',
+      'Immunizations and preventive healthcare',
+      'Neonatal intensive care'
+    ],
     image: '/images/pediatrics.jpg',
   },
   {
     title: 'Oncology',
-    description: 'Advanced cancer treatment and care',
+    emoji: '🎗',
+    description: [
+      'Advanced cancer treatment & therapy',
+      'Chemotherapy, radiation, and surgery',
+      'Personalized cancer care'
+    ],
     image: '/images/oncology.jpg',
   },
   {
     title: 'Emergency Care',
-    description: '24/7 emergency medical services',
+    emoji: '🚑',
+    description: [
+      'Trauma and critical care services',
+      'Immediate response for accidents and emergencies',
+      'Advanced ambulance services'
+    ],
     image: '/images/emergency.jpg',
   }
 ];
