@@ -154,3 +154,61 @@ export const accreditations = [
     logo: '/images/accreditations/nhsn.png',
   }
 ];
+
+export const doctors = [
+  {
+    name: 'Dr. Sarah Johnson',
+    specialty: 'Cardiology',
+    qualification: 'MD, FACC',
+    image: '/images/doctors/doctor4.jpg',
+    experience: '15+ Years',
+    available: 'Mon, Wed, Fri'
+  },
+  {
+    name: 'Dr. Michael Chen',
+    specialty: 'Neurology',
+    qualification: 'MD, PhD',
+    image: '/images/doctors/doctor2.jpg',
+    experience: '12+ Years',
+    available: 'Tue, Thu, Sat'
+  },
+  {
+    name: 'Dr. Emily Williams',
+    specialty: 'Pediatrics',
+    qualification: 'MD, FAAP',
+    image: '/images/doctors/doctor3.png',
+    experience: '10+ Years',
+    available: 'Mon-Fri'
+  },
+  {
+    name: 'Dr. James Wilson',
+    specialty: 'Orthopedics',
+    qualification: 'MD, FAAOS',
+    image: '/images/doctors/doctor1.jpg',
+    experience: '18+ Years',
+    available: 'Wed-Sun'
+  }
+];
+
+export const whyChooseUs = [
+  {
+    title: 'Advanced Technology',
+    description: 'State-of-the-art medical equipment and innovative treatments',
+    icon: 'FiMonitor'
+  },
+  {
+    title: 'Expert Doctors',
+    description: 'Highly qualified and experienced medical professionals',
+    icon: 'FiUser'
+  },
+  {
+    title: 'Patient-Centered Care',
+    description: 'Personalized treatment plans focused on your needs',
+    icon: 'FiHeart'
+  },
+  {
+    title: '24/7 Support',
+    description: 'Round-the-clock medical assistance and emergency care',
+    icon: 'FiClock'
+  }
+];

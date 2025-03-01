@@ -3,8 +3,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { FiPhone, FiCalendar, FiClock, FiMapPin, FiMail } from 'react-icons/fi';
-import { specialties, facilities } from '../constants/hospitalData';
+import { FiPhone, FiCalendar, FiClock, FiMapPin, FiMail, FiAward, FiArrowRight, 
+         FiMonitor, FiUser, FiHeart } from 'react-icons/fi';
+import { specialties, facilities, doctors, whyChooseUs } from '../constants/hospitalData';
 import Footer from './Footer';
 
 const Hero = () => {
@@ -359,6 +360,107 @@ const Hero = () => {
                 </div>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Meet Our Doctors */}
+      <section className="py-20 bg-gradient-to-b from-white to-blue-50">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl font-bold text-center mb-4">Meet Our Doctors</h2>
+          <p className="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
+            Our team of experienced healthcare professionals is dedicated to providing you with the highest quality medical care.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {doctors.map((doctor, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow"
+              >
+                <div className="relative h-64">
+                  <Image
+                    src={doctor.image}
+                    alt={doctor.name}
+                    fill
+                    style={{ objectFit: 'cover' }}
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-blue-900 mb-2">{doctor.name}</h3>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">
+                      {doctor.specialty}
+                    </span>
+                  </div>
+                  <p className="text-gray-600 text-sm mb-2">{doctor.qualification}</p>
+                  <div className="border-t pt-4 mt-4">
+                    <div className="flex items-center text-gray-600 text-sm mb-2">
+                      <FiClock className="mr-2" />
+                      <span>Available: {doctor.available}</span>
+                    </div>
+                    <div className="flex items-center text-gray-600 text-sm">
+                      <FiAward className="mr-2" />
+                      <span>{doctor.experience} Experience</span>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="py-20 bg-blue-900 text-white">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl font-bold text-center mb-4">Why Choose Us</h2>
+          <p className="text-blue-100 text-center mb-16 max-w-2xl mx-auto">
+            We are committed to providing exceptional healthcare services with a focus on quality, compassion, and innovation.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {whyChooseUs.map((item, index) => {
+              // Map icon strings to actual components
+              const IconComponent = {
+                'FiMonitor': FiMonitor,
+                'FiUser': FiUser,
+                'FiHeart': FiHeart,
+                'FiClock': FiClock
+              }[item.icon];
+
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  whileHover={{ y: -5 }}
+                  className="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20"
+                >
+                  <div className="bg-gradient-to-br from-blue-500 to-violet-500 w-12 h-12 rounded-lg flex items-center justify-center mb-6">
+                    <IconComponent className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-4">{item.title}</h3>
+                  <p className="text-blue-100">{item.description}</p>
+                </motion.div>
+              );
+            })}
+          </div>
+          
+          <div className="mt-16 text-center">
+            <Link href="/signin">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="inline-flex items-center gap-4 bg-white text-blue-900 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-colors cursor-pointer"
+              >
+                <span>Schedule an Appointment</span>
+                <FiArrowRight />
+              </motion.div>
+            </Link>
           </div>
         </div>
       </section>
