@@ -31,10 +31,16 @@ const Footer = () => {
           <div>
             <h4 className="text-lg font-semibold mb-6">Quick Links</h4>
             <ul className="space-y-4">
-              {['Home', 'About', 'Services', 'Contact'].map((item, index) => (
+              {[
+                { label: 'Home', href: '/' },
+                { label: 'About', href: '#about' },
+                { label: 'Services', href: '#services' },
+                { label: 'Careers', href: '/careers' },
+                { label: 'Contact', href: '#contact' }
+              ].map((item, index) => (
                 <li key={index}>
-                  <Link href={`#${item.toLowerCase()}`} className="text-blue-100 hover:text-white transition-colors">
-                    {item}
+                  <Link href={item.href} className="text-blue-100 hover:text-white transition-colors">
+                    {item.label}
                   </Link>
                 </li>
               ))}
