@@ -51,7 +51,7 @@ const Navbar = () => {
   };
 
   const navItems = [
-    { label: 'Home', href: 'home', isScroll: true },
+    { label: 'Home', href: '/', isScroll: false },  // Changed from 'home' to '/' and isScroll to false
     { label: 'Specialties', href: 'specialties', isScroll: true },
     { label: 'Services', href: 'services', isScroll: true },
     { label: 'Facilities', href: 'facilities', isScroll: true },

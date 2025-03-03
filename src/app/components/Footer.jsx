@@ -80,8 +80,16 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-blue-700 mt-12 pt-8">
-          <div className="text-center text-blue-200">
+          <div className="flex flex-col md:flex-row items-center justify-between text-blue-200 text-sm">
             <p>&copy; {new Date().getFullYear()} HMS. All rights reserved.</p>
+            <div className="flex items-center space-x-6 mt-4 md:mt-0">
+              <Link href="/privacy" className="hover:text-white transition-colors">
+                Privacy Policy
+              </Link>
+              <Link href="/terms" className="hover:text-white transition-colors">
+                Terms & Conditions
+              </Link>
+            </div>
           </div>
         </div>
       </div>
