@@ -51,13 +51,21 @@ const Navbar = () => {
   };
 
   const navItems = [
-    { label: 'Home', href: 'home' },
-    { label: 'Specialties', href: 'specialties' },
-    { label: 'Services', href: 'services' },
-    { label: 'Facilities', href: 'facilities' },
-    { label: 'Resources', href: 'resources' },
-    { label: 'Contact', href: 'contact' },
+    { label: 'Home', href: 'home', isScroll: true },
+    { label: 'Specialties', href: 'specialties', isScroll: true },
+    { label: 'Services', href: 'services', isScroll: true },
+    { label: 'Facilities', href: 'facilities', isScroll: true },
+    { label: 'Blog', href: '/blog', isScroll: false },
+    { label: 'FAQs', href: '/faq', isScroll: false },
+    { label: 'Contact', href: 'contact', isScroll: true },
   ];
+
+  const handleNavigation = (item) => {
+    setIsOpen(false);
+    if (item.isScroll) {
+      scrollToSection(item.href);
+    }
+  };
 
   return (
     <motion.nav
@@ -83,14 +91,25 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => scrollToSection(item.href)}
-                className="text-gray-600 hover:text-blue-600 transition-colors relative group"
-              >
-                {item.label}
-                <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-blue-600 to-violet-600 transform scale-x-0 group-hover:scale-x-100 transition-transform" />
-              </button>
+              item.isScroll ? (
+                <button
+                  key={item.label}
+                  onClick={() => handleNavigation(item)}
+                  className="text-gray-600 hover:text-blue-600 transition-colors relative group"
+                >
+                  {item.label}
+                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-blue-600 to-violet-600 transform scale-x-0 group-hover:scale-x-100 transition-transform" />
+                </button>
+              ) : (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className="text-gray-600 hover:text-blue-600 transition-colors relative group"
+                >
+                  {item.label}
+                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-blue-600 to-violet-600 transform scale-x-0 group-hover:scale-x-100 transition-transform" />
+                </Link>
+              )
             ))}
             <Link href="/signin">
               <motion.button
@@ -126,13 +145,24 @@ const Navbar = () => {
             <div className="container mx-auto px-6 py-4">
               <div className="flex flex-col space-y-4">
                 {navItems.map((item) => (
-                  <button
-                    key={item.label}
-                    onClick={() => scrollToSection(item.href)}
-                    className="text-gray-600 hover:text-blue-600 transition-colors py-2 text-left"
-                  >
-                    {item.label}
-                  </button>
+                  item.isScroll ? (
+                    <button
+                      key={item.label}
+                      onClick={() => handleNavigation(item)}
+                      className="text-gray-600 hover:text-blue-600 transition-colors py-2 text-left"
+                    >
+                      {item.label}
+                    </button>
+                  ) : (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      className="text-gray-600 hover:text-blue-600 transition-colors py-2"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  )
                 ))}
                 <Link href="/signin">
                   <motion.button
