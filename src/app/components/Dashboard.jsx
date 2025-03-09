@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { 
   FiHome, FiCalendar, FiUser, FiFileText, 
-  FiSettings, FiLogOut, FiMenu, FiX 
+  FiSettings, FiLogOut, FiMenu, FiX, FiTruck 
 } from 'react-icons/fi';
 import { GiBed } from 'react-icons/gi';  // Add this import
 import Overview from './dashboard/Overview';
@@ -13,6 +13,7 @@ import Appointments from './dashboard/Appointments';
 import MedicalRecords from './dashboard/MedicalRecords';
 import Profile from './dashboard/Profile';
 import Beds from './dashboard/Beds';
+import AmbulanceBooking from './patient/AmbulanceBooking'; // Add this import
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 
@@ -71,6 +72,7 @@ const Dashboard = () => {
     { id: 'appointments', label: 'Appointments', icon: FiCalendar },
     { id: 'profile', label: 'My Profile', icon: FiUser },
     { id: 'records', label: 'Medical Records', icon: FiFileText },
+    { id: 'ambulance', label: 'Ambulance', icon: FiTruck }, // Add this line
     // { id: 'beds', label: 'Beds Status', icon: GiBed },
   ];
 
@@ -84,6 +86,8 @@ const Dashboard = () => {
         return <MedicalRecords />;
       case 'profile':
         return <Profile dashboardData={dashboardData} />;
+      case 'ambulance': // Add this case
+        return <AmbulanceBooking />;
       case 'beds':
         return <Beds />;
       default:
