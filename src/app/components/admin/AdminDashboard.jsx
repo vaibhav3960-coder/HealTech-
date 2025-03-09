@@ -6,7 +6,7 @@ import {
   FiHome, FiUsers, FiCalendar, FiUserPlus, 
   FiLogOut, FiMenu, FiX, FiSettings,
   FiPackage, FiMonitor, FiFileText, FiPieChart,
-  FiTruck // Replace FiAmbulance with FiTruck
+  FiTruck, FiChevronDown
 } from 'react-icons/fi';
 import { GiBed } from 'react-icons/gi'; // Using GiBed instead of FiBed which doesn't exist
 import AdminOverview from './AdminOverview';
@@ -17,13 +17,15 @@ import InventoryManagement from './InventoryManagement';
 import BedManagement from './BedManagement';
 import MedicalRecords from './MedicalRecords';
 import Analytics from './Analytics';
-import AmbulanceManagement from './AmbulanceManagement';
+import AmbulanceManagement from './AmbulanceManagement'; // Add this import
+import AmbulanceStatus from './AmbulanceStatus'; // Add this import
 
 const AdminDashboard = () => {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('overview');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [expandedItem, setExpandedItem] = useState(null);
 
   const handleSignOut = async () => {
     try {
@@ -50,7 +52,15 @@ const AdminDashboard = () => {
     { id: 'inventory', label: 'Inventory', icon: FiPackage },
     { id: 'analytics', label: 'Analytics', icon: FiPieChart }, // Add this line
     { id: 'beds', label: 'Bed Management', icon: GiBed }, // Updated to use GiBed
-    { id: 'ambulances', label: 'Ambulances', icon: FiTruck }, // Using FiTruck instead of FiAmbulance
+    { 
+      id: 'ambulances', 
+      label: 'Ambulances', 
+      icon: FiTruck,
+      subItems: [
+        { id: 'ambulance-management', label: 'Management' },
+        { id: 'ambulance-status', label: 'Status & Tracking' }
+      ]
+    },
   ];
 
   const renderContent = () => {
@@ -71,8 +81,10 @@ const AdminDashboard = () => {
         return <Analytics onModalStateChange={setIsModalOpen} />;
       case 'beds':
         return <BedManagement onModalStateChange={setIsModalOpen} />;
-      case 'ambulances':
+      case 'ambulance-management':
         return <AmbulanceManagement onModalStateChange={setIsModalOpen} />;
+      case 'ambulance-status':
+        return <AmbulanceStatus />;
       default:
         return <AdminOverview />;
     }
@@ -103,18 +115,44 @@ const AdminDashboard = () => {
           
           <nav className="space-y-2 mb-6">
             {sidebarItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center space-x-3 p-3 rounded-xl transition-all ${
-                  activeTab === item.id
-                    ? 'bg-gradient-to-r from-violet-600 to-cyan-600 text-white shadow-lg shadow-violet-500/20'
-                    : 'text-gray-300 hover:bg-white/5 hover:text-violet-400'
-                }`}
-              >
-                <item.icon className="h-5 w-5" />
-                <span className="font-medium">{item.label}</span>
-              </button>
+              <div key={item.id} className="space-y-1">
+                <button
+                  onClick={() => {
+                    if (item.subItems) {
+                      setExpandedItem(expandedItem === item.id ? null : item.id);
+                    } else {
+                      setActiveTab(item.id);
+                    }
+                  }}
+                  className={`w-full flex items-center justify-between p-3 rounded-xl transition-all
+                    ${activeTab.startsWith(item.id) ? 'bg-gradient-to-r from-violet-600 to-cyan-600 text-white' : 'text-gray-300 hover:bg-white/5'}`}
+                >
+                  <div className="flex items-center space-x-3">
+                    <item.icon className="h-5 w-5" />
+                    <span className="font-medium">{item.label}</span>
+                  </div>
+                  {item.subItems && (
+                    <FiChevronDown className={`h-4 w-4 transition-transform ${expandedItem === item.id ? 'rotate-180' : ''}`} />
+                  )}
+                </button>
+                
+                {item.subItems && expandedItem === item.id && (
+                  <div className="ml-4 space-y-1 border-l-2 border-white/10">
+                    {item.subItems.map((subItem) => (
+                      <button
+                        key={subItem.id}
+                        onClick={() => setActiveTab(subItem.id)}
+                        className={`w-full flex items-center pl-8 pr-3 py-2 rounded-lg transition-all
+                          ${activeTab === subItem.id 
+                            ? 'bg-violet-600/20 text-violet-400' 
+                            : 'text-gray-400 hover:text-violet-400 hover:bg-white/5'}`}
+                      >
+                        <span className="font-medium">{subItem.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </nav>
         </div>

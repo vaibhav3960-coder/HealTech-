@@ -24,6 +24,7 @@ const Dashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false); // Add this state
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -87,7 +88,7 @@ const Dashboard = () => {
       case 'profile':
         return <Profile dashboardData={dashboardData} />;
       case 'ambulance': // Add this case
-        return <AmbulanceBooking />;
+        return <AmbulanceBooking onModalStateChange={setIsModalOpen} />;
       case 'beds':
         return <Beds />;
       default:
@@ -148,7 +149,7 @@ const Dashboard = () => {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0">
         {/* Header */}
-        <header className="bg-white/70 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-20">
+        <header className={`bg-white/70 backdrop-blur-xl border-b border-gray-100 sticky top-0 ${isModalOpen ? 'z-0' : 'z-20'}`}>
           <div className="flex items-center justify-between p-6">
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}

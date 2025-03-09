@@ -38,9 +38,16 @@ const ambulanceSchema = new mongoose.Schema({
     type: String,
     enum: ['basic', 'advanced', 'icu'],
     default: 'basic'
+  },
+  currentBooking: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'AmbulanceBooking',
+    default: null
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true }
 });
 
 const Ambulance = mongoose.models.Ambulance || mongoose.model('Ambulance', ambulanceSchema);

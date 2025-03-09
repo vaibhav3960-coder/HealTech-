@@ -87,5 +87,12 @@ export async function middleware(request) {
 }
 
 export const config = {
-  matcher: ['/dashboard', '/signin', '/admin/:path*']
+  matcher: [
+    '/dashboard/:path*',
+    '/signin',
+    '/admin/:path*',
+    '/api/ambulances/:path*',
+    '/api/appointments/:path*',
+    '/api/medical-records/:path*'
+  ]
 };
