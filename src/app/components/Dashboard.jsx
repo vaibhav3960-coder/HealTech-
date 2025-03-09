@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { 
   FiHome, FiCalendar, FiUser, FiFileText, 
-  FiSettings, FiLogOut, FiMenu, FiX, FiTruck 
+  FiSettings, FiLogOut, FiMenu, FiX, FiTruck,
+  FiHeart // Add this import
 } from 'react-icons/fi';
 import { GiBed } from 'react-icons/gi';  // Add this import
 import Overview from './dashboard/Overview';
@@ -14,6 +15,7 @@ import MedicalRecords from './dashboard/MedicalRecords';
 import Profile from './dashboard/Profile';
 import Beds from './dashboard/Beds';
 import AmbulanceBooking from './patient/AmbulanceBooking'; // Add this import
+import BloodRequest from './dashboard/BloodRequest'; // Add this import
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 
@@ -74,6 +76,7 @@ const Dashboard = () => {
     { id: 'profile', label: 'My Profile', icon: FiUser },
     { id: 'records', label: 'Medical Records', icon: FiFileText },
     { id: 'ambulance', label: 'Ambulance', icon: FiTruck }, // Add this line
+    { id: 'blood-request', label: 'Blood Request', icon: FiHeart }, // Add this item
     // { id: 'beds', label: 'Beds Status', icon: GiBed },
   ];
 
@@ -89,6 +92,8 @@ const Dashboard = () => {
         return <Profile dashboardData={dashboardData} />;
       case 'ambulance': // Add this case
         return <AmbulanceBooking onModalStateChange={setIsModalOpen} />;
+      case 'blood-request':
+        return <BloodRequest />;
       case 'beds':
         return <Beds />;
       default:
@@ -148,8 +153,9 @@ const Dashboard = () => {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0">
-        {/* Header */}
-        <header className={`bg-white/70 backdrop-blur-xl border-b border-gray-100 sticky top-0 ${isModalOpen ? 'z-0' : 'z-20'}`}>
+        {/* Header - Updated z-index */}
+        <header className={`bg-white/70 backdrop-blur-xl border-b border-gray-100 sticky top-0 
+                          ${isModalOpen ? 'z-0' : 'z-20'}`}>
           <div className="flex items-center justify-between p-6">
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}

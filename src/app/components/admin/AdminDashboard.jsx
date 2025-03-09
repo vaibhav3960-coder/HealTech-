@@ -6,7 +6,7 @@ import {
   FiHome, FiUsers, FiCalendar, FiUserPlus, 
   FiLogOut, FiMenu, FiX, FiSettings,
   FiPackage, FiMonitor, FiFileText, FiPieChart,
-  FiTruck, FiChevronDown
+  FiTruck, FiChevronDown, FiHeart // Add FiHeart for blood bank
 } from 'react-icons/fi';
 import { GiBed } from 'react-icons/gi'; // Using GiBed instead of FiBed which doesn't exist
 import AdminOverview from './AdminOverview';
@@ -19,6 +19,8 @@ import MedicalRecords from './MedicalRecords';
 import Analytics from './Analytics';
 import AmbulanceManagement from './AmbulanceManagement'; // Add this import
 import AmbulanceStatus from './AmbulanceStatus'; // Add this import
+import BloodInventoryManagement from './BloodInventoryManagement'; // Add this import
+import BloodRequestManagement from './BloodRequestManagement'; // Add this import
 
 const AdminDashboard = () => {
   const router = useRouter();
@@ -61,6 +63,15 @@ const AdminDashboard = () => {
         { id: 'ambulance-status', label: 'Status & Tracking' }
       ]
     },
+    { 
+      id: 'blood-bank', 
+      label: 'Blood Bank', 
+      icon: FiHeart,
+      subItems: [
+        { id: 'blood-inventory', label: 'Blood Inventory' },
+        { id: 'blood-requests', label: 'Blood Requests' }
+      ]
+    },
   ];
 
   const renderContent = () => {
@@ -85,6 +96,10 @@ const AdminDashboard = () => {
         return <AmbulanceManagement onModalStateChange={setIsModalOpen} />;
       case 'ambulance-status':
         return <AmbulanceStatus />;
+      case 'blood-inventory':
+        return <BloodInventoryManagement onModalStateChange={setIsModalOpen} />;
+      case 'blood-requests':
+        return <BloodRequestManagement onModalStateChange={setIsModalOpen} />;
       default:
         return <AdminOverview />;
     }
