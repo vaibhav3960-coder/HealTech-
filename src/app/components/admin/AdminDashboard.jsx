@@ -21,6 +21,7 @@ import AmbulanceManagement from './AmbulanceManagement'; // Add this import
 import AmbulanceStatus from './AmbulanceStatus'; // Add this import
 import BloodInventoryManagement from './BloodInventoryManagement'; // Add this import
 import BloodRequestManagement from './BloodRequestManagement'; // Add this import
+import MedicineReceipts from './MedicineReceipts';  // Add this import
 
 const AdminDashboard = () => {
   const router = useRouter();
@@ -52,6 +53,7 @@ const AdminDashboard = () => {
     { id: 'appointments', label: 'Appointments', icon: FiCalendar },
     { id: 'medical-records', label: 'Medical Records', icon: FiFileText }, // Add this line
     { id: 'inventory', label: 'Inventory', icon: FiPackage },
+    { id: 'medicine-receipts', label: 'Medicine Receipts', icon: FiFileText }, // Add this line
     { id: 'analytics', label: 'Analytics', icon: FiPieChart }, // Add this line
     { id: 'beds', label: 'Bed Management', icon: GiBed }, // Updated to use GiBed
     { 
@@ -88,6 +90,8 @@ const AdminDashboard = () => {
         return <MedicalRecords onModalStateChange={setIsModalOpen} />;
       case 'inventory':
         return <InventoryManagement onModalStateChange={setIsModalOpen} />;
+      case 'medicine-receipts':
+        return <MedicineReceipts onModalStateChange={setIsModalOpen} />;
       case 'analytics':
         return <Analytics onModalStateChange={setIsModalOpen} />;
       case 'beds':

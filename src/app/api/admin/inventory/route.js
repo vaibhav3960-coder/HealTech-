@@ -36,13 +36,24 @@ export async function GET(request) {
 
     await dbConnect();
     
-    // Add category filter
+    // Get query parameters
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category');
     
-    const query = category ? { category } : {};
+    // Build query
+    let query = {};
+    if (category) {
+      query.category = category;
+      // If specifically looking for medicines, ensure they have price and quantity
+      if (category === 'Medicine') {
+        query.price = { $gt: 0 };
+        query.quantity = { $gt: 0 };
+      }
+    }
+
     const items = await Inventory.find(query)
-      .sort({ createdAt: -1 })
+      .select('name category quantity price unit') // Only select needed fields
+      .sort({ name: 1 })
       .lean();
     
     return NextResponse.json(items);
