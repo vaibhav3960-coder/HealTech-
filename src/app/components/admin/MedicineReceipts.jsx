@@ -4,7 +4,6 @@ import { motion } from 'framer-motion';
 import { FiPlus, FiDownload, FiTrash, FiClock } from 'react-icons/fi';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
-import html2pdf from 'html2pdf.js';
 
 const MedicineReceipts = () => {
   const [medicines, setMedicines] = useState([]);
@@ -128,120 +127,128 @@ const MedicineReceipts = () => {
     html2pdf().from(element).set(opt).save();
   };
 
-  const downloadReceipt = (receipt) => {
-    // Create receipt HTML with adjusted styling
-    const receiptHTML = `
-      <div style="padding: 20px; max-width: 700px; margin: 0 auto; font-family: Arial, sans-serif;">
-        <!-- Header -->
-        <div style="text-align: center; margin-bottom: 20px;">
-          <img src="/images/hospital-logo.png" style="width: 100px; margin-bottom: 15px;" />
-          <h2 style="color: #1a365d; margin: 0; font-size: 20px;">HMS Hospital</h2>
-          <p style="color: #4a5568; margin: 3px 0; font-size: 12px;">ISO 9001:2015 Certified Institution</p>
-          <p style="color: #4a5568; margin: 3px 0; font-size: 12px;">123 Healthcare Avenue, Medical District</p>
-          <p style="color: #4a5568; margin: 3px 0; font-size: 12px;">Phone: (555) 123-4567</p>
-        </div>
-
-        <!-- Receipt Title -->
-        <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="color: #1a365d; font-size: 22px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">
-            Medical Receipt
-          </h1>
-        </div>
-
-        <!-- Receipt Details -->
-        <div style="margin-bottom: 20px; display: flex; justify-content: space-between; font-size: 12px;">
-          <div>
-            <p style="margin: 3px 0;"><strong>Receipt Number:</strong> ${receipt.receiptNumber}</p>
-            <p style="margin: 3px 0;"><strong>Patient Name:</strong> ${receipt.patientName}</p>
+  const downloadReceipt = async (receipt) => {
+    try {
+      // Dynamically import html2pdf.js only when needed
+      const html2pdf = (await import('html2pdf.js')).default;
+      
+      // Create receipt HTML with adjusted styling
+      const receiptHTML = `
+        <div style="padding: 20px; max-width: 700px; margin: 0 auto; font-family: Arial, sans-serif;">
+          <!-- Header -->
+          <div style="text-align: center; margin-bottom: 20px;">
+            <img src="/images/hospital-logo.png" style="width: 100px; margin-bottom: 15px;" />
+            <h2 style="color: #1a365d; margin: 0; font-size: 20px;">HMS Hospital</h2>
+            <p style="color: #4a5568; margin: 3px 0; font-size: 12px;">ISO 9001:2015 Certified Institution</p>
+            <p style="color: #4a5568; margin: 3px 0; font-size: 12px;">123 Healthcare Avenue, Medical District</p>
+            <p style="color: #4a5568; margin: 3px 0; font-size: 12px;">Phone: (555) 123-4567</p>
           </div>
-          <div style="text-align: right;">
-            <p style="margin: 3px 0;"><strong>Date:</strong> ${new Date(receipt.date).toLocaleDateString()}</p>
-            <p style="margin: 3px 0;"><strong>Time:</strong> ${new Date(receipt.date).toLocaleTimeString()}</p>
-          </div>
-        </div>
 
-        <!-- Items Table -->
-        <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 12px;">
-          <thead>
-            <tr style="background-color: #2c5282; color: white;">
-              <th style="padding: 8px; text-align: left; border: 1px solid #e2e8f0;">Item Description</th>
-              <th style="padding: 8px; text-align: center; border: 1px solid #e2e8f0;">Quantity</th>
-              <th style="padding: 8px; text-align: right; border: 1px solid #e2e8f0;">Unit Price</th>
-              <th style="padding: 8px; text-align: right; border: 1px solid #e2e8f0;">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${receipt.items.map((item, index) => `
-              <tr style="background-color: ${index % 2 === 0 ? '#f7fafc' : '#fff'}">
-                <td style="padding: 8px; border: 1px solid #e2e8f0;">${item.name}</td>
-                <td style="padding: 8px; text-align: center; border: 1px solid #e2e8f0;">${item.quantity}</td>
-                <td style="padding: 8px; text-align: right; border: 1px solid #e2e8f0;">₹${item.unitPrice.toFixed(2)}</td>
-                <td style="padding: 8px; text-align: right; border: 1px solid #e2e8f0;">₹${item.total.toFixed(2)}</td>
+          <!-- Receipt Title -->
+          <div style="text-align: center; margin-bottom: 20px;">
+            <h1 style="color: #1a365d; font-size: 22px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px;">
+              Medical Receipt
+            </h1>
+          </div>
+
+          <!-- Receipt Details -->
+          <div style="margin-bottom: 20px; display: flex; justify-content: space-between; font-size: 12px;">
+            <div>
+              <p style="margin: 3px 0;"><strong>Receipt Number:</strong> ${receipt.receiptNumber}</p>
+              <p style="margin: 3px 0;"><strong>Patient Name:</strong> ${receipt.patientName}</p>
+            </div>
+            <div style="text-align: right;">
+              <p style="margin: 3px 0;"><strong>Date:</strong> ${new Date(receipt.date).toLocaleDateString()}</p>
+              <p style="margin: 3px 0;"><strong>Time:</strong> ${new Date(receipt.date).toLocaleTimeString()}</p>
+            </div>
+          </div>
+
+          <!-- Items Table -->
+          <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 12px;">
+            <thead>
+              <tr style="background-color: #2c5282; color: white;">
+                <th style="padding: 8px; text-align: left; border: 1px solid #e2e8f0;">Item Description</th>
+                <th style="padding: 8px; text-align: center; border: 1px solid #e2e8f0;">Quantity</th>
+                <th style="padding: 8px; text-align: right; border: 1px solid #e2e8f0;">Unit Price</th>
+                <th style="padding: 8px; text-align: right; border: 1px solid #e2e8f0;">Total</th>
               </tr>
-            `).join('')}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              ${receipt.items.map((item, index) => `
+                <tr style="background-color: ${index % 2 === 0 ? '#f7fafc' : '#fff'}">
+                  <td style="padding: 8px; border: 1px solid #e2e8f0;">${item.name}</td>
+                  <td style="padding: 8px; text-align: center; border: 1px solid #e2e8f0;">${item.quantity}</td>
+                  <td style="padding: 8px; text-align: right; border: 1px solid #e2e8f0;">₹${item.unitPrice.toFixed(2)}</td>
+                  <td style="padding: 8px; text-align: right; border: 1px solid #e2e8f0;">₹${item.total.toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
 
-        <!-- Summary -->
-        <div style="margin-left: auto; width: 250px; margin-bottom: 30px; font-size: 12px;">
-          <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e2e8f0;">
-            <span style="color: #4a5568;">Subtotal:</span>
-            <span style="font-weight: 500;">₹${receipt.subtotal.toFixed(2)}</span>
+          <!-- Summary -->
+          <div style="margin-left: auto; width: 250px; margin-bottom: 30px; font-size: 12px;">
+            <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e2e8f0;">
+              <span style="color: #4a5568;">Subtotal:</span>
+              <span style="font-weight: 500;">₹${receipt.subtotal.toFixed(2)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e2e8f0;">
+              <span style="color: #4a5568;">GST (12%):</span>
+              <span style="font-weight: 500;">₹${receipt.tax.toFixed(2)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 2px solid #2c5282;">
+              <span style="font-weight: bold; color: #1a365d;">Total Amount:</span>
+              <span style="font-weight: bold; color: #2c5282;">₹${receipt.total.toFixed(2)}</span>
+            </div>
           </div>
-          <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e2e8f0;">
-            <span style="color: #4a5568;">GST (12%):</span>
-            <span style="font-weight: 500;">₹${receipt.tax.toFixed(2)}</span>
+
+          <!-- Footer -->
+          <div style="margin-top: 30px; text-align: center; color: #4a5568; border-top: 1px solid #e2e8f0; padding-top: 15px; font-size: 11px;">
+            <p style="margin: 3px 0;">Thank you for choosing HMS Hospital</p>
+            <p style="margin: 3px 0;">For any queries, please contact our billing department</p>
+            <p style="margin: 3px 0;">Phone: (555) 123-4567 | Email: billing@hmshospital.com</p>
           </div>
-          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 2px solid #2c5282;">
-            <span style="font-weight: bold; color: #1a365d;">Total Amount:</span>
-            <span style="font-weight: bold; color: #2c5282;">₹${receipt.total.toFixed(2)}</span>
+
+          <!-- Terms -->
+          <div style="margin-top: 15px; font-size: 10px; color: #718096;">
+            <p style="margin: 2px 0;">* This is a computer-generated receipt and does not require a signature</p>
+            <p style="margin: 2px 0;">* Please retain this receipt for your records</p>
           </div>
         </div>
+      `;
 
-        <!-- Footer -->
-        <div style="margin-top: 30px; text-align: center; color: #4a5568; border-top: 1px solid #e2e8f0; padding-top: 15px; font-size: 11px;">
-          <p style="margin: 3px 0;">Thank you for choosing HMS Hospital</p>
-          <p style="margin: 3px 0;">For any queries, please contact our billing department</p>
-          <p style="margin: 3px 0;">Phone: (555) 123-4567 | Email: billing@hmshospital.com</p>
-        </div>
+      // Create a temporary container
+      const element = document.createElement('div');
+      element.innerHTML = receiptHTML;
+      document.body.appendChild(element);
 
-        <!-- Terms -->
-        <div style="margin-top: 15px; font-size: 10px; color: #718096;">
-          <p style="margin: 2px 0;">* This is a computer-generated receipt and does not require a signature</p>
-          <p style="margin: 2px 0;">* Please retain this receipt for your records</p>
-        </div>
-      </div>
-    `;
+      // Generate PDF with adjusted options
+      const opt = {
+        margin: [0.3, 0.3],
+        filename: `HMS_Receipt_${receipt.receiptNumber}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { 
+          scale: 2,
+          letterRendering: true,
+          useCORS: true,
+          scrollY: 0
+        },
+        jsPDF: { 
+          unit: 'in', 
+          format: 'a4', 
+          orientation: 'portrait',
+          compress: true,
+          putOnlyUsedFonts: true
+        },
+        pagebreak: { mode: 'avoid-all' }
+      };
 
-    // Create a temporary container
-    const element = document.createElement('div');
-    element.innerHTML = receiptHTML;
-    document.body.appendChild(element);
-
-    // Generate PDF with adjusted options
-    const opt = {
-      margin: [0.3, 0.3],
-      filename: `HMS_Receipt_${receipt.receiptNumber}.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { 
-        scale: 2,
-        letterRendering: true,
-        useCORS: true,
-        scrollY: 0
-      },
-      jsPDF: { 
-        unit: 'in', 
-        format: 'a4', 
-        orientation: 'portrait',
-        compress: true,
-        putOnlyUsedFonts: true
-      },
-      pagebreak: { mode: 'avoid-all' }
-    };
-
-    html2pdf().from(element).set(opt).save().then(() => {
-      document.body.removeChild(element);
-    });
+      html2pdf().from(element).set(opt).save().then(() => {
+        document.body.removeChild(element);
+      });
+    } catch (error) {
+      console.error('PDF generation error:', error);
+      toast.error('Failed to generate PDF');
+    }
   };
 
   return (
