@@ -16,6 +16,8 @@ export default function AppointmentManagement() {
   const [showBedStatusModal, setShowBedStatusModal] = useState(false);
   const [bedStats, setBedStats] = useState(null);
   const [showPatientBedModal, setShowPatientBedModal] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [appointmentsPerPage] = useState(20);
 
   useEffect(() => {
     fetchAppointments();
@@ -109,6 +111,15 @@ export default function AppointmentManagement() {
     } catch (error) {
       toast.error(error.response?.data?.error || 'Failed to approve appointment');
     }
+  };
+
+  const indexOfLastAppointment = currentPage * appointmentsPerPage;
+  const indexOfFirstAppointment = indexOfLastAppointment - appointmentsPerPage;
+  const currentAppointments = appointments.slice(indexOfFirstAppointment, indexOfLastAppointment);
+  const totalPages = Math.ceil(appointments.length / appointmentsPerPage);
+
+  const paginate = (pageNumber) => {
+    setCurrentPage(pageNumber);
   };
 
   const AppointmentModal = ({ appointment, onClose }) => {
@@ -352,168 +363,213 @@ export default function AppointmentManagement() {
           <div className="animate-spin h-8 w-8 border-b-2 border-blue-600 rounded-full" />
         </div>
       ) : (
-        <div className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-white/10">
-              <thead>
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Patient</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Type</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Symptoms</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Doctor</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/10">
-                {appointments.map((appointment) => (
-                  <tr key={appointment._id} className="hover:bg-gray-700/50">
-                    <td className="px-6 py-4">
-                      {appointment.patientId ? (
-                        <>
-                          <div className="text-sm font-medium text-gray-100">
-                            {appointment.patientId.fullName || 'No Name'}
-                          </div>
-                          <div className="text-sm text-gray-400">
-                            {appointment.patientId.email || 'No Email'}
-                          </div>
-                          <div className="text-xs text-gray-500 mt-1">
-                            Phone: {appointment.patientId.phone || 'N/A'}
-                          </div>
-                          <div className="text-xs text-gray-400">
-                            ID: {appointment.patientId._id}
-                          </div>
-                        </>
-                      ) : (
-                        <div className="text-sm text-gray-500 italic bg-yellow-50 p-2 rounded">
-                          ⚠️ Patient data unavailable - Please check database
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-sm text-gray-100 capitalize">{appointment.type}</div>
-                      <div className="text-xs text-gray-400">
-                        {new Date(appointment.timeSlot).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric'
-                        })}
-                      </div>
-                      <div className="text-xs text-gray-400">
-                        {new Date(appointment.timeSlot).toLocaleTimeString('en-US', {
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="max-w-xs">
-                        {appointment.symptoms && appointment.symptoms.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {appointment.symptoms.map((symptom, index) => (
-                              <span
-                                key={index}
-                                className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
-                              >
-                                {symptom}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="text-gray-400 text-sm">No symptoms listed</span>
-                        )}
-                        {appointment.reason && (
-                          <div className="mt-1 text-sm text-gray-600">
-                            Reason: {appointment.reason}
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center space-x-2">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium 
-                          ${appointment.status === 'approved' ? 'bg-green-100 text-green-800' : 
-                            appointment.status === 'cancelled' ? 'bg-red-100 text-red-800' : 
-                            'bg-blue-100 text-blue-800'}`}
-                        >
-                          {appointment.status}
-                        </span>
-                        {/* Add bed info button */}
-                        {appointment.bedAssigned && (
-                          <button
-                            onClick={() => {
-                              setSelectedAppointment(appointment);
-                              setShowPatientBedModal(true);
-                            }}
-                            className="p-1 hover:bg-gray-700 rounded"
-                            title="View Bed Details"
-                          >
-                            <GiBed className="h-4 w-4 text-blue-400" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-sm text-gray-100">
-                        {appointment.doctorId ? `${appointment.doctorId.name}` : 'Not assigned'}
-                      </div>
-                      {appointment.doctorId && (
-                        <div className="text-xs text-gray-400">
-                          {appointment.doctorId.specialization}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 text-sm font-medium">
-                      <div className="flex items-center space-x-3">
-                        {appointment?.status === 'approved' && !appointment.bedAssigned && (
-                          <button
-                            onClick={() => {
-                              setSelectedAppointment(appointment);
-                              setShowBedModal(true);
-                            }}
-                            className="text-green-600 hover:text-green-900"
-                            title="Assign Bed"
-                          >
-                            <GiBed className="h-5 w-5" />
-                          </button>
-                        )}
-                        {appointment?.status !== 'cancelled' && appointment?.status !== 'completed' && (
-                          <>
-                            {appointment?.status === 'pending' && (
-                              <button
-                                onClick={() => {
-                                  setSelectedAppointment(appointment);
-                                  setShowModal(true);
-                                }}
-                                className="text-blue-600 hover:text-blue-900"
-                                title="Approve Appointment"
-                              >
-                                <FiCheck className="h-5 w-5" />
-                              </button>
-                            )}
-                            <button
-                              onClick={() => handleStatusChange(appointment._id, 'cancelled')}
-                              className="text-red-600 hover:text-red-900"
-                            >
-                              <FiX className="h-5 w-5" />
-                            </button>
-                            {appointment?.status === 'approved' && (
-                              <button
-                                onClick={() => handleStatusChange(appointment._id, 'completed')}
-                                className="text-green-600 hover:text-green-900"
-                              >
-                                <FiCheck className="h-5 w-5" />
-                              </button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </td>
+        <div className="space-y-4">
+          <div className="bg-gray-800/50 backdrop-blur-xl border border-white/10 rounded-xl">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-white/10">
+                <thead>
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Patient</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Type</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Symptoms</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Status</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Doctor</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-white/10">
+                  {currentAppointments.map((appointment) => (
+                    <tr key={appointment._id} className="hover:bg-gray-700/50">
+                      <td className="px-6 py-4">
+                        {appointment.patientId ? (
+                          <>
+                            <div className="text-sm font-medium text-gray-100">
+                              {appointment.patientId.fullName || 'No Name'}
+                            </div>
+                            <div className="text-sm text-gray-400">
+                              {appointment.patientId.email || 'No Email'}
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                              Phone: {appointment.patientId.phone || 'N/A'}
+                            </div>
+                            <div className="text-xs text-gray-400">
+                              ID: {appointment.patientId._id}
+                            </div>
+                          </>
+                        ) : (
+                          <div className="text-sm text-gray-500 italic bg-yellow-50 p-2 rounded">
+                            ⚠️ Patient data unavailable - Please check database
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm text-gray-100 capitalize">{appointment.type}</div>
+                        <div className="text-xs text-gray-400">
+                          {new Date(appointment.timeSlot).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
+                          })}
+                        </div>
+                        <div className="text-xs text-gray-400">
+                          {new Date(appointment.timeSlot).toLocaleTimeString('en-US', {
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="max-w-xs">
+                          {appointment.symptoms && appointment.symptoms.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {appointment.symptoms.map((symptom, index) => (
+                                <span
+                                  key={index}
+                                  className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800"
+                                >
+                                  {symptom}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-gray-400 text-sm">No symptoms listed</span>
+                          )}
+                          {appointment.reason && (
+                            <div className="mt-1 text-sm text-gray-600">
+                              Reason: {appointment.reason}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center space-x-2">
+                          <span className={`px-2 py-1 rounded-full text-xs font-medium 
+                            ${appointment.status === 'approved' ? 'bg-green-100 text-green-800' : 
+                              appointment.status === 'cancelled' ? 'bg-red-100 text-red-800' : 
+                              'bg-blue-100 text-blue-800'}`}
+                          >
+                            {appointment.status}
+                          </span>
+                          {/* Add bed info button */}
+                          {appointment.bedAssigned && (
+                            <button
+                              onClick={() => {
+                                setSelectedAppointment(appointment);
+                                setShowPatientBedModal(true);
+                              }}
+                              className="p-1 hover:bg-gray-700 rounded"
+                              title="View Bed Details"
+                            >
+                              <GiBed className="h-4 w-4 text-blue-400" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="text-sm text-gray-100">
+                          {appointment.doctorId ? `${appointment.doctorId.name}` : 'Not assigned'}
+                        </div>
+                        {appointment.doctorId && (
+                          <div className="text-xs text-gray-400">
+                            {appointment.doctorId.specialization}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-sm font-medium">
+                        <div className="flex items-center space-x-3">
+                          {appointment?.status === 'approved' && !appointment.bedAssigned && (
+                            <button
+                              onClick={() => {
+                                setSelectedAppointment(appointment);
+                                setShowBedModal(true);
+                              }}
+                              className="text-green-600 hover:text-green-900"
+                              title="Assign Bed"
+                            >
+                              <GiBed className="h-5 w-5" />
+                            </button>
+                          )}
+                          {appointment?.status !== 'cancelled' && appointment?.status !== 'completed' && (
+                            <>
+                              {appointment?.status === 'pending' && (
+                                <button
+                                  onClick={() => {
+                                    setSelectedAppointment(appointment);
+                                    setShowModal(true);
+                                  }}
+                                  className="text-blue-600 hover:text-blue-900"
+                                  title="Approve Appointment"
+                                >
+                                  <FiCheck className="h-5 w-5" />
+                                </button>
+                              )}
+                              <button
+                                onClick={() => handleStatusChange(appointment._id, 'cancelled')}
+                                className="text-red-600 hover:text-red-900"
+                              >
+                                <FiX className="h-5 w-5" />
+                              </button>
+                              {appointment?.status === 'approved' && (
+                                <button
+                                  onClick={() => handleStatusChange(appointment._id, 'completed')}
+                                  className="text-green-600 hover:text-green-900"
+                                >
+                                  <FiCheck className="h-5 w-5" />
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
+
+          {/* Add pagination controls */}
+          {totalPages > 1 && (
+            <div className="flex justify-center items-center space-x-2 py-4">
+              <button
+                onClick={() => paginate(currentPage - 1)}
+                disabled={currentPage === 1}
+                className={`px-3 py-1 rounded-lg ${
+                  currentPage === 1
+                    ? 'bg-gray-700/50 text-gray-500 cursor-not-allowed'
+                    : 'bg-gray-800/50 text-gray-300 hover:bg-gray-700/50'
+                } border border-white/10`}
+              >
+                Previous
+              </button>
+              
+              {[...Array(totalPages)].map((_, index) => (
+                <button
+                  key={index + 1}
+                  onClick={() => paginate(index + 1)}
+                  className={`px-3 py-1 rounded-lg ${
+                    currentPage === index + 1
+                      ? 'bg-violet-600 text-white'
+                      : 'bg-gray-800/50 text-gray-300 hover:bg-gray-700/50'
+                  } border border-white/10`}
+                >
+                  {index + 1}
+                </button>
+              ))}
+              
+              <button
+                onClick={() => paginate(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className={`px-3 py-1 rounded-lg ${
+                  currentPage === totalPages
+                    ? 'bg-gray-700/50 text-gray-500 cursor-not-allowed'
+                    : 'bg-gray-800/50 text-gray-300 hover:bg-gray-700/50'
+                } border border-white/10`}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       )}
 
