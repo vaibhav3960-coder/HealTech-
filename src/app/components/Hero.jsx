@@ -91,9 +91,9 @@ const Hero = () => {
               Providing world-class medical care with advanced technology and experienced healthcare professionals.
             </p>
             <div className="flex gap-4">
-              <Link href="/signin">
+              <Link href="/dashboard">
                 <button className="bg-white text-blue-900 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50">
-                  Find a Doctor
+                  Book an Appointment
                 </button>
               </Link>
               <button className="bg-red-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-700">

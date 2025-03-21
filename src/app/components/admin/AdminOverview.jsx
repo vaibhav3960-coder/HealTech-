@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FiUsers, FiUserPlus, FiCalendar, FiClock, FiFileText } from 'react-icons/fi';
+import { FiUsers, FiUserPlus, FiCalendar, FiClock, FiFileText, FiTruck } from 'react-icons/fi';
 import axios from 'axios';
 
 const AdminOverview = () => {
@@ -86,22 +86,41 @@ const AdminOverview = () => {
             >
               <div className="flex items-center space-x-3">
                 <div className="h-10 w-10 rounded-full bg-violet-500/20 flex items-center justify-center text-violet-400">
-                  <FiCalendar className="h-5 w-5" />
+                  {activity.type === 'ambulance' ? (
+                    <FiTruck className="h-5 w-5" />
+                  ) : (
+                    <FiCalendar className="h-5 w-5" />
+                  )}
                 </div>
                 <div>
-                  <p className="font-medium text-gray-100">
-                    Appointment: {activity.patient}
-                  </p>
-                  <p className="text-sm text-gray-400">
-                    Doctor: {activity.doctor}
-                  </p>
+                  {activity.type === 'ambulance' ? (
+                    <>
+                      <p className="font-medium text-gray-100">
+                        Ambulance Booking: {activity.patient}
+                      </p>
+                      <p className="text-sm text-gray-400">
+                        Vehicle: {activity.vehicleNumber}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-medium text-gray-100">
+                        {activity.patient}
+                      </p>
+                      <p className="text-sm text-gray-400">
+                        {activity.doctor}
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
               <span className={`px-3 py-1 rounded-full text-sm ${
                 activity.status === 'pending' 
                   ? 'bg-yellow-900/50 text-yellow-400'
-                  : activity.status === 'approved'
+                  : activity.status === 'approved' || activity.status === 'completed'
                   ? 'bg-green-900/50 text-green-400'
+                  : activity.status === 'in_progress' || activity.status === 'on_duty'
+                  ? 'bg-blue-900/50 text-blue-400'
                   : 'bg-violet-900/50 text-violet-400'
               }`}>
                 {activity.status}
