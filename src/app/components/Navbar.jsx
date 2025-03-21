@@ -1,37 +1,61 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiMenu, FiX } from 'react-icons/fi';
+import { useRouter } from 'next/navigation';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userData, setUserData] = useState(null);
+  const [showUserMenu, setShowUserMenu] = useState(false);
+  const userMenuRef = useRef(null);
+  const router = useRouter();
 
   useEffect(() => {
-    const controlNavbar = () => {
-      if (typeof window !== 'undefined') {
-        // Hide navbar when scrolling down, show when scrolling up
-        if (window.scrollY > lastScrollY && window.scrollY > 100) { // Scrolling down & past 100px
-          setIsVisible(false);
-        } else { // Scrolling up or at top
-          setIsVisible(true);
-        }
-
-        setLastScrollY(window.scrollY);
+    const checkAuth = async () => {
+      try {
+        const response = await fetch('/api/check-auth');
+        const data = await response.json();
+        setIsAuthenticated(data.authenticated);
+        setUserData(data.user);
+      } catch (error) {
+        console.error('Auth check failed:', error);
+        setIsAuthenticated(false);
       }
     };
 
-    if (typeof window !== 'undefined') {
-      window.addEventListener('scroll', controlNavbar);
+    checkAuth();
+  }, []);
 
-      // Cleanup
-      return () => {
-        window.removeEventListener('scroll', controlNavbar);
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setShowUserMenu(false);
       }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleSignOut = async () => {
+    try {
+      await fetch('/api/signout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      setIsAuthenticated(false);
+      setUserData(null);
+      router.push('/signin');
+      router.refresh();
+    } catch (error) {
+      console.error('Sign out error:', error);
     }
-  }, [lastScrollY]);
+  };
 
   const scrollToSection = (sectionId) => {
     setIsOpen(false);
@@ -65,6 +89,57 @@ const Navbar = () => {
     if (item.isScroll) {
       scrollToSection(item.href);
     }
+  };
+
+  const renderAuthButton = () => {
+    if (isAuthenticated) {
+      return (
+        <div className="relative" ref={userMenuRef}>
+          <button
+            onClick={() => setShowUserMenu(!showUserMenu)}
+            className="h-10 w-10 rounded-full bg-gradient-to-r from-blue-600 to-violet-600 
+                     flex items-center justify-center text-white font-medium"
+          >
+            {userData?.fullname?.[0] || 'U'}
+          </button>
+          
+          {showUserMenu && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-1 border border-gray-100"
+            >
+              <button
+                onClick={() => router.push('/dashboard')}
+                className="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50"
+              >
+                Dashboard
+              </button>
+              <button
+                onClick={handleSignOut}
+                className="w-full text-left px-4 py-2 text-red-600 hover:bg-red-50"
+              >
+                Sign Out
+              </button>
+            </motion.div>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <Link href="/signin">
+        <motion.button
+          whileHover={{ scale: 1.05, boxShadow: "0 0 20px rgba(37, 99, 235, 0.2)" }}
+          whileTap={{ scale: 0.95 }}
+          className="bg-gradient-to-r from-blue-600 to-violet-600 text-white px-6 py-2 rounded-xl
+                   hover:shadow-lg transition-all"
+        >
+          Sign In
+        </motion.button>
+      </Link>
+    );
   };
 
   return (
@@ -111,16 +186,7 @@ const Navbar = () => {
                 </Link>
               )
             ))}
-            <Link href="/signin">
-              <motion.button
-                whileHover={{ scale: 1.05, boxShadow: "0 0 20px rgba(37, 99, 235, 0.2)" }}
-                whileTap={{ scale: 0.95 }}
-                className="bg-gradient-to-r from-blue-600 to-violet-600 text-white px-6 py-2 rounded-xl
-                         hover:shadow-lg transition-all"
-              >
-                Sign In
-              </motion.button>
-            </Link>
+            {renderAuthButton()}
           </div>
 
           {/* Mobile Menu Button */}
@@ -164,16 +230,18 @@ const Navbar = () => {
                     </Link>
                   )
                 ))}
-                <Link href="/signin">
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="w-full bg-gradient-to-r from-blue-600 to-violet-600 text-white px-6 py-3 
-                             rounded-xl hover:shadow-lg transition-all"
-                  >
-                    Sign In
-                  </motion.button>
-                </Link>
+                {!isAuthenticated && (
+                  <Link href="/signin">
+                    <motion.button
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="w-full bg-gradient-to-r from-blue-600 to-violet-600 text-white px-6 py-3 
+                               rounded-xl hover:shadow-lg transition-all"
+                    >
+                      Sign In
+                    </motion.button>
+                  </Link>
+                )}
               </div>
             </div>
           </motion.div>

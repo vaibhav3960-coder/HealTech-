@@ -33,7 +33,7 @@ const Signin = () => {
       }
 
       toast.success('Signed in successfully!');
-      router.push('/dashboard');
+      router.push('/');  // Changed from '/dashboard' to '/'
       router.refresh();
     } catch (error) {
       console.error('Sign in error:', error);

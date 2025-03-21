@@ -11,11 +11,11 @@ export async function middleware(request) {
       try {
         const secret = new TextEncoder().encode(process.env.JWT_SECRET);
         const { payload } = await jose.jwtVerify(token, secret);
-        // Only redirect to dashboard if not an admin
-        if (!['admin', 'superadmin'].includes(payload.role)) {
-          return NextResponse.redirect(new URL('/dashboard', request.url));
+        // Only redirect to admin if admin role
+        if (['admin', 'superadmin'].includes(payload.role)) {
+          return NextResponse.redirect(new URL('/admin', request.url));
         }
-        return NextResponse.redirect(new URL('/admin', request.url));
+        return NextResponse.redirect(new URL('/', request.url));
       } catch (error) {
         return NextResponse.next();
       }
