@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
@@ -461,6 +461,68 @@ const Hero = () => {
                 <FiArrowRight />
               </motion.div>
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Find Us Here Section */}
+      <section id="location" className="py-20 bg-white">
+        <div className="container mx-auto px-6">
+          <h2 className="text-4xl font-bold text-center mb-4">Find Us Here</h2>
+          <p className="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
+            Visit us at our state-of-the-art facility. We're conveniently located in the heart of the city.
+          </p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-6">
+              <div className="bg-gray-50 p-6 rounded-xl">
+                <h3 className="text-xl font-bold text-blue-900 mb-4">Hospital Address</h3>
+                <div className="space-y-4">
+                  <p className="flex items-start space-x-3">
+                    <FiMapPin className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+                    <span className="text-gray-600">
+                      123 Healthcare Street,<br />
+                      Medical City, MC 12345
+                    </span>
+                  </p>
+                  <p className="flex items-center space-x-3">
+                    <FiPhone className="w-6 h-6 text-blue-600" />
+                    <span className="text-gray-600">+1 (555) 123-4567</span>
+                  </p>
+                  <p className="flex items-center space-x-3">
+                    <FiMail className="w-6 h-6 text-blue-600" />
+                    <span className="text-gray-600">support@hms.com</span>
+                  </p>
+                </div>
+              </div>
+              
+              <div className="bg-gray-50 p-6 rounded-xl">
+                <h3 className="text-xl font-bold text-blue-900 mb-4">Hours of Operation</h3>
+                <div className="space-y-3">
+                  <p className="flex items-center justify-between">
+                    <span className="text-gray-600">Monday - Friday:</span>
+                    <span className="font-semibold">8:00 AM - 8:00 PM</span>
+                  </p>
+                  <p className="flex items-center justify-between">
+                    <span className="text-gray-600">Saturday:</span>
+                    <span className="font-semibold">9:00 AM - 6:00 PM</span>
+                  </p>
+                  <p className="flex items-center justify-between">
+                    <span className="text-gray-600">Sunday:</span>
+                    <span className="font-semibold">10:00 AM - 4:00 PM</span>
+                  </p>
+                  <div className="pt-3 mt-3 border-t">
+                    <p className="text-blue-600 font-semibold">
+                      Emergency Care Available 24/7
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="h-[500px] rounded-xl overflow-hidden shadow-lg">
+            <iframe src="https://www.google.com/maps/d/u/0/embed?mid=1-hiGvMqzOrcMU8GAckChXrvVFChEO9A&ehbc=2E312F&noprof=1" width="640" height="480"></iframe>
+            </div>
           </div>
         </div>
       </section>
