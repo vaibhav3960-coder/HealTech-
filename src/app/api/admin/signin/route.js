@@ -9,8 +9,7 @@ export async function POST(req) {
         const { email, password } = await req.json();
 
         const user = await User.findOne({ email }).select('+password');
-        console.log('Found user:', user?.email, user?.role); // Debug log
-
+        
         if (!user || !['admin', 'superadmin'].includes(user.role)) {
             return NextResponse.json(
                 { error: 'Invalid credentials' },
@@ -26,15 +25,16 @@ export async function POST(req) {
             );
         }
 
-        // Create JWT using jose
+        // Create JWT with proper claims
         const secret = new TextEncoder().encode(process.env.JWT_SECRET);
         const token = await new jose.SignJWT({ 
             userId: user._id.toString(),
             role: user.role,
-            email: user.email
+            email: user.email,
+            iat: Math.floor(Date.now() / 1000),
+            exp: Math.floor(Date.now() / 1000) + (24 * 60 * 60), // 24 hours
         })
             .setProtectedHeader({ alg: 'HS256' })
-            .setExpirationTime('24h')
             .sign(secret);
 
         const response = NextResponse.json({
@@ -47,17 +47,19 @@ export async function POST(req) {
             }
         });
 
+        // Set cookie with proper attributes
         response.cookies.set({
             name: 'token',
             value: token,
             httpOnly: true,
             path: '/',
-            maxAge: 86400,
-            sameSite: 'lax',
             secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 24 * 60 * 60, // 24 hours in seconds
         });
 
         return response;
+
     } catch (error) {
         console.error('Signin error:', error);
         return NextResponse.json(

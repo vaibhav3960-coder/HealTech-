@@ -1,90 +1,147 @@
 import { NextResponse } from 'next/server';
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import dbConnect from "@/app/utils/mongodb";
 import User from "@/app/models/userSchema";
 import Doctor from "@/app/models/DoctorSchema";
 import Appointment from "@/app/models/AppointmentSchema";
 import MedicalRecord from "@/app/models/MedicalRecordSchema";
 import AmbulanceBooking from '@/app/models/AmbulanceBookingSchema';
+import { cookies } from 'next/headers';
+import * as jose from 'jose';
 
 export async function GET() {
     try {
-        await dbConnect();
+        // Get token from cookies
+        const cookieStore = cookies();
+        const token = cookieStore.get('token');
 
-        // Get total counts
-        const totalPatients = await User.countDocuments({role: 'patient'});
-        const totalDoctors = await Doctor.countDocuments();
-        const totalMedicalRecords = await MedicalRecord.countDocuments(); // Add this line
-        
-        // Get today's appointments
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        
-        const appointmentsToday = await Appointment.countDocuments({
-            timeSlot: {
-                $gte: today,
-                $lt: tomorrow
+        if (!token) {
+            return NextResponse.json(
+                { error: "No authentication token" },
+                { status: 401 }
+            );
+        }
+
+        try {
+            // Verify token
+            const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+            const { payload } = await jose.jwtVerify(token.value, secret);
+
+            // Verify admin role
+            if (!['admin', 'superadmin'].includes(payload.role)) {
+                return NextResponse.json(
+                    { error: "Unauthorized access" },
+                    { status: 401 }
+                );
             }
-        });
+        } catch (e) {
+            return NextResponse.json(
+                { error: "Invalid token" },
+                { status: 401 }
+            );
+        }
 
-        // Get pending appointment requests
-        const pendingRequests = await Appointment.countDocuments({ status: 'pending' });
+        // Connect to database
+        const db = await dbConnect();
+        if (!db) {
+            throw new Error("Database connection failed");
+        }
 
-        // Get recent appointments
-        const recentAppointments = await Appointment.find()
-            .sort({ createdAt: -1 })
-            .limit(3)
-            .populate('patientId', 'fullName')
-            .populate('doctorId', 'name');
+        // Initialize stats with default values
+        const stats = {
+            totalPatients: 0,
+            totalDoctors: 0,
+            appointmentsToday: 0,
+            pendingRequests: 0,
+            totalMedicalRecords: 0
+        };
 
-        // Get recent ambulance bookings
-        const recentAmbulanceBookings = await AmbulanceBooking.find()
-            .sort({ createdAt: -1 })
-            .limit(2)
-            .populate('patientId', 'fullName')
-            .populate('ambulanceId', 'vehicleNumber');
+        // Get total counts with error handling
+        try {
+            [
+                stats.totalPatients,
+                stats.totalDoctors,
+                stats.totalMedicalRecords
+            ] = await Promise.all([
+                User.countDocuments({role: 'patient'}),
+                Doctor.countDocuments(),
+                MedicalRecord.countDocuments()
+            ]);
 
-        // Format appointments (keep existing format)
-        const formattedAppointments = recentAppointments.map(activity => ({
-            id: activity._id,
-            type: 'appointment',
-            patient: activity.patientId?.fullName || 'Unknown Patient',
-            doctor: activity.doctorId?.name || 'Unassigned',
-            status: activity.status,
-            timeAgo: activity.createdAt
-        }));
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
 
-        // Format ambulance bookings
-        const formattedAmbulanceBookings = recentAmbulanceBookings.map(booking => ({
-            id: booking._id,
-            type: 'ambulance',
-            patient: booking.patientId?.fullName || 'Unknown Patient',
-            vehicleNumber: booking.ambulanceId?.vehicleNumber,
-            status: booking.status,
-            timeAgo: booking.createdAt
-        }));
+            const [appointmentsToday, pendingRequests] = await Promise.all([
+                Appointment.countDocuments({
+                    timeSlot: { $gte: today, $lt: tomorrow }
+                }),
+                Appointment.countDocuments({ status: 'pending' })
+            ]);
 
-        // Combine and sort both types of activities
-        const allActivity = [...formattedAppointments, ...formattedAmbulanceBookings]
-            .sort((a, b) => new Date(b.timeAgo) - new Date(a.timeAgo))
-            .slice(0, 5);
+            stats.appointmentsToday = appointmentsToday;
+            stats.pendingRequests = pendingRequests;
 
-        return NextResponse.json({
-            stats: {
-                totalPatients,
-                totalDoctors,
-                appointmentsToday,
-                pendingRequests,
-                totalMedicalRecords
-            },
-            recentActivity: allActivity
-        });
+        } catch (err) {
+            console.error("Error fetching stats:", err);
+            // Continue with default values
+        }
+
+        // Get recent activity
+        let recentActivity = [];
+        try {
+            const [recentAppointments, recentAmbulanceBookings] = await Promise.all([
+                Appointment.find()
+                    .sort({ createdAt: -1 })
+                    .limit(3)
+                    .populate('patientId', 'fullName')
+                    .populate('doctorId', 'name')
+                    .lean(),
+                AmbulanceBooking.find()
+                    .sort({ createdAt: -1 })
+                    .limit(2)
+                    .populate('patientId', 'fullName')
+                    .populate('ambulanceId', 'vehicleNumber')
+                    .lean()
+            ]);
+
+            // Format and combine activities
+            recentActivity = [
+                ...recentAppointments.map(a => ({
+                    id: a._id.toString(),
+                    type: 'appointment',
+                    patient: a.patientId?.fullName || 'Unknown Patient',
+                    doctor: a.doctorId?.name || 'Unassigned',
+                    status: a.status,
+                    timeAgo: a.createdAt
+                })),
+                ...recentAmbulanceBookings.map(b => ({
+                    id: b._id.toString(),
+                    type: 'ambulance',
+                    patient: b.patientId?.fullName || 'Unknown Patient',
+                    vehicleNumber: b.ambulanceId?.vehicleNumber || 'Unknown',
+                    status: b.status,
+                    timeAgo: b.createdAt
+                }))
+            ].sort((a, b) => new Date(b.timeAgo) - new Date(a.timeAgo))
+             .slice(0, 5);
+
+        } catch (err) {
+            console.error("Error fetching activities:", err);
+            // Continue with empty activity list
+        }
+
+        return NextResponse.json({ stats, recentActivity });
 
     } catch (error) {
         console.error("Admin dashboard error:", error);
         return NextResponse.json(
-            { error: "Failed to fetch admin dashboard data" },
+            { 
+                error: "Failed to fetch dashboard data",
+                details: process.env.NODE_ENV === 'development' ? error.message : undefined
+            },
             { status: 500 }
         );
     }

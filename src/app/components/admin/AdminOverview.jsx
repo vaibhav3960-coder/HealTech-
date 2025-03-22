@@ -12,11 +12,24 @@ const AdminOverview = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const response = await axios.get('/api/admin/dashboard');
+        setIsLoading(true);
+        setError(null);
+        const response = await axios.get('/api/admin/dashboard', {
+          withCredentials: true,
+          headers: {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache'
+          }
+        });
+        
         setDashboardData(response.data);
       } catch (err) {
-        setError('Failed to load dashboard data');
-        console.error(err);
+        console.error('Dashboard fetch error:', err);
+        if (err.response?.status === 401) {
+          window.location.href = '/admin/signin';
+          return;
+        }
+        setError(err.response?.data?.error || 'Failed to load dashboard data');
       } finally {
         setIsLoading(false);
       }
