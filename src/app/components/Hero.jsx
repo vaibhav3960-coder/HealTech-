@@ -21,6 +21,11 @@ const Hero = () => {
   });
   const [doctorsData, setDoctorsData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [achievements, setAchievements] = useState([]);
+  const [locationData, setLocationData] = useState({
+    location: { address: '', phone: '', email: '' },
+    hours: { weekdays: '', saturday: '', sunday: '' }
+  });
 
   useEffect(() => {
     const fetchDoctors = async () => {
@@ -39,6 +44,28 @@ const Hero = () => {
     };
 
     fetchDoctors();
+  }, []);
+
+  useEffect(() => {
+    const fetchContent = async () => {
+      try {
+        const response = await fetch('/api/content');
+        const data = await response.json();
+        if (data.achievements) {
+          setAchievements(data.achievements.filter(a => a.isActive));
+        }
+        if (data.location && data.hours) {
+          setLocationData({
+            location: data.location,
+            hours: data.hours
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching content:', error);
+      }
+    };
+
+    fetchContent();
   }, []);
 
   const handleSubmit = async (e) => {
@@ -240,12 +267,7 @@ const Hero = () => {
         <div className="container mx-auto px-6">
           <h2 className="text-3xl font-bold text-center mb-16">Our Achievements</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { number: "20+", label: "Years of Excellence" },
-              { number: "50K+", label: "Successful Treatments" },
-              { number: "100+", label: "Medical Staff" },
-              { number: "95%", label: "Patient Satisfaction" }
-            ].map((stat, index) => (
+            {achievements.map((stat, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
@@ -544,17 +566,16 @@ const Hero = () => {
                   <p className="flex items-start space-x-3">
                     <FiMapPin className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
                     <span className="text-gray-600">
-                      123 Healthcare Street,<br />
-                      Medical City, MC 12345
+                      {locationData.location.address}
                     </span>
                   </p>
                   <p className="flex items-center space-x-3">
                     <FiPhone className="w-6 h-6 text-blue-600" />
-                    <span className="text-gray-600">+1 (555) 123-4567</span>
+                    <span className="text-gray-600">{locationData.location.phone}</span>
                   </p>
                   <p className="flex items-center space-x-3">
                     <FiMail className="w-6 h-6 text-blue-600" />
-                    <span className="text-gray-600">support@hms.com</span>
+                    <span className="text-gray-600">{locationData.location.email}</span>
                   </p>
                 </div>
               </div>
@@ -564,15 +585,15 @@ const Hero = () => {
                 <div className="space-y-3">
                   <p className="flex items-center justify-between">
                     <span className="text-gray-600">Monday - Friday:</span>
-                    <span className="font-semibold">8:00 AM - 8:00 PM</span>
+                    <span className="font-semibold">{locationData.hours.weekdays}</span>
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="text-gray-600">Saturday:</span>
-                    <span className="font-semibold">9:00 AM - 6:00 PM</span>
+                    <span className="font-semibold">{locationData.hours.saturday}</span>
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="text-gray-600">Sunday:</span>
-                    <span className="font-semibold">10:00 AM - 4:00 PM</span>
+                    <span className="font-semibold">{locationData.hours.sunday}</span>
                   </p>
                   <div className="pt-3 mt-3 border-t">
                     <p className="text-blue-600 font-semibold">

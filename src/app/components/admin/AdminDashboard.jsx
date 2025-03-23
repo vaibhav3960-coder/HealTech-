@@ -23,6 +23,7 @@ import BloodInventoryManagement from './BloodInventoryManagement'; // Add this i
 import BloodRequestManagement from './BloodRequestManagement'; // Add this import
 import MedicineReceipts from './MedicineReceipts';  // Add this import
 import StaffManagement from './StaffManagement'; // Add this import
+import ContentManagement from './ContentManagement'; // Add this import
 
 const AdminDashboard = () => {
   const router = useRouter();
@@ -76,6 +77,7 @@ const AdminDashboard = () => {
         { id: 'blood-requests', label: 'Blood Requests' }
       ]
     },
+    { id: 'content', label: 'Content Management', icon: FiMonitor }, // Add this item
   ];
 
   const renderContent = () => {
@@ -108,6 +110,8 @@ const AdminDashboard = () => {
         return <BloodInventoryManagement onModalStateChange={setIsModalOpen} />;
       case 'blood-requests':
         return <BloodRequestManagement onModalStateChange={setIsModalOpen} />;
+      case 'content':
+        return <ContentManagement />;
       default:
         return <AdminOverview />;
     }
