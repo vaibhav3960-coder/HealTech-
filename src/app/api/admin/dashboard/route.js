@@ -8,6 +8,7 @@ import Appointment from "@/app/models/AppointmentSchema";
 import MedicalRecord from "@/app/models/MedicalRecordSchema";
 import AmbulanceBooking from '@/app/models/AmbulanceBookingSchema';
 import Ambulance from '@/app/models/AmbulanceSchema';
+import Staff from "@/app/models/StaffSchema";
 import { cookies } from 'next/headers';
 import * as jose from 'jose';
 
@@ -55,7 +56,8 @@ export async function GET() {
             totalDoctors: 0,
             appointmentsToday: 0,
             pendingRequests: 0,
-            totalMedicalRecords: 0
+            totalMedicalRecords: 0,
+            totalStaff: 0
         };
 
         // Get total counts with error handling
@@ -63,11 +65,13 @@ export async function GET() {
             [
                 stats.totalPatients,
                 stats.totalDoctors,
-                stats.totalMedicalRecords
+                stats.totalMedicalRecords,
+                stats.totalStaff
             ] = await Promise.all([
                 User.countDocuments({role: 'patient'}),
                 Doctor.countDocuments(),
-                MedicalRecord.countDocuments()
+                MedicalRecord.countDocuments(),
+                Staff.countDocuments()
             ]);
 
             const today = new Date();

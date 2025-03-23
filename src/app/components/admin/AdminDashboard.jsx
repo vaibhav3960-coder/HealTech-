@@ -22,6 +22,7 @@ import AmbulanceStatus from './AmbulanceStatus'; // Add this import
 import BloodInventoryManagement from './BloodInventoryManagement'; // Add this import
 import BloodRequestManagement from './BloodRequestManagement'; // Add this import
 import MedicineReceipts from './MedicineReceipts';  // Add this import
+import StaffManagement from './StaffManagement'; // Add this import
 
 const AdminDashboard = () => {
   const router = useRouter();
@@ -50,6 +51,7 @@ const AdminDashboard = () => {
     { id: 'overview', label: 'Overview', icon: FiHome },
     { id: 'doctors', label: 'Manage Doctors', icon: FiUserPlus },
     { id: 'users', label: 'Manage Users', icon: FiUsers },
+    { id: 'staff', label: 'Staff Management', icon: FiUsers }, // Add this line
     { id: 'appointments', label: 'Appointments', icon: FiCalendar },
     { id: 'medical-records', label: 'Medical Records', icon: FiFileText }, // Add this line
     { id: 'inventory', label: 'Inventory', icon: FiPackage },
@@ -84,6 +86,8 @@ const AdminDashboard = () => {
         return <DoctorManagement onModalStateChange={setIsModalOpen} />;
       case 'users':
         return <UserManagement onModalStateChange={setIsModalOpen} />;
+      case 'staff':
+        return <StaffManagement onModalStateChange={setIsModalOpen} />;
       case 'appointments':
         return <AppointmentManagement onModalStateChange={setIsModalOpen} />;
       case 'medical-records':
