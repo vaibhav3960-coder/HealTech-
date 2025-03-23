@@ -8,17 +8,23 @@ export async function GET() {
     console.log('Fetching doctors...');
     
     const doctors = await Doctor.find({ status: 'active' })
-      .select('_id name specialization availability consultationFee')
+      .select('name specialization qualifications experience consultationFee availability ratings averageRating')
       .lean();
 
+    // Transform experience to show only years
+    const transformedDoctors = doctors.map(doc => ({
+      ...doc,
+      experience: `${doc.experience} years`
+    }));
+
     // Verify availability data is present
-    doctors.forEach(doc => {
+    transformedDoctors.forEach(doc => {
       if (!doc.availability || doc.availability.length === 0) {
         console.warn(`Doctor ${doc._id} has no availability schedule`);
       }
     });
 
-    return NextResponse.json(doctors);
+    return NextResponse.json(transformedDoctors);
   } catch (error) {
     console.error('Fetch doctors error:', error);
     return NextResponse.json({ error: 'Failed to fetch doctors' }, { status: 500 });

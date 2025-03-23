@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
@@ -19,6 +19,27 @@ const Hero = () => {
     error: null,
     success: false
   });
+  const [doctorsData, setDoctorsData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        const response = await fetch('/api/doctors');
+        if (!response.ok) {
+          throw new Error('Failed to fetch doctors');
+        }
+        const data = await response.json();
+        setDoctorsData(data);
+      } catch (error) {
+        console.error('Error fetching doctors:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDoctors();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -371,44 +392,86 @@ const Hero = () => {
           <p className="text-gray-600 text-center mb-12 max-w-2xl mx-auto">
             Our team of experienced healthcare professionals is dedicated to providing you with the highest quality medical care.
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {doctors.map((doctor, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow"
-              >
-                <div className="relative h-64">
-                  <Image
-                    src={doctor.image}
-                    alt={doctor.name}
-                    fill
-                    style={{ objectFit: 'cover' }}
-                  />
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-blue-900 mb-2">{doctor.name}</h3>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">
-                      {doctor.specialty}
-                    </span>
-                  </div>
-                  <p className="text-gray-600 text-sm mb-2">{doctor.qualification}</p>
-                  <div className="border-t pt-4 mt-4">
-                    <div className="flex items-center text-gray-600 text-sm mb-2">
-                      <FiClock className="mr-2" />
-                      <span>Available: {doctor.available}</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {loading ? (
+              <div className="col-span-full text-center">Loading doctors...</div>
+            ) : doctorsData.length > 0 ? (
+              doctorsData.map((doctor) => (
+                <motion.div
+                  key={doctor._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  className="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all border border-gray-100"
+                >
+                  <div className="p-6 space-y-4">
+                    {/* Header */}
+                    <div className="flex items-center gap-4">
+                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center text-white text-xl font-bold">
+                        {doctor.name.charAt(0)}
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-bold text-gray-900">{doctor.name}</h3>
+                        <p className="text-blue-600 font-medium">{doctor.specialization}</p>
+                      </div>
                     </div>
-                    <div className="flex items-center text-gray-600 text-sm">
-                      <FiAward className="mr-2" />
-                      <span>{doctor.experience} Experience</span>
+
+                    {/* Qualifications */}
+                    <div className="space-y-2">
+                      {doctor.qualifications?.map((qual, index) => (
+                        <div key={index} className="flex items-center text-gray-600 text-sm">
+                          <FiAward className="w-4 h-4 mr-2 text-blue-500" />
+                          <span>{qual.degree} - {qual.institution} ({qual.year})</span>
+                        </div>
+                      ))}
                     </div>
+
+                    {/* Experience & Rating */}
+                    <div className="flex justify-between items-center pt-2 border-t border-gray-100">
+                      <div className="flex items-center text-gray-600">
+                        <FiUser className="w-5 h-5 mr-2 text-blue-500" />
+                        <span>{doctor.experience} Years Experience</span>
+                      </div>
+                      <div className="flex items-center">
+                        <span className="text-yellow-500 mr-1">★</span>
+                        <span>{doctor.averageRating?.toFixed(1) || 'New'}</span>
+                      </div>
+                    </div>
+
+                    {/* Availability Schedule */}
+                    <div className="pt-4 border-t border-gray-100">
+                      <h4 className="text-sm font-medium text-gray-500 mb-2">Available On</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {doctor.availability?.map((schedule, index) => (
+                          <div key={index} className="text-xs px-2 py-1 rounded-full bg-blue-50 text-blue-700">
+                            {schedule.day}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Consultation Fee */}
+                    <div className="pt-4 border-t border-gray-100">
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600">Consultation Fee</span>
+                        <span className="text-xl font-bold text-blue-600">₹{doctor.consultationFee}</span>
+                      </div>
+                    </div>
+
+                    {/* Book Appointment Button */}
+                    <Link href={`/dashboard/book-appointment/${doctor._id}`}>
+                      <button className="w-full mt-4 bg-gradient-to-r from-blue-600 to-violet-600 text-white py-3 px-4 rounded-lg font-medium hover:shadow-lg hover:shadow-blue-500/25 transition-shadow">
+                        Book Appointment
+                      </button>
+                    </Link>
                   </div>
-                </div>
-              </motion.div>
-            ))}
+                </motion.div>
+              ))
+            ) : (
+              <div className="col-span-full text-center text-gray-500">
+                No doctors available at the moment.
+              </div>
+            )}
           </div>
         </div>
       </section>
