@@ -7,6 +7,7 @@ import Doctor from "@/app/models/DoctorSchema";
 import Appointment from "@/app/models/AppointmentSchema";
 import MedicalRecord from "@/app/models/MedicalRecordSchema";
 import AmbulanceBooking from '@/app/models/AmbulanceBookingSchema';
+import Ambulance from '@/app/models/AmbulanceSchema';
 import { cookies } from 'next/headers';
 import * as jose from 'jose';
 
@@ -103,7 +104,7 @@ export async function GET() {
                     .sort({ createdAt: -1 })
                     .limit(2)
                     .populate('patientId', 'fullName')
-                    .populate('ambulanceId', 'vehicleNumber')
+                    .populate('ambulanceId', 'vehicleNumber driverName')
                     .lean()
             ]);
 
