@@ -22,10 +22,20 @@ const Hero = () => {
   const [doctorsData, setDoctorsData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [achievements, setAchievements] = useState([]);
-  const [locationData, setLocationData] = useState({
-    location: { address: '', phone: '', email: '' },
-    hours: { weekdays: '', saturday: '', sunday: '' }
-  });
+
+  // Replace dynamic locationData with static placeholder
+  const hospitalInfo = {
+    location: {
+      address: '123 Medical Center Drive, Healthcare District, New York, NY 10001',
+      phone: '+1 (555) 234-5678',
+      email: 'contact@medicalhospital.com'
+    },
+    hours: {
+      weekdays: '7:00 AM - 9:00 PM',
+      saturday: '8:00 AM - 6:00 PM',
+      sunday: '9:00 AM - 4:00 PM'
+    }
+  };
 
   useEffect(() => {
     const fetchDoctors = async () => {
@@ -53,12 +63,6 @@ const Hero = () => {
         const data = await response.json();
         if (data.achievements) {
           setAchievements(data.achievements.filter(a => a.isActive));
-        }
-        if (data.location && data.hours) {
-          setLocationData({
-            location: data.location,
-            hours: data.hours
-          });
         }
       } catch (error) {
         console.error('Error fetching content:', error);
@@ -106,18 +110,6 @@ const Hero = () => {
   return (
     <div className="relative">
       {/* Main Hero - Emergency Banner */}
-      <div className="bg-red-600 text-white py-2">
-        <div className="container mx-auto px-6 flex items-center justify-between">
-          <div className="flex items-center">
-            <FiPhone className="w-5 h-5 mr-2" />
-            <span className="font-semibold">Emergency: +1 (555) 911-9999</span>
-          </div>
-          <button className="bg-white text-red-600 px-4 py-1 rounded-full text-sm font-bold hover:bg-red-100">
-            Call Now
-          </button>
-        </div>
-      </div>
-
       {/* Hero Section */}
       <div className="relative h-[80vh] bg-gradient-to-r from-blue-900 to-blue-700">
         <div className="absolute inset-0">
@@ -566,16 +558,16 @@ const Hero = () => {
                   <p className="flex items-start space-x-3">
                     <FiMapPin className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
                     <span className="text-gray-600">
-                      {locationData.location.address}
+                      {hospitalInfo.location.address}
                     </span>
                   </p>
                   <p className="flex items-center space-x-3">
                     <FiPhone className="w-6 h-6 text-blue-600" />
-                    <span className="text-gray-600">{locationData.location.phone}</span>
+                    <span className="text-gray-600">{hospitalInfo.location.phone}</span>
                   </p>
                   <p className="flex items-center space-x-3">
                     <FiMail className="w-6 h-6 text-blue-600" />
-                    <span className="text-gray-600">{locationData.location.email}</span>
+                    <span className="text-gray-600">{hospitalInfo.location.email}</span>
                   </p>
                 </div>
               </div>
@@ -585,15 +577,15 @@ const Hero = () => {
                 <div className="space-y-3">
                   <p className="flex items-center justify-between">
                     <span className="text-gray-600">Monday - Friday:</span>
-                    <span className="font-semibold">{locationData.hours.weekdays}</span>
+                    <span className="font-semibold">{hospitalInfo.hours.weekdays}</span>
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="text-gray-600">Saturday:</span>
-                    <span className="font-semibold">{locationData.hours.saturday}</span>
+                    <span className="font-semibold">{hospitalInfo.hours.saturday}</span>
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="text-gray-600">Sunday:</span>
-                    <span className="font-semibold">{locationData.hours.sunday}</span>
+                    <span className="font-semibold">{hospitalInfo.hours.sunday}</span>
                   </p>
                   <div className="pt-3 mt-3 border-t">
                     <p className="text-blue-600 font-semibold">
