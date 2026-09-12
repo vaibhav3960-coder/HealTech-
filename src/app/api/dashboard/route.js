@@ -35,18 +35,20 @@ export async function GET(req) {
         
         const userData = await User.findById(userId).select("fullName email phone");
 
-        // Fetch upcoming appointments
+        // Fetch upcoming appointments (pending or approved in the future)
         const upcomingAppointments = await Appointment.find({
             patientId: userId,
-            status: 'pending',  // Changed from 'scheduled' to 'pending'
-            timeSlot: { $gte: new Date() }, // Changed from datetime to timeSlot
+            status: { $in: ['pending', 'approved'] },
+            timeSlot: { $gte: new Date() },
         }).sort({ timeSlot: 1 }).populate('doctorId');
 
-        // Fetch past appointments
+        // Fetch past appointments (completed, or approved in the past)
         const pastAppointments = await Appointment.find({
             patientId: userId,
-            status: 'approved',
-            timeSlot: { $lt: new Date() }, // Changed from datetime to timeSlot
+            $or: [
+                { status: 'completed' },
+                { status: 'approved', timeSlot: { $lt: new Date() } }
+            ]
         }).sort({ timeSlot: -1 }).populate('doctorId');
 
         // Fetch medical records

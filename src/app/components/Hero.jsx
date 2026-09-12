@@ -2,9 +2,9 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { FiPhone, FiCalendar, FiClock, FiMapPin, FiMail, FiAward, FiArrowRight, 
-         FiMonitor, FiUser, FiHeart } from 'react-icons/fi';
+         FiMonitor, FiUser, FiHeart, FiX, FiTruck } from 'react-icons/fi';
 import { specialties, facilities, doctors, whyChooseUs } from '../constants/hospitalData';
 import Footer from './Footer';
 
@@ -22,6 +22,7 @@ const Hero = () => {
   const [doctorsData, setDoctorsData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [achievements, setAchievements] = useState([]);
+  const [showEmergencyModal, setShowEmergencyModal] = useState(false);
 
   // Replace dynamic locationData with static placeholder
   const hospitalInfo = {
@@ -136,7 +137,10 @@ const Hero = () => {
                   Book an Appointment
                 </button>
               </Link>
-              <button className="bg-red-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-700">
+              <button 
+                onClick={() => setShowEmergencyModal(true)}
+                className="bg-red-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-700"
+              >
                 Emergency Care
               </button>
             </div>
@@ -163,13 +167,65 @@ const Hero = () => {
               title: 'Find Location',
               desc: 'Get directions to our facility'
             }
-          ].map((item, index) => (
-            <div key={index} className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow">
-              <item.icon className="w-12 h-12 text-blue-600 mb-4" />
-              <h3 className="text-xl font-bold mb-2">{item.title}</h3>
-              <p className="text-gray-600">{item.desc}</p>
-            </div>
-          ))}
+          ].map((item, index) => {
+            const isEmergency = item.title === '24/7 Emergency';
+            const isBooking = item.title === 'Book Appointment';
+            const isLocation = item.title === 'Find Location';
+            
+            const cardContent = (
+              <>
+                <item.icon className="w-12 h-12 text-blue-600 mb-4" />
+                <h3 className="text-xl font-bold mb-2">{item.title}</h3>
+                <p className="text-gray-600">{item.desc}</p>
+              </>
+            );
+
+            if (isEmergency) {
+              return (
+                <button
+                  key={index}
+                  onClick={() => setShowEmergencyModal(true)}
+                  className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all text-left w-full border border-red-50 hover:border-red-100"
+                >
+                  {cardContent}
+                </button>
+              );
+            }
+
+            if (isBooking) {
+              return (
+                <Link href="/dashboard" key={index} className="block">
+                  <div className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all text-left cursor-pointer border border-blue-50 hover:border-blue-100 h-full">
+                    {cardContent}
+                  </div>
+                </Link>
+              );
+            }
+
+            if (isLocation) {
+              return (
+                <a
+                  href="#location"
+                  key={index}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('location')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="block"
+                >
+                  <div className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all text-left cursor-pointer border border-blue-50 hover:border-blue-100 h-full">
+                    {cardContent}
+                  </div>
+                </a>
+              );
+            }
+
+            return (
+              <div key={index} className="bg-white p-6 rounded-xl shadow-lg">
+                {cardContent}
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -720,6 +776,81 @@ const Hero = () => {
 
       {/* Add Footer */}
       <Footer />
+
+      {/* Emergency Modal */}
+      <AnimatePresence>
+        {showEmergencyModal && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              className="bg-white border border-red-100 rounded-2xl w-full max-w-md p-6 shadow-2xl relative overflow-hidden"
+            >
+              {/* Red highlight top bar */}
+              <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-red-500 to-rose-600" />
+              
+              <div className="flex justify-between items-start mb-6 pt-2">
+                <div className="flex items-center space-x-3 text-red-600">
+                  <div className="h-10 w-10 rounded-xl bg-red-50 flex items-center justify-center">
+                    <FiPhone className="h-6 w-6 animate-pulse" />
+                  </div>
+                  <h3 className="text-xl font-bold text-red-600">24/7 Emergency Care</h3>
+                </div>
+                <button 
+                  onClick={() => setShowEmergencyModal(false)}
+                  className="text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  <FiX className="h-6 w-6" />
+                </button>
+              </div>
+
+              <div className="space-y-6">
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  If you or someone near you is experiencing a medical emergency (such as chest pain, severe shortness of breath, sudden weakness, or major trauma), please contact our emergency helpline immediately.
+                </p>
+
+                {/* Clickable Emergency Phone Number Card */}
+                <a 
+                  href={`tel:${hospitalInfo.location.phone}`}
+                  className="block bg-gradient-to-r from-red-500 to-rose-600 text-white rounded-xl p-4 text-center hover:shadow-lg hover:shadow-red-500/20 transition-all group"
+                >
+                  <span className="block text-xs uppercase tracking-wider text-red-100 font-medium mb-1">Call Emergency Hotline</span>
+                  <span className="text-2xl font-bold group-hover:scale-105 inline-block transition-transform">{hospitalInfo.location.phone}</span>
+                </a>
+
+                <div className="border-t border-gray-100 pt-4 space-y-4">
+                  <div className="flex items-start space-x-3 text-sm">
+                    <FiMapPin className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-semibold text-gray-800">Emergency Room Location</p>
+                      <p className="text-gray-600">{hospitalInfo.location.address}</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-blue-50/50 border border-blue-100/50 rounded-xl p-4 flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <FiTruck className="h-6 w-6 text-blue-600" />
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">Need an Ambulance?</p>
+                        <p className="text-xs text-gray-600">Request via user dashboard</p>
+                      </div>
+                    </div>
+                    <Link href="/dashboard">
+                      <button 
+                        onClick={() => setShowEmergencyModal(false)}
+                        className="bg-blue-600 text-white text-xs px-3 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                      >
+                        Book Now
+                      </button>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

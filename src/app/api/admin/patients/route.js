@@ -17,11 +17,12 @@ export async function GET() {
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        if (decoded.role !== 'admin') {
+        if (!['admin', 'superadmin'].includes(decoded.role)) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const patients = await User.find({ role: 'patient' })
+        // Include patients, admins, and superadmins so testing accounts can also be assigned medical records
+        const patients = await User.find({ role: { $in: ['patient', 'admin', 'superadmin'] } })
             .select('fullName email')
             .sort({ fullName: 1 });
 
