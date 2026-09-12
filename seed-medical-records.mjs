@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const uri = 'mongodb+srv://vedansh:Vedansh%40sharma%402005@cluster0.hs3qth9.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0';
+const uri = process.env.MONGO_URI || 'mongodb://localhost:27017/hms';
 
 async function run() {
   await mongoose.connect(uri);
