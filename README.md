@@ -1,10 +1,14 @@
 # 🏥 Modern Hospital Management System (HMS)
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-hms--one--coral.vercel.app-success?style=for-the-badge&logo=vercel)](https://hms-one-coral.vercel.app)
 [![Next.js](https://img.shields.io/badge/Next.js-15.1.6-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.0.0-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.1-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=for-the-badge&logo=mongodb)](https://www.mongodb.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+
+> 🌐 **Live URL:** [https://hms-one-coral.vercel.app](https://hms-one-coral.vercel.app)  
+> 🔐 **Admin Signin:** [https://hms-one-coral.vercel.app/admin/signin](https://hms-one-coral.vercel.app/admin/signin)
 
 A full-stack, enterprise-grade **Hospital Management System (HMS)** designed to streamline healthcare operations, doctor-patient workflows, emergency services, pharmacy inventory, and administrative management. Built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS**, and **MongoDB**.
 
@@ -12,6 +16,7 @@ A full-stack, enterprise-grade **Hospital Management System (HMS)** designed to 
 
 ## 📑 Table of Contents
 
+- [🚀 Live Demo & Deployment](#-live-demo--deployment)
 - [Key Highlights](#-key-highlights)
 - [Architecture & Tech Stack](#-architecture--tech-stack)
 - [System Roles & Modules](#-system-roles--modules)
@@ -29,6 +34,17 @@ A full-stack, enterprise-grade **Hospital Management System (HMS)** designed to 
 - [Cron Jobs & Automation](#-cron-jobs--automation)
 - [Contributing](#-contributing)
 - [License](#-license)
+
+---
+
+## 🚀 Live Demo & Deployment
+
+The application is deployed live on Vercel:
+
+| Environment | URL | Details |
+|---|---|---|
+| **Live Portal** | [https://hms-one-coral.vercel.app](https://hms-one-coral.vercel.app) | Patient, Doctor & General Public Access |
+| **Admin Console** | [https://hms-one-coral.vercel.app/admin/signin](https://hms-one-coral.vercel.app/admin/signin) | Staff, Administrator & Superadmin Dashboard |
 
 ---
 
@@ -220,8 +236,12 @@ hms/
    ```
 
 4. **Access the application**:
-   - Patient Portal: [http://localhost:3000](http://localhost:3000)
-   - Admin Login: [http://localhost:3000/admin/signin](http://localhost:3000/admin/signin)
+   - **Live Production:**
+     - Patient Portal: [https://hms-one-coral.vercel.app](https://hms-one-coral.vercel.app)
+     - Admin Login: [https://hms-one-coral.vercel.app/admin/signin](https://hms-one-coral.vercel.app/admin/signin)
+   - **Local Development:**
+     - Patient Portal: [http://localhost:3000](http://localhost:3000)
+     - Admin Login: [http://localhost:3000/admin/signin](http://localhost:3000/admin/signin)
 
 ### Seeding Sample Data
 
