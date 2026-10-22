@@ -118,6 +118,7 @@ const Hero = () => {
             src="/images/hospital-front.jpg"
             alt="Hospital Building"
             fill
+            priority
             style={{ objectFit: 'cover', opacity: 0.3 }}
           />
         </div>

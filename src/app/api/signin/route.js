@@ -8,7 +8,15 @@ export async function POST(req) {
         await dbConnect();
         const { email, password } = await req.json();
 
-        const user = await User.findOne({ email }).select('+password');
+        if (!email || !password) {
+            return NextResponse.json(
+                { error: 'Please enter both email and password' },
+                { status: 400 }
+            );
+        }
+
+        const normalizedEmail = email.toLowerCase().trim();
+        const user = await User.findOne({ email: normalizedEmail }).select('+password');
         if (!user) {
             return NextResponse.json(
                 { error: 'User does not exist' },

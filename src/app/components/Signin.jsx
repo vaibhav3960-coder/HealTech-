@@ -33,8 +33,8 @@ const Signin = () => {
       }
 
       toast.success('Signed in successfully!');
-      router.push('/');  // Changed from '/dashboard' to '/'
-      router.refresh();
+      const targetUrl = ['admin', 'superadmin'].includes(data.user?.role) ? '/admin' : '/dashboard';
+      window.location.href = targetUrl;
     } catch (error) {
       console.error('Sign in error:', error);
       toast.error(error.message || 'Failed to sign in');
