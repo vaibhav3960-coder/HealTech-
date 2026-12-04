@@ -7,8 +7,7 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?style=for-the-badge&logo=mongodb)](https://www.mongodb.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-> 🌐 **Live URL:** [https://hms-one-coral.vercel.app](https://hms-one-coral.vercel.app)  
-> 🔐 **Admin Signin:** [https://hms-one-coral.vercel.app/admin/signin](https://hms-one-coral.vercel.app/admin/signin)
+
 
 A full-stack, enterprise-grade **Hospital Management System (HMS)** designed to streamline healthcare operations, doctor-patient workflows, emergency services, pharmacy inventory, and administrative management. Built with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS**, and **MongoDB**.
 
