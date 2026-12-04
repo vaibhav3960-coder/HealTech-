@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 
-export async function POST() {
+export async function POST(req) {
   const response = NextResponse.json({
     success: true,
     message: 'Logged out successfully'
   });
+
+  const isSecure =
+    req?.nextUrl?.protocol === 'https:' ||
+    req?.headers?.get?.('x-forwarded-proto') === 'https';
 
   // Clear all possible auth cookies
   const cookiesToClear = ['token'];
@@ -17,7 +21,7 @@ export async function POST() {
       expires: new Date(0),
       path: '/',
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      secure: isSecure,
     });
   });
 

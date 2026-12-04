@@ -7,7 +7,7 @@ import * as jose from 'jose';
 export async function GET() {
   try {
     // Get token from cookies
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const token = cookieStore.get('token');
 
     if (!token) {
@@ -53,7 +53,7 @@ export async function GET() {
 export async function POST(req) {
   try {
     // Get token from cookies
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const token = cookieStore.get('token');
 
     if (!token) {

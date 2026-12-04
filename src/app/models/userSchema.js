@@ -39,6 +39,12 @@ const userSchema = new mongoose.Schema({
     default: 'patient',
     enum: ['patient', 'doctor', 'admin', 'superadmin'],
   },
+  patientCode: {
+    type: String,
+    unique: true,
+    sparse: true,
+    trim: true,
+  },
   createdAt: {
     type: Date,
     default: Date.now,

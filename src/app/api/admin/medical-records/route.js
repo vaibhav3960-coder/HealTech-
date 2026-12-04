@@ -10,7 +10,7 @@ export async function POST(req) {
         await dbConnect();
 
         // Verify admin authorization
-        const cookieStore = cookies();
+        const cookieStore = await cookies();
         const token = cookieStore.get('token')?.value;
 
         if (!token) {
@@ -18,7 +18,7 @@ export async function POST(req) {
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        if (decoded.role !== 'admin') {
+        if (!['admin', 'superadmin'].includes(decoded.role)) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
@@ -67,7 +67,7 @@ export async function GET(req) {
         await dbConnect();
 
         // Verify admin authorization
-        const cookieStore = cookies();
+        const cookieStore = await cookies();
         const token = cookieStore.get('token')?.value;
 
         if (!token) {
@@ -75,7 +75,7 @@ export async function GET(req) {
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        if (decoded.role !== 'admin') {
+        if (!['admin', 'superadmin'].includes(decoded.role)) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 

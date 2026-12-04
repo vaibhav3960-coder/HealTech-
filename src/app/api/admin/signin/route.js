@@ -8,7 +8,15 @@ export async function POST(req) {
         await dbConnect();
         const { email, password } = await req.json();
 
-        const user = await User.findOne({ email }).select('+password');
+        if (!email || !password) {
+            return NextResponse.json(
+                { error: 'Please enter both email and password' },
+                { status: 400 }
+            );
+        }
+
+        const normalizedEmail = email.toLowerCase().trim();
+        const user = await User.findOne({ email: normalizedEmail }).select('+password');
         
         if (!user || !['admin', 'superadmin'].includes(user.role)) {
             return NextResponse.json(
@@ -28,6 +36,7 @@ export async function POST(req) {
         // Create JWT with proper claims
         const secret = new TextEncoder().encode(process.env.JWT_SECRET);
         const token = await new jose.SignJWT({ 
+            _id: user._id.toString(),
             userId: user._id.toString(),
             role: user.role,
             email: user.email,
@@ -47,13 +56,17 @@ export async function POST(req) {
             }
         });
 
+        const isSecure =
+            req.nextUrl?.protocol === 'https:' ||
+            req.headers.get('x-forwarded-proto') === 'https';
+
         // Set cookie with proper attributes
         response.cookies.set({
             name: 'token',
             value: token,
             httpOnly: true,
             path: '/',
-            secure: process.env.NODE_ENV === 'production',
+            secure: isSecure,
             sameSite: 'lax',
             maxAge: 24 * 60 * 60, // 24 hours in seconds
         });

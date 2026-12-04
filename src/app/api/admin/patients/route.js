@@ -9,7 +9,7 @@ export async function GET() {
         await dbConnect();
 
         // Verify admin authorization
-        const cookieStore = cookies();
+        const cookieStore = await cookies();
         const token = cookieStore.get('token')?.value;
 
         if (!token) {

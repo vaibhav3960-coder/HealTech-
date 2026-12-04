@@ -9,7 +9,7 @@ async function verifyAdminToken(request) {
     if (!token) return false;
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
     const { payload } = await jose.jwtVerify(token, secret);
-    return payload.role === 'admin';
+    return ['admin', 'superadmin'].includes(payload.role);
   } catch (error) {
     return false;
   }

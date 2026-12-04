@@ -5,7 +5,7 @@ import BloodRequest from '@/app/models/BloodRequestSchema';
 export async function PUT(request, { params }) {
   try {
     await dbConnect();
-    const { requestId } = params;
+    const { requestId } = await params;
     const data = await request.json();
 
     const updatedRequest = await BloodRequest.findByIdAndUpdate(

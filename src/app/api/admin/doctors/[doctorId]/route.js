@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
 import Doctor from "@/app/models/DoctorSchema";
+import { verifyAdminSession } from "@/app/lib/adminSession";
 
 export async function DELETE(req, { params }) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.ok) return auth.response;
+
     await dbConnect();
-    const { doctorId } = params;
+    const { doctorId } = await params;
 
     const doctor = await Doctor.findByIdAndDelete(doctorId);
     if (!doctor) {

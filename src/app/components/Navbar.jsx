@@ -111,10 +111,18 @@ const Navbar = () => {
               className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-1 border border-gray-100"
             >
               <button
-                onClick={() => router.push('/dashboard')}
+                onClick={() =>
+                  router.push(
+                    ['admin', 'superadmin'].includes(userData?.role)
+                      ? '/admin'
+                      : '/dashboard'
+                  )
+                }
                 className="w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-50"
               >
-                Dashboard
+                {['admin', 'superadmin'].includes(userData?.role)
+                  ? 'Admin Panel'
+                  : 'Dashboard'}
               </button>
               <button
                 onClick={handleSignOut}

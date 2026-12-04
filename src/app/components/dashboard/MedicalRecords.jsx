@@ -11,6 +11,7 @@ const MedicalRecords = () => {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedRecord, setSelectedRecord] = useState(null);
+  const [filterMode, setFilterMode] = useState('all');
 
   useEffect(() => {
     fetchRecords();
@@ -201,17 +202,49 @@ const MedicalRecords = () => {
     );
   }
 
+  const filteredRecords =
+    filterMode === 'prescriptions'
+      ? records.filter((r) => Array.isArray(r.medications) && r.medications.length > 0)
+      : records;
+
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900">Medical Records</h2>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900">Prescriptions & Clinical Records</h2>
+          <p className="text-sm text-gray-600 mt-1">
+            Review doctor diagnoses, treatments, and previous medication prescriptions.
+          </p>
+        </div>
+        <div className="inline-flex rounded-xl bg-gray-100 p-1">
+          <button
+            type="button"
+            onClick={() => setFilterMode('all')}
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+              filterMode === 'all' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600'
+            }`}
+          >
+            All Records ({records.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterMode('prescriptions')}
+            className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+              filterMode === 'prescriptions' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600'
+            }`}
+          >
+            Prescriptions ({records.filter((r) => r.medications?.length > 0).length})
+          </button>
+        </div>
+      </div>
 
       {/* Records List */}
       <div className="bg-white/70 backdrop-blur-xl border border-gray-100 rounded-xl p-6">
         <div className="space-y-4">
-          {records.length === 0 ? (
-            <p className="text-gray-600 text-center py-8">No medical records found.</p>
+          {filteredRecords.length === 0 ? (
+            <p className="text-gray-600 text-center py-8">No matching records found.</p>
           ) : (
-            records.map((record, index) => (
+            filteredRecords.map((record, index) => (
               <motion.div
                 key={record._id}
                 initial={{ opacity: 0, y: 20 }}

@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
 import User from "@/app/models/userSchema";
-import jwt from 'jsonwebtoken';
+import { verifyAdminSession } from "@/app/lib/adminSession";
 
 export async function GET(req) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.ok) return auth.response;
+
     await dbConnect();
-    
-    // Get user role from token
-    const token = req.cookies.get('token')?.value;
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const userRole = decoded.role;
+    const userRole = auth.payload.role;
 
     // If admin, exclude other admins and superadmins from results
     let query = userRole === 'admin' ? { role: { $nin: ['admin', 'superadmin'] } } : {};
@@ -31,14 +30,13 @@ export async function GET(req) {
 
 export async function DELETE(req) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.ok) return auth.response;
+
     await dbConnect();
     const url = new URL(req.url);
     const userId = url.pathname.split('/').pop();
-
-    // Get user role from token
-    const token = req.cookies.get('token')?.value;
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const userRole = decoded.role;
+    const userRole = auth.payload.role;
 
     // Find user to be deleted
     const userToDelete = await User.findById(userId);
@@ -70,20 +68,11 @@ export async function DELETE(req) {
 
 export async function POST(req) {
   try {
-    await dbConnect();
-    
-    // Get admin role from token
-    const token = req.cookies.get('token')?.value;
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const adminRole = decoded.role;
+    const auth = await verifyAdminSession(req);
+    if (!auth.ok) return auth.response;
 
-    // Only admin and superadmin can create users
-    if (adminRole !== 'admin' && adminRole !== 'superadmin') {
-      return NextResponse.json(
-        { error: 'Insufficient permissions' },
-        { status: 403 }
-      );
-    }
+    await dbConnect();
+    const adminRole = auth.payload.role;
 
     const userData = await req.json();
     

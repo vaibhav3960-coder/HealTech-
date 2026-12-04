@@ -24,9 +24,10 @@ export async function PUT(request, { params }) {
     }
 
     await dbConnect();
+    const { id } = await params;
     const data = await request.json();
 
-    const item = await BloodInventory.findById(params.id);
+    const item = await BloodInventory.findById(id);
     if (!item) {
       return NextResponse.json({ error: 'Blood inventory item not found' }, { status: 404 });
     }
@@ -64,7 +65,8 @@ export async function DELETE(request, { params }) {
     }
 
     await dbConnect();
-    const deletedItem = await BloodInventory.findByIdAndDelete(params.id);
+    const { id } = await params;
+    const deletedItem = await BloodInventory.findByIdAndDelete(id);
 
     if (!deletedItem) {
       return NextResponse.json({ error: 'Blood inventory item not found' }, { status: 404 });

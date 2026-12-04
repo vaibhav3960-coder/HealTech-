@@ -12,12 +12,12 @@ export async function GET() {
       .sort({ createdAt: -1 })
       .lean();
 
-    // Transform the data to include patient details
+    // Transform the data to include patient details safely
     const transformedRequests = requests.map(request => ({
       ...request,
-      patientName: request.patientId.fullName,
-      patientEmail: request.patientId.email,
-      patientContact: request.patientId.phone
+      patientName: request.patientId?.fullName || 'Unknown Patient',
+      patientEmail: request.patientId?.email || 'N/A',
+      patientContact: request.patientId?.phone || 'N/A'
     }));
 
     return NextResponse.json(transformedRequests);

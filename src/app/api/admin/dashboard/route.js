@@ -12,11 +12,11 @@ import Staff from "@/app/models/StaffSchema";
 import { cookies } from 'next/headers';
 import * as jose from 'jose';
 
-export async function GET() {
+export async function GET(req) {
     try {
         // Get token from cookies
-        const cookieStore = cookies();
-        const token = cookieStore.get('token');
+        const cookieStore = await cookies();
+        const token = req?.cookies?.get?.('token') || cookieStore.get('token');
 
         if (!token) {
             return NextResponse.json(

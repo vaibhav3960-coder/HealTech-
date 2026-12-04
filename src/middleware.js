@@ -46,7 +46,7 @@ export async function middleware(request) {
 
       const requestHeaders = new Headers(request.headers);
       requestHeaders.set('user', JSON.stringify(payload));
-      requestHeaders.set('userId', payload.userId);
+      requestHeaders.set('userId', payload.userId || payload._id || '');
 
       return NextResponse.next({
         request: {

@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
-import { superAdminAuth } from "@/app/middleware/adminAuth";
+import { verifyAdminSession } from "@/app/lib/adminSession";
 import User from "@/app/models/userSchema";
 
 // Get all admins
 export async function GET(req) {
     try {
-        await superAdminAuth(req);
+        const auth = await verifyAdminSession(req, ['superadmin']);
+        if (!auth.ok) return auth.response;
         await dbConnect();
 
         const admins = await User.find({ 
@@ -25,7 +26,8 @@ export async function GET(req) {
 // Create new admin
 export async function POST(req) {
     try {
-        await superAdminAuth(req);
+        const auth = await verifyAdminSession(req, ['superadmin']);
+        if (!auth.ok) return auth.response;
         await dbConnect();
 
         const data = await req.json();
@@ -50,7 +52,8 @@ export async function POST(req) {
 // Remove admin
 export async function DELETE(req) {
     try {
-        await superAdminAuth(req);
+        const auth = await verifyAdminSession(req, ['superadmin']);
+        if (!auth.ok) return auth.response;
         await dbConnect();
 
         const { adminId } = await req.json();

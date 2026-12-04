@@ -43,7 +43,7 @@ function generateTimeSlots(startTime, endTime) {
 export async function GET(req, { params }) {
   try {
     await dbConnect();
-    const { doctorId } = params;
+    const { doctorId } = await params;
     const { searchParams } = new URL(req.url);
     const requestedDate = searchParams.get('date');
 

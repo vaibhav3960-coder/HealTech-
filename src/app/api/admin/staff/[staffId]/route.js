@@ -6,7 +6,7 @@ import * as jose from 'jose';
 
 // Helper function to verify admin token
 async function verifyAdminToken() {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const token = cookieStore.get('token');
 
     if (!token) {
@@ -26,7 +26,8 @@ export async function GET(req, { params }) {
         await verifyAdminToken();
         await dbConnect();
         
-        const staff = await Staff.findById(params.staffId);
+        const { staffId } = await params;
+        const staff = await Staff.findById(staffId);
         if (!staff) {
             return NextResponse.json({ error: "Staff member not found" }, { status: 404 });
         }
@@ -42,8 +43,9 @@ export async function PUT(req, { params }) {
         await verifyAdminToken();
         await dbConnect();
 
+        const { staffId } = await params;
         const data = await req.json();
-        const staff = await Staff.findByIdAndUpdate(params.staffId, data, { new: true });
+        const staff = await Staff.findByIdAndUpdate(staffId, data, { new: true });
         
         if (!staff) {
             return NextResponse.json({ error: "Staff member not found" }, { status: 404 });
@@ -60,7 +62,8 @@ export async function DELETE(req, { params }) {
         await verifyAdminToken();
         await dbConnect();
 
-        const staff = await Staff.findByIdAndDelete(params.staffId);
+        const { staffId } = await params;
+        const staff = await Staff.findByIdAndDelete(staffId);
         
         if (!staff) {
             return NextResponse.json({ error: "Staff member not found" }, { status: 404 });

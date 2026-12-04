@@ -7,7 +7,7 @@ import Inventory from "@/app/models/InventorySchema";
 
 // Helper function to verify admin
 const verifyAdmin = async () => {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const token = cookieStore.get('token')?.value;
 
     if (!token) {
@@ -15,7 +15,7 @@ const verifyAdmin = async () => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (decoded.role !== 'admin') {
+    if (!['admin', 'superadmin'].includes(decoded.role)) {
         throw new Error("Unauthorized");
     }
 
@@ -27,7 +27,7 @@ export async function PUT(req, { params }) {
         await dbConnect();
         await verifyAdmin();
 
-        const { id } = params;
+        const { id } = await params;
         const data = await req.json();
 
         // Get old record to compare medications
@@ -111,7 +111,7 @@ export async function DELETE(req, { params }) {
         await dbConnect();
         await verifyAdmin();
 
-        const { id } = params;
+        const { id } = await params;
         const deletedRecord = await MedicalRecord.findByIdAndDelete(id);
 
         if (!deletedRecord) {

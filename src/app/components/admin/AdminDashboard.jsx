@@ -31,6 +31,25 @@ const AdminDashboard = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [expandedItem, setExpandedItem] = useState(null);
+  const [adminUser, setAdminUser] = useState(null);
+
+  useEffect(() => {
+    const verifyAdminSession = async () => {
+      try {
+        const res = await fetch('/api/check-auth', { credentials: 'include' });
+        const data = await res.json();
+        if (!data?.authenticated || !['admin', 'superadmin'].includes(data?.user?.role)) {
+          window.location.href = '/admin/signin';
+          return;
+        }
+        setAdminUser(data.user);
+      } catch (error) {
+        console.error('Admin auth check failed:', error);
+      }
+    };
+
+    verifyAdminSession();
+  }, []);
 
   const handleSignOut = async () => {
     try {
@@ -213,11 +232,13 @@ const AdminDashboard = () => {
               <div className="flex items-center space-x-3">
                 <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-600 
                                flex items-center justify-center text-white font-medium">
-                  A
+                  {(adminUser?.fullname?.[0] || 'A').toUpperCase()}
                 </div>
                 <div className="hidden md:block">
-                  <p className="font-medium text-gray-100">Admin User</p>
-                  <p className="text-sm text-gray-400">Super Admin</p>
+                  <p className="font-medium text-gray-100">{adminUser?.fullname || 'Admin User'}</p>
+                  <p className="text-sm text-gray-400">
+                    {adminUser?.role === 'superadmin' ? 'Super Admin' : 'Admin'}
+                  </p>
                 </div>
               </div>
             </div>

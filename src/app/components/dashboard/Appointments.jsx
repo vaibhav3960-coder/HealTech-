@@ -1,13 +1,357 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FiCalendar, FiClock, FiUser } from 'react-icons/fi';
+import { FiCalendar, FiClock, FiUser, FiActivity } from 'react-icons/fi';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
 import { checkAndUpdatePastAppointments } from '@/app/utils/checkAppointments';
+import { matchDoctorSpecialization } from '@/app/lib/symptomTriage';
 
-const Appointments = () => {
-  const [showBooking, setShowBooking] = useState(false);
+const BookingForm = ({ doctors, prefillData, onCancel, onSuccess }) => {
+  const [localFormData, setLocalFormData] = useState({
+    doctorId: prefillData?.doctorId || '',
+    timeSlot: '',
+    type: prefillData?.type || 'regular',
+    reason: prefillData?.reason || '',
+    notes: '',
+    symptoms: Array.isArray(prefillData?.symptoms) ? prefillData.symptoms : []
+  });
+  const [availableSlots, setAvailableSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+
+  useEffect(() => {
+    if (!prefillData) return;
+    setLocalFormData((prev) => ({
+      ...prev,
+      doctorId: prefillData.doctorId || prev.doctorId,
+      type: prefillData.type || 'consultation',
+      reason: prefillData.reason || '',
+      symptoms: Array.isArray(prefillData.symptoms) ? prefillData.symptoms : []
+    }));
+  }, [prefillData]);
+
+  // Helper function to get next 7 days
+  const getNext7Days = () => {
+    const dates = [];
+    for (let i = 0; i < 7; i++) {
+      const date = new Date();
+      date.setDate(date.getDate() + i);
+      dates.push(date.toISOString().split('T')[0]);
+    }
+    return dates;
+  };
+
+  const fetchAvailableSlots = async (doctorId, date) => {
+    try {
+      if (!doctorId || !date) return;
+      setLoadingSlots(true);
+
+      const response = await axios.get(`/api/doctors/${doctorId}/availability?date=${date}`);
+
+      if (response.data.availableSlots) {
+        setAvailableSlots(response.data.availableSlots);
+      } else {
+        setAvailableSlots([]);
+        toast.info(response.data.message || 'No available slots found');
+      }
+    } catch (error) {
+      console.error('Error fetching slots:', error);
+      setAvailableSlots([]);
+      toast.error('Failed to fetch available slots');
+    } finally {
+      setLoadingSlots(false);
+    }
+  };
+
+  useEffect(() => {
+    if (localFormData.doctorId) {
+      fetchAvailableSlots(localFormData.doctorId, selectedDate);
+    }
+  }, [localFormData.doctorId, selectedDate]);
+
+  const handleDoctorChange = (e) => {
+    e.preventDefault();
+    const newDoctorId = e.target.value;
+    setLocalFormData((prev) => ({
+      ...prev,
+      doctorId: newDoctorId,
+      timeSlot: ''
+    }));
+  };
+
+  const handleDateChange = (e) => {
+    const newDate = e.target.value;
+    setSelectedDate(newDate);
+    setLocalFormData((prev) => ({
+      ...prev,
+      timeSlot: ''
+    }));
+  };
+
+  const handleSlotSelect = (slot) => {
+    setLocalFormData((prev) => ({
+      ...prev,
+      timeSlot: slot.startTime
+    }));
+  };
+
+  const formatSlotTime = (dateTimeString) => {
+    const date = new Date(dateTimeString);
+    return {
+      date: date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      }),
+      time: date.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      })
+    };
+  };
+
+  const handleSubmitForm = async (e) => {
+    e.preventDefault();
+    try {
+      if (!localFormData.doctorId || !localFormData.timeSlot || !localFormData.reason) {
+        toast.error('Please fill all required fields');
+        return;
+      }
+
+      await axios.post('/api/appointments', {
+        ...localFormData,
+        timeSlot: new Date(localFormData.timeSlot).toISOString()
+      }, {
+        withCredentials: true
+      });
+
+      toast.success('Appointment booked successfully');
+      setLocalFormData({
+        doctorId: '',
+        timeSlot: '',
+        type: 'regular',
+        reason: '',
+        notes: '',
+        symptoms: []
+      });
+      onSuccess();
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Failed to book appointment');
+    }
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && e.target.type !== 'submit') {
+      e.preventDefault();
+    }
+  };
+
+  const targetDepts = prefillData?.specialty
+    ? [prefillData.specialty, ...(prefillData.secondarySpecialties || [])]
+    : [];
+  const recommendedDoctors = targetDepts.length
+    ? doctors.filter((doc) => matchDoctorSpecialization(doc.specialization, targetDepts))
+    : [];
+  const otherDoctors = targetDepts.length
+    ? doctors.filter((doc) => !matchDoctorSpecialization(doc.specialization, targetDepts))
+    : doctors;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="bg-white/70 backdrop-blur-xl border border-gray-100 rounded-xl p-6 mb-6"
+    >
+      <h3 className="text-xl font-bold text-gray-900 mb-4">Book New Appointment</h3>
+
+      {prefillData?.specialty && (
+        <div className="mb-5 p-4 rounded-xl bg-blue-50/80 border border-blue-100 flex items-start gap-3">
+          <FiActivity className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <div className="text-sm">
+            <p className="font-semibold text-blue-900">
+              Symptom Assistant Recommendation: {prefillData.specialty}
+            </p>
+            <p className="text-blue-700 mt-0.5">
+              {recommendedDoctors.length > 0
+                ? 'Matching specialists are listed first below.'
+                : 'Select an available physician below to proceed with your consultation.'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmitForm} onKeyDown={handleKeyDown} className="space-y-6">
+        {/* Doctor Selection */}
+        <div>
+          <label className="block text-sm font-medium text-gray-600 mb-1">Select Doctor</label>
+          <select
+            name="doctorId"
+            value={localFormData.doctorId}
+            onChange={handleDoctorChange}
+            className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
+            required
+          >
+            <option value="">Choose a doctor</option>
+            {recommendedDoctors.length > 0 ? (
+              <>
+                <optgroup label={`Recommended (${prefillData.specialty})`}>
+                  {recommendedDoctors.map((doctor) => (
+                    <option key={doctor._id} value={doctor._id}>
+                      {doctor.name} - {doctor.specialization} (₹{doctor.consultationFee})
+                    </option>
+                  ))}
+                </optgroup>
+                {otherDoctors.length > 0 && (
+                  <optgroup label="Other Departments">
+                    {otherDoctors.map((doctor) => (
+                      <option key={doctor._id} value={doctor._id}>
+                        {doctor.name} - {doctor.specialization} (₹{doctor.consultationFee})
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </>
+            ) : (
+              doctors.map((doctor) => (
+                <option key={doctor._id} value={doctor._id}>
+                  {doctor.name} - {doctor.specialization} (₹{doctor.consultationFee})
+                </option>
+              ))
+            )}
+          </select>
+        </div>
+
+        {/* Date Selection */}
+        {localFormData.doctorId && (
+          <div>
+            <label className="block text-sm font-medium text-gray-600 mb-1">Select Date</label>
+            <select
+              value={selectedDate}
+              onChange={handleDateChange}
+              className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
+              required
+            >
+              {getNext7Days().map((date) => (
+                <option key={date} value={date}>
+                  {new Date(date).toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {/* Available Slots Grid */}
+        {loadingSlots ? (
+          <div className="text-center py-4 text-gray-500">Loading available slots...</div>
+        ) : localFormData.doctorId && (
+          <div className="space-y-4">
+            <label className="block text-sm font-medium text-gray-600">Available Slots</label>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {availableSlots.length > 0 ? (
+                availableSlots.map((slot, index) => {
+                  const { date, time } = formatSlotTime(slot.startTime);
+                  return (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => handleSlotSelect(slot)}
+                      className={`p-3 rounded-lg border text-left transition-colors
+                        ${localFormData.timeSlot === slot.startTime
+                          ? 'border-blue-500 bg-blue-50 text-blue-600'
+                          : 'border-gray-100 hover:border-blue-200 text-gray-600'
+                        }`}
+                    >
+                      <div className="text-sm font-medium">{date}</div>
+                      <div className="text-xs text-gray-500">{time}</div>
+                    </button>
+                  );
+                })
+              ) : (
+                <div className="col-span-full text-center py-4 text-gray-500">
+                  No available slots found
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Appointment Type */}
+        <div>
+          <label className="block text-sm font-medium text-gray-600 mb-1">Appointment Type</label>
+          <select
+            name="type"
+            value={localFormData.type}
+            onChange={(e) => setLocalFormData((prev) => ({ ...prev, type: e.target.value }))}
+            className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
+            required
+          >
+            <option value="regular">Regular Checkup</option>
+            <option value="followup">Follow-up</option>
+            <option value="emergency">Emergency</option>
+            <option value="consultation">Consultation</option>
+          </select>
+        </div>
+
+        {/* Reason */}
+        <div>
+          <label className="block text-sm font-medium text-gray-600 mb-1">Reason for Visit</label>
+          <input
+            type="text"
+            value={localFormData.reason}
+            onChange={(e) => setLocalFormData((prev) => ({ ...prev, reason: e.target.value }))}
+            className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
+            required
+            placeholder="Please describe your reason for visiting"
+          />
+        </div>
+
+        {/* Notes */}
+        <div>
+          <label className="block text-sm font-medium text-gray-600 mb-1">Additional Notes (Optional)</label>
+          <textarea
+            value={localFormData.notes}
+            onChange={(e) => setLocalFormData((prev) => ({ ...prev, notes: e.target.value }))}
+            className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
+            placeholder="Any additional information you'd like to provide"
+            rows={3}
+          />
+        </div>
+
+        <div className="flex justify-end space-x-3 mt-6">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-4 py-2 text-gray-600 hover:text-gray-900"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={!localFormData.timeSlot}
+            className={`px-4 py-2 rounded-lg flex items-center space-x-2
+              ${localFormData.timeSlot
+                ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white hover:shadow-lg hover:shadow-blue-500/20'
+                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+              }`}
+          >
+            <FiCalendar className="h-5 w-5" />
+            <span>Book Appointment</span>
+          </button>
+        </div>
+      </form>
+    </motion.div>
+  );
+};
+
+const Appointments = ({ prefillData = null, onClearPrefill }) => {
+  const [showBooking, setShowBooking] = useState(Boolean(prefillData));
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,6 +365,12 @@ const Appointments = () => {
     symptoms: [],
     notes: ''
   });
+
+  useEffect(() => {
+    if (prefillData) {
+      setShowBooking(true);
+    }
+  }, [prefillData]);
 
   useEffect(() => {
     console.log('Component mounted, fetching doctors...'); // Debug log
@@ -148,289 +498,6 @@ const Appointments = () => {
     }
   };
 
-  const BookingForm = () => {
-    const [localFormData, setLocalFormData] = useState({
-      doctorId: '',
-      timeSlot: '',
-      type: 'regular',
-      reason: '',
-      notes: '',
-      symptoms: []
-    });
-    const [availableSlots, setAvailableSlots] = useState([]);
-    const [loadingSlots, setLoadingSlots] = useState(false);
-    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
-
-    // Helper function to get next 7 days
-    const getNext7Days = () => {
-      const dates = [];
-      for (let i = 0; i < 7; i++) {
-        const date = new Date();
-        date.setDate(date.getDate() + i);
-        dates.push(date.toISOString().split('T')[0]);
-      }
-      return dates;
-    };
-
-    const fetchAvailableSlots = async (doctorId, date) => {
-      try {
-        if (!doctorId || !date) return;
-        setLoadingSlots(true);
-        
-        const response = await axios.get(`/api/doctors/${doctorId}/availability?date=${date}`);
-        
-        if (response.data.availableSlots) {
-          setAvailableSlots(response.data.availableSlots);
-          console.log('Fetched slots:', response.data);
-        } else {
-          setAvailableSlots([]);
-          toast.info(response.data.message || 'No available slots found');
-        }
-      } catch (error) {
-        console.error('Error fetching slots:', error);
-        setAvailableSlots([]);
-        toast.error('Failed to fetch available slots');
-      } finally {
-        setLoadingSlots(false);
-      }
-    };
-
-    const handleDoctorChange = (e) => {
-      e.preventDefault();
-      const newDoctorId = e.target.value;
-      setLocalFormData(prev => ({
-        ...prev,
-        doctorId: newDoctorId,
-        timeSlot: ''
-      }));
-      if (newDoctorId) {
-        fetchAvailableSlots(newDoctorId, selectedDate);
-      }
-    };
-
-    const handleDateChange = (e) => {
-      const newDate = e.target.value;
-      setSelectedDate(newDate);
-      if (localFormData.doctorId) {
-        fetchAvailableSlots(localFormData.doctorId, newDate);
-      }
-    };
-
-    const handleSlotSelect = (slot) => {
-      setLocalFormData(prev => ({
-        ...prev,
-        timeSlot: slot.startTime
-      }));
-    };
-
-    const formatSlotTime = (dateTimeString) => {
-      const date = new Date(dateTimeString);
-      return {
-        date: date.toLocaleDateString('en-US', { 
-          weekday: 'short', 
-          month: 'short', 
-          day: 'numeric' 
-        }),
-        time: date.toLocaleTimeString('en-US', { 
-          hour: '2-digit', 
-          minute: '2-digit',
-          hour12: true 
-        })
-      };
-    };
-
-    const handleSubmitForm = async (e) => {
-      e.preventDefault();
-      try {
-        if (!localFormData.doctorId || !localFormData.timeSlot || !localFormData.reason) {
-          toast.error('Please fill all required fields');
-          return;
-        }
-  
-        const response = await axios.post('/api/appointments', {
-          ...localFormData,
-          timeSlot: new Date(localFormData.timeSlot).toISOString(),
-        }, {
-          withCredentials: true
-        });
-  
-        toast.success('Appointment booked successfully');
-        setShowBooking(false);
-        fetchAppointments(activeTab);
-        setLocalFormData({
-          doctorId: '',
-          timeSlot: '',
-          type: 'regular',
-          reason: '',
-          notes: '',
-          symptoms: []
-        });
-      } catch (error) {
-        toast.error(error.response?.data?.error || 'Failed to book appointment');
-      }
-    };
-  
-    const handleKeyDown = (e) => {
-      // Prevent form submission on Enter key for all inputs except the submit button
-      if (e.key === 'Enter' && e.target.type !== 'submit') {
-        e.preventDefault();
-      }
-    };
-
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="bg-white/70 backdrop-blur-xl border border-gray-100 rounded-xl p-6 mb-6"
-      >
-        <h3 className="text-xl font-bold text-gray-900 mb-4">Book New Appointment</h3>
-        <form onSubmit={handleSubmitForm} onKeyDown={handleKeyDown} className="space-y-6">
-          {/* Doctor Selection */}
-          <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Select Doctor</label>
-            <select
-              name="doctorId"
-              value={localFormData.doctorId}
-              onChange={handleDoctorChange}
-              className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
-              required
-            >
-              <option value="">Choose a doctor</option>
-              {doctors.map(doctor => (
-                <option key={doctor._id} value={doctor._id}>
-                  {doctor.name} - {doctor.specialization} (₹{doctor.consultationFee})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Date Selection */}
-          {localFormData.doctorId && (
-            <div>
-              <label className="block text-sm font-medium text-gray-600 mb-1">Select Date</label>
-              <select
-                value={selectedDate}
-                onChange={handleDateChange}
-                className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
-                required
-              >
-                {getNext7Days().map(date => (
-                  <option key={date} value={date}>
-                    {new Date(date).toLocaleDateString('en-US', {
-                      weekday: 'long',
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          {/* Available Slots Grid */}
-          {loadingSlots ? (
-            <div className="text-center py-4 text-gray-500">Loading available slots...</div>
-          ) : localFormData.doctorId && (
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-gray-600">Available Slots</label>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {availableSlots.length > 0 ? (
-                  availableSlots.map((slot, index) => {
-                    const { date, time } = formatSlotTime(slot.startTime);
-                    return (
-                      <button
-                        key={index}
-                        type="button"
-                        onClick={() => handleSlotSelect(slot)}
-                        className={`p-3 rounded-lg border text-left transition-colors
-                          ${localFormData.timeSlot === slot.startTime
-                            ? 'border-blue-500 bg-blue-50 text-blue-600'
-                            : 'border-gray-100 hover:border-blue-200 text-gray-600'
-                          }`}
-                      >
-                        <div className="text-sm font-medium">{date}</div>
-                        <div className="text-xs text-gray-500">{time}</div>
-                      </button>
-                    );
-                  })
-                ) : (
-                  <div className="col-span-full text-center py-4 text-gray-500">
-                    No available slots found
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Appointment Type */}
-          <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Appointment Type</label>
-            <select
-              name="type"
-              value={localFormData.type}
-              onChange={(e) => setLocalFormData(prev => ({ ...prev, type: e.target.value }))}
-              className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
-              required
-            >
-              <option value="regular">Regular Checkup</option>
-              <option value="followup">Follow-up</option>
-              <option value="emergency">Emergency</option>
-              <option value="consultation">Consultation</option>
-            </select>
-          </div>
-
-          {/* Reason */}
-          <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Reason for Visit</label>
-            <input
-              type="text"
-              value={localFormData.reason}
-              onChange={(e) => setLocalFormData(prev => ({ ...prev, reason: e.target.value }))}
-              className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
-              required
-              placeholder="Please describe your reason for visiting"
-            />
-          </div>
-
-          {/* Notes */}
-          <div>
-            <label className="block text-sm font-medium text-gray-600 mb-1">Additional Notes (Optional)</label>
-            <textarea
-              value={localFormData.notes}
-              onChange={(e) => setLocalFormData(prev => ({ ...prev, notes: e.target.value }))}
-              className="w-full rounded-lg bg-gray-50 border border-gray-100 p-3 text-gray-900"
-              placeholder="Any additional information you'd like to provide"
-              rows={3}
-            />
-          </div>
-
-          <div className="flex justify-end space-x-3 mt-6">
-            <button
-              type="button"
-              onClick={() => setShowBooking(false)}
-              className="px-4 py-2 text-gray-600 hover:text-gray-900"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={!localFormData.timeSlot}
-              className={`px-4 py-2 rounded-lg flex items-center space-x-2
-                ${localFormData.timeSlot
-                  ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white hover:shadow-lg hover:shadow-blue-500/20'
-                  : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                }`}
-            >
-              <FiCalendar className="h-5 w-5" />
-              <span>Book Appointment</span>
-            </button>
-          </div>
-        </form>
-      </motion.div>
-    );
-  };
-
   const renderAppointments = () => {
     if (loading) {
       return <div className="text-center py-8 text-gray-600">Loading appointments...</div>;
@@ -521,7 +588,21 @@ const Appointments = () => {
         </motion.button>
       </div>
 
-      {showBooking && <BookingForm />}
+      {showBooking && (
+        <BookingForm
+          doctors={doctors}
+          prefillData={prefillData}
+          onCancel={() => {
+            setShowBooking(false);
+            onClearPrefill?.();
+          }}
+          onSuccess={() => {
+            setShowBooking(false);
+            onClearPrefill?.();
+            fetchAppointments(activeTab);
+          }}
+        />
+      )}
 
       {/* Appointments Tabs */}
       <div className="bg-white/70 backdrop-blur-xl border border-gray-100 rounded-xl p-6">

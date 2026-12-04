@@ -7,7 +7,7 @@ import { cookies } from 'next/headers';
 export async function GET() {
     try {
         // Verify admin authentication
-        const cookieStore = cookies();
+        const cookieStore = await cookies();
         const token = cookieStore.get('token');
 
         if (!token) {
@@ -33,8 +33,8 @@ export async function GET() {
 export async function POST(req) {
     try {
         // Verify admin authentication (similar to GET)
-        const cookieStore = cookies();
-        const token = cookieStore.get('token');
+        const cookieStore = await cookies();
+        const token = req?.cookies?.get?.('token') || cookieStore.get('token');
 
         if (!token) {
             return NextResponse.json({ error: "No authentication token" }, { status: 401 });

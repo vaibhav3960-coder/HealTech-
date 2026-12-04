@@ -43,7 +43,7 @@ const ContentManagement = () => {
     } catch (error) {
       console.error('Fetch error:', error);
       if (error.response?.status === 401) {
-        router.push('/signin');
+        router.push('/admin/signin');
         return;
       }
       setMessage(error.response?.data?.error || 'Failed to load content');
@@ -65,7 +65,7 @@ const ContentManagement = () => {
     } catch (error) {
       console.error('Save error:', error);
       if (error.response?.status === 401) {
-        router.push('/signin');
+        router.push('/admin/signin');
         return;
       }
       setMessage(error.response?.data?.error || 'Failed to update content');

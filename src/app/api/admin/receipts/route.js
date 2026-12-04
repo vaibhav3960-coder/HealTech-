@@ -15,8 +15,8 @@ async function verifyAdminToken(request) {
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
     const { payload } = await jose.jwtVerify(token, secret);
     
-    // Verify if the user is an admin
-    return payload.role === 'admin';
+    // Verify if the user is an admin or superadmin
+    return ['admin', 'superadmin'].includes(payload.role);
   } catch (error) {
     console.error('Token verification error:', error);
     return false;

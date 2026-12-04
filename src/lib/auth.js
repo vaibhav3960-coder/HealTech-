@@ -1,20 +1,25 @@
 import jwt from 'jsonwebtoken';
+import dbConnect from '@/app/utils/mongodb';
 import User from '@/app/models/userSchema';
 
 export async function verifyToken(token) {
   try {
-    // Verify the token and get payload
+    await dbConnect();
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    
-    // Get user from database (optional, for extra security)
-    const user = await User.findById(decoded._id);
+    const id = decoded._id || decoded.userId;
+
+    if (!id) {
+      throw new Error('Invalid token payload');
+    }
+
+    const user = await User.findById(id);
     if (!user) {
       throw new Error('User not found');
     }
 
     return {
       _id: user._id,
-      fullname: user.fullname,
+      fullname: user.fullName,
       email: user.email,
       role: user.role
     };

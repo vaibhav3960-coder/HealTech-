@@ -13,8 +13,10 @@ export async function GET(request) {
         return NextResponse.json({ 
             authenticated: true, 
             user: {
+                _id: user._id,
                 fullname: user.fullname,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         }, { status: 200 });
     } catch (error) {

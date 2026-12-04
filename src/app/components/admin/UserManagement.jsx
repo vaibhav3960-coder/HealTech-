@@ -15,21 +15,18 @@ const UserManagement = () => {
   const [showUserModal, setShowUserModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
-  const getCookie = (name) => {
-    const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
-    return match ? match[2] : null;
-  };
-  
   useEffect(() => {
-    const token = getCookie("token");
-    if (token) {
+    const fetchCurrentRole = async () => {
       try {
-        const decoded = JSON.parse(atob(token.split(".")[1]));
-        setUserRole(decoded.role);
+        const res = await axios.get('/api/check-auth');
+        if (res.data?.authenticated && res.data?.user?.role) {
+          setUserRole(res.data.user.role);
+        }
       } catch (error) {
-        console.error("Invalid token:", error);
+        console.error('Failed to verify role:', error);
       }
-    }
+    };
+    fetchCurrentRole();
     fetchUsers();
   }, []);
 
@@ -51,8 +48,8 @@ const UserManagement = () => {
   };
 
   const filteredUsers = users.filter(user => {
-    const matchesSearch = user.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (user.fullName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (user.email || '').toLowerCase().includes(searchTerm.toLowerCase());
     const matchesRole = selectedRole === 'all' || user.role === selectedRole;
     return matchesSearch && matchesRole;
   });
@@ -101,7 +98,7 @@ const UserManagement = () => {
       return userToDelete.role === 'patient';
     }
 
-    return true;
+    return false;
   };
 
   const UserDetailsModal = ({ user, onClose }) => {

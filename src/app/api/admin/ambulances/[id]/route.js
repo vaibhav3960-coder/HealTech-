@@ -5,7 +5,7 @@ import Ambulance from '@/app/models/AmbulanceSchema';
 export async function PUT(request, { params }) {
   try {
     await dbConnect();
-    const { id } = params;
+    const { id } = await params;
     const data = await request.json();
     
     const ambulance = await Ambulance.findByIdAndUpdate(
@@ -33,7 +33,7 @@ export async function PUT(request, { params }) {
 export async function DELETE(request, { params }) {
   try {
     await dbConnect();
-    const { id } = params;
+    const { id } = await params;
     
     const ambulance = await Ambulance.findByIdAndDelete(id);
     

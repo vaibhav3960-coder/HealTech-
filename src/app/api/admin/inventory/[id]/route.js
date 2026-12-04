@@ -9,7 +9,7 @@ async function verifyAdminToken(request) {
     if (!token) return false;
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
     const { payload } = await jose.jwtVerify(token, secret);
-    return payload.role === 'admin';
+    return ['admin', 'superadmin'].includes(payload.role);
   } catch (error) {
     return false;
   }
@@ -24,6 +24,7 @@ export async function PUT(request, { params }) {
     }
 
     await dbConnect();
+    const { id } = await params;
     const data = await request.json();
 
     // Validate medicine price
@@ -42,7 +43,7 @@ export async function PUT(request, { params }) {
     };
 
     const updatedItem = await Inventory.findByIdAndUpdate(
-      params.id,
+      id,
       updateData,
       { new: true, runValidators: true }
     );
@@ -67,7 +68,8 @@ export async function DELETE(request, { params }) {
     }
 
     await dbConnect();
-    const deletedItem = await Inventory.findByIdAndDelete(params.id);
+    const { id } = await params;
+    const deletedItem = await Inventory.findByIdAndDelete(id);
 
     if (!deletedItem) {
       return NextResponse.json({ error: 'Inventory item not found' }, { status: 404 });

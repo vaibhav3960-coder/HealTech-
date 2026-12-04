@@ -56,12 +56,17 @@ export async function POST(req) {
             user: userWithoutPassword
         });
 
+        const isSecure =
+            req.nextUrl?.protocol === 'https:' ||
+            req.headers.get('x-forwarded-proto') === 'https';
+
         // Set JWT token in cookie
         response.cookies.set({
             name: 'token',
             value: token,
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            path: '/',
+            secure: isSecure,
             sameSite: 'lax', // Changed from strict to lax for better compatibility
             maxAge: 60 * 60 * 24 // 24 hours
         });

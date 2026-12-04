@@ -9,7 +9,7 @@ export async function GET() {
         await dbConnect();
 
         // Get token from cookies
-        const cookieStore = cookies();
+        const cookieStore = await cookies();
         const token = cookieStore.get('token')?.value;
 
         if (!token) {
@@ -18,9 +18,10 @@ export async function GET() {
 
         // Verify token
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const patientId = decoded._id || decoded.userId;
         
         // Fetch records for the authenticated patient
-        const records = await MedicalRecord.find({ patientId: decoded._id })
+        const records = await MedicalRecord.find({ patientId })
             .populate('patientId', 'fullName email phone gender age')  // Added phone and gender to populated fields
             .sort({ date: -1 });
 

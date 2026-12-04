@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
 import Doctor from "@/app/models/DoctorSchema";
+import { verifyAdminSession } from "@/app/lib/adminSession";
 
-export async function GET() {
+export async function GET(req) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.ok) return auth.response;
+
     await dbConnect();
 
     const doctors = await Doctor.find()
@@ -23,6 +27,9 @@ export async function GET() {
 
 export async function POST(req) {
   try {
+    const auth = await verifyAdminSession(req);
+    if (!auth.ok) return auth.response;
+
     await dbConnect();
     const data = await req.json();
     
@@ -83,7 +90,8 @@ export async function POST(req) {
 // Update doctor
 export async function PUT(req) {
   try {
-    await adminAuth(req);
+    const auth = await verifyAdminSession(req);
+    if (!auth.ok) return auth.response;
     await dbConnect();
     
     const { doctorId, ...updateData } = await req.json();
@@ -102,7 +110,8 @@ export async function PUT(req) {
 // Delete doctor
 export async function DELETE(req) {
   try {
-    await adminAuth(req);
+    const auth = await verifyAdminSession(req);
+    if (!auth.ok) return auth.response;
     await dbConnect();
     
     const { doctorId } = await req.json();

@@ -1,5 +1,10 @@
 'use client';
-import AdminDashboard from '@/app/components/admin/AdminDashboard';
+import dynamic from 'next/dynamic';
+
+const AdminDashboard = dynamic(
+  () => import('@/app/components/admin/AdminDashboard'),
+  { ssr: false }
+);
 
 export default function DashboardPage() {
   return <AdminDashboard />;

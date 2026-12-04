@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { 
   FiHome, FiCalendar, FiUser, FiFileText, 
   FiSettings, FiLogOut, FiMenu, FiX, FiTruck,
-  FiHeart // Add this import
+  FiHeart, FiActivity, FiUpload, FiTrendingUp
 } from 'react-icons/fi';
 import { GiBed } from 'react-icons/gi';  // Add this import
 import Overview from './dashboard/Overview';
@@ -16,6 +16,9 @@ import Profile from './dashboard/Profile';
 import Beds from './dashboard/Beds';
 import AmbulanceBooking from './patient/AmbulanceBooking'; // Add this import
 import BloodRequest from './dashboard/BloodRequest'; // Add this import
+import SymptomAssistant from './dashboard/SymptomAssistant';
+import MedicalReports from './dashboard/MedicalReports';
+import ReportComparison from './dashboard/ReportComparison';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-hot-toast';
 
@@ -27,25 +30,28 @@ const Dashboard = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false); // Add this state
+  const [bookingPrefill, setBookingPrefill] = useState(null);
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        setIsLoading(true);
-        const response = await axios.get('/api/dashboard', {
-          withCredentials: true // Important: This ensures cookies are sent
-        });
-        setDashboardData(response.data);
-        setError(null);
-      } catch (err) {
-        console.error('Dashboard fetch error:', err);
+  const fetchDashboardData = async (silent = false) => {
+    try {
+      if (!silent) setIsLoading(true);
+      const response = await axios.get('/api/dashboard', {
+        withCredentials: true
+      });
+      setDashboardData(response.data);
+      setError(null);
+    } catch (err) {
+      console.error('Dashboard fetch error:', err);
+      if (!silent) {
         setError('Failed to load dashboard data');
         toast.error('Failed to load dashboard data');
-      } finally {
-        setIsLoading(false);
       }
-    };
+    } finally {
+      if (!silent) setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchDashboardData();
   }, []);
 
@@ -72,20 +78,54 @@ const Dashboard = () => {
 
   const sidebarItems = [
     { id: 'overview', label: 'Overview', icon: FiHome },
+    { id: 'medical-reports', label: 'Medical Reports & AI', icon: FiUpload },
+    { id: 'report-comparison', label: 'Trend Comparison', icon: FiTrendingUp },
+    { id: 'records', label: 'Prescriptions & Records', icon: FiFileText },
+    { id: 'symptom-assistant', label: 'Symptom Assistant', icon: FiActivity },
     { id: 'appointments', label: 'Appointments', icon: FiCalendar },
     { id: 'profile', label: 'My Profile', icon: FiUser },
-    { id: 'records', label: 'Medical Records', icon: FiFileText },
     { id: 'ambulance', label: 'Ambulance', icon: FiTruck }, // Add this line
     { id: 'blood-request', label: 'Blood Request', icon: FiHeart }, // Add this item
     // { id: 'beds', label: 'Beds Status', icon: GiBed },
   ];
 
+  const handleBookFromAssistant = (prefill) => {
+    setBookingPrefill(prefill);
+    setActiveTab('appointments');
+  };
+
   const renderContent = () => {
     switch (activeTab) {
       case 'overview':
-        return <Overview dashboardData={dashboardData} />;
+        return (
+          <Overview
+            dashboardData={dashboardData}
+            onOpenSymptomAssistant={() => setActiveTab('symptom-assistant')}
+            onNavigateTab={setActiveTab}
+          />
+        );
+      case 'medical-reports':
+        return (
+          <MedicalReports
+            onReportsUpdated={() => fetchDashboardData(true)}
+            onOpenComparison={() => setActiveTab('report-comparison')}
+          />
+        );
+      case 'report-comparison':
+        return (
+          <ReportComparison
+            onReportsUpdated={() => fetchDashboardData(true)}
+          />
+        );
+      case 'symptom-assistant':
+        return <SymptomAssistant onBookAppointment={handleBookFromAssistant} />;
       case 'appointments':
-        return <Appointments />;
+        return (
+          <Appointments
+            prefillData={bookingPrefill}
+            onClearPrefill={() => setBookingPrefill(null)}
+          />
+        );
       case 'records':
         return <MedicalRecords />;
       case 'profile':
@@ -112,10 +152,10 @@ const Dashboard = () => {
       <motion.aside
         initial={{ x: -300 }}
         animate={{ x: isSidebarOpen ? 0 : -300 }}
-        className="fixed lg:sticky top-0 left-0 h-screen w-64 bg-white/70 backdrop-blur-xl border-r border-gray-100 z-30"
+        className="fixed lg:sticky top-0 left-0 h-screen w-64 bg-white/70 backdrop-blur-xl border-r border-gray-100 z-30 flex flex-col"
       >
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-8">
+        <div className="p-6 flex-1 overflow-y-auto">
+          <div className="flex items-center justify-between mb-6">
             <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">
               HMS
             </h1>
@@ -124,31 +164,33 @@ const Dashboard = () => {
             </button>
           </div>
           
-          <nav className="space-y-3">
+          <nav className="space-y-1.5">
             {sidebarItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center space-x-3 p-4 rounded-xl transition-all ${
+                className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all text-left ${
                   activeTab === item.id
                     ? 'bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-lg shadow-blue-500/20'
                     : 'text-gray-600 hover:bg-gray-50 hover:text-blue-600'
                 }`}
               >
-                <item.icon className="h-5 w-5" />
-                <span className="font-medium">{item.label}</span>
+                <item.icon className="h-5 w-5 flex-shrink-0" />
+                <span className="font-medium text-sm">{item.label}</span>
               </button>
             ))}
           </nav>
         </div>
 
-        <button 
-          onClick={handleSignOut}
-          className="absolute bottom-8 left-6 flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors p-4 rounded-xl hover:bg-red-50 w-[calc(100%-48px)]"
-        >
-          <FiLogOut className="h-5 w-5" />
-          <span className="font-medium">Sign Out</span>
-        </button>
+        <div className="p-4 border-t border-gray-100 shrink-0">
+          <button 
+            onClick={handleSignOut}
+            className="w-full flex items-center space-x-3 text-gray-600 hover:text-red-600 transition-colors px-4 py-3 rounded-xl hover:bg-red-50"
+          >
+            <FiLogOut className="h-5 w-5 flex-shrink-0" />
+            <span className="font-medium text-sm">Sign Out</span>
+          </button>
+        </div>
       </motion.aside>
 
       {/* Main Content Area */}

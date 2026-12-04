@@ -1,17 +1,16 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/app/utils/mongodb";
 import User from "@/app/models/userSchema";
-import jwt from 'jsonwebtoken';
+import { verifyAdminSession } from "@/app/lib/adminSession";
 
 export async function DELETE(req, { params }) {
     try {
-        await dbConnect();
-        const { userId } = params;
+        const auth = await verifyAdminSession(req);
+        if (!auth.ok) return auth.response;
 
-        // Get user role from token
-        const token = req.cookies.get('token')?.value;
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const userRole = decoded.role;
+        await dbConnect();
+        const { userId } = await params;
+        const userRole = auth.payload.role;
 
         // Find user to be deleted
         const userToDelete = await User.findById(userId);
@@ -20,7 +19,7 @@ export async function DELETE(req, { params }) {
         }
 
         // Check permissions
-        if (userRole !== 'superadmin' && userToDelete.role === 'admin') {
+        if (userRole !== 'superadmin' && ['admin', 'superadmin'].includes(userToDelete.role)) {
             return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
         }
 
